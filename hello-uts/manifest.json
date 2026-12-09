@@ -65,9 +65,6 @@
 	"mp-toutiao": {
 		"usingComponents": true
 	},
-	"uniStatistics": {
-		"enable": false
-	},
 	"vueVersion": "3"
 }
 /* ios打包配置 */
