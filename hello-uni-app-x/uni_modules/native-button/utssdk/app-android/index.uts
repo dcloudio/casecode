@@ -38,6 +38,7 @@ export class NativeButton {
 
 	destroy() {
 		//数据回收
+    UTSAndroid.destroyInstance(this)
 	}
 }
 

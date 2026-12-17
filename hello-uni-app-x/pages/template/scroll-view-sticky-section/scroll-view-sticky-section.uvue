@@ -9,7 +9,7 @@
 
     <view ref="sticky" class="search">
       <view style="flex-direction: row;">
-        <image src="/static/template/scroll-fold-nav/search.png" style="width: 15px;" mode="widthFix"></image>
+        <text class="search-icon">{{ "\uEA23" }}</text>
         <text class="search-tip-text">请输入你要搜索的内容</text>
       </view>
       <text class="search-btn">搜索</text>
@@ -26,7 +26,7 @@
   </scroll-view>
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
   /**
    * @description: 支持在 scroll-view 中让搜索栏吸附到顶部的分段列表页面。
    * @logic: 页面在初次渲染时计算吸顶元素相对滚动容器的位置，滚动过程中根据 scrollTop 动态更新搜索栏的 translateY，实现吸顶效果。
@@ -82,28 +82,36 @@
 </script>
 
 <style>
+.search-icon {
+  font-family: uni-icon;
+  font-size: 15px;
+  line-height: 15px;
+  width: 15px;
+  color: #666666;
+}
+
   .page {
     flex: 1;
     padding: 0 15px;
-    background-color: #f5f5f5;
   }
 
   .content-item {
     padding: 15px;
     margin: 5px 0;
-    background-color: #fff;
+    background-color: var(--list-background-color, #ffffff);
     border-radius: 5px;
 
   }
 
   .text {
     font-size: 14px;
-    color: #666;
+    color: var(--text-color, #666666);
+    opacity: 0.75;
     line-height: 20px;
   }
 
   .search {
-    background-color: #FFFFFF;
+    background-color: var(--list-background-color, #ffffff);
     border: 1px solid #fbdf0d;
     height: 35px;
     border-radius: 100px;
@@ -117,7 +125,8 @@
 
   .search-tip-text {
     font-size: 12px;
-    color: #666;
+    color: var(--text-color, #666666);
+    opacity: 0.75;
   }
 
   .search-btn {

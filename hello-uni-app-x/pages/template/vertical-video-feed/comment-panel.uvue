@@ -42,7 +42,7 @@
   </view>
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
 /**
  * @description: 作为竖滑视频页的评论面板，支持展示评论列表、输入评论并同步更新评论数量。
  * @logic: 面板根据父页面传入的显示状态决定是否弹出，初始化预置评论列表；用户输入并发送评论后，把数量变化通过事件回传给父页面。

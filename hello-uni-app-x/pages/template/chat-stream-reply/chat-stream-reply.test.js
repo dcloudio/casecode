@@ -2,12 +2,7 @@
 jest.setTimeout(60000)
 
 const platformInfo = process.env.uniTestPlatformInfo.toLocaleLowerCase()
-const isWeb = platformInfo.startsWith('web')
-const isDom2 = process.env.UNI_APP_X_DOM2 === "true"
-const isAndroid = platformInfo.startsWith('android')
-const isIos = platformInfo.startsWith('ios')
-const isHarmony = platformInfo.startsWith('harmony')
-const isApp = isAndroid || isIos || isHarmony
+const isVapor = process.env.UNI_APP_X_DOM2 === "true"
 const isMP = platformInfo.startsWith('mp')
 
 describe('chat-stream-reply', () => {
@@ -42,7 +37,7 @@ describe('chat-stream-reply', () => {
   });
 
   // dom2 暂不支持 textareaEl.input，临时跳过
-  if(!isDom2){
+  if(!isVapor){
     it('ai-chat-send-message', async () => {
       // 获取 textarea 元素
       const textareaEl = await page.$('.input-el');

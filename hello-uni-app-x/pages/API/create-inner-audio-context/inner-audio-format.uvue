@@ -1,7 +1,4 @@
 <template>
-  <!-- #ifdef APP && !VUE3-VAPOR -->
-  <scroll-view style="flex: 1;">
-  <!-- #endif -->
     <page-head :title="title"></page-head>
     <view class="uni-padding-wrap uni-common-mt">
       <view class="formats" v-for="(item,index) in supportFormats" :key="index">
@@ -17,12 +14,9 @@
           @click="play(item.src,index)"></image>
       </view>
     </view>
-  <!-- #ifdef APP && !VUE3-VAPOR -->
-  </scroll-view>
-  <!-- #endif -->
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
   type AudioFormat = {
     format : string
     support : string | null

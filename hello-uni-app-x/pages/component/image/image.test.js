@@ -5,11 +5,9 @@ const isMP = platformInfo.startsWith('mp')
 const isAppWebView = process.env.UNI_AUTOMATOR_APP_WEBVIEW == 'true'
 const isAndroid = platformInfo.startsWith('android')
 const isWeb = platformInfo.startsWith('web')
-const isHarmony = platformInfo.startsWith('harmony')
-const isPad = process.env.UNI_AUTOMATOR_IS_PAD == 'true'
 
 describe('component-native-image', () => {
-  if (isMP || (isHarmony && isPad)) {
+  if (isMP) {
     it('skip', () => {
       expect(1).toBe(1)
     })
@@ -97,7 +95,8 @@ describe('component-native-image', () => {
       return (await page.data('data.eventLoad')) || (Date.now() - start > 1000);
     });
     expect(await page.data('data.eventLoad')).toEqual({
-      tagName: isMP ? '' : 'IMAGE',
+      tagName: (isWeb || isAppWebView) ? 'IMG' : 'IMAGE',
+      uniTagName: 'IMAGE',
       type: 'load',
       width: 10,
       height: 10
@@ -113,7 +112,8 @@ describe('component-native-image', () => {
       return (await page.data('data.eventError')) || (Date.now() - start > 1000);
     });
     expect(await page.data('data.eventError')).toEqual({
-      tagName: isMP ? '' : 'IMAGE',
+      tagName: (isWeb || isAppWebView) ? 'IMG' : 'IMAGE',
+      uniTagName: 'IMAGE',
       type: 'error'
     });
 
@@ -167,13 +167,11 @@ describe('component-native-image', () => {
     // 获取所有按钮元素
     const buttons = await page.$$('.uni-btn');
     const buttonCount = buttons.length;
-    console.log('buttonCount',buttonCount)
     // 循环点击每个按钮
     for (let i = 0; i < buttonCount; i++) {
       // 重新获取按钮（因为返回后页面可能重新渲染）
       const currentButtons = await page.$$('.uni-btn');
       const button = currentButtons[i];
-      console.log('button',button)
       // 点击按钮
       await button.tap();
       // 等待页面跳转完成,返回上一页

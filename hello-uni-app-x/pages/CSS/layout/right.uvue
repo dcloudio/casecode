@@ -1,8 +1,5 @@
 <template>
-  <!-- #ifdef APP && !VUE3-VAPOR -->
-  <scroll-view style="flex: 1">
-  <!-- #endif -->
-    <view style="flex-grow: 1;">
+    <view class="css-page" style="flex-grow: 1;">
       <view class="uni-common-mb">
         <text class="uni-title-text">right: 20px (距离右边 20px) - 右侧：拍平</text>
         <view class="test-container">
@@ -135,12 +132,13 @@
 
       <view class="uni-common-mt uni-common-mb">
         <text class="uni-tips">第一个枚举值，'' (空字符串) - 空值情况</text>
-        <enum-data :items="rightEnum" title="right 枚举值" @change="radioChangeRight" :compact="true"></enum-data>
+        <enum-data-checkbox :items="rightEnum" title="right 枚举值" @change="radioChangeRight" :compact="true"></enum-data-checkbox>
         <input-data :defaultValue="data.right" title="right 自定义值" type="text" @confirm="inputChangeRight"></input-data>
       </view>
 
+      <!-- #ifndef MP-ALIPAY -->
       <view class="uni-common-mb">
-        <text>native-view组件: right: 10% 和 right: 30px</text>
+        <text class="theme-label">native-view组件: right: 10% 和 right: 30px</text>
         <view class="test-container">
           <view class="example-box">
             <test-native-view class="common-native" style="right: 10%;"></test-native-view>
@@ -150,14 +148,12 @@
           </view>
         </view>
       </view>
+      <!-- #endif -->
     </view>
-  <!-- #ifdef APP && !VUE3-VAPOR -->
-  </scroll-view>
-  <!-- #endif -->
 </template>
 
-<script setup lang="uts">
-  import { ItemType } from '@/components/enum-data/enum-data-types'
+<script setup lang="ts">
+  import { ItemType } from '@/components/enum-data-checkbox/enum-data-checkbox-types'
 
   const rightEnum : ItemType[] = [
     { value: 0, name: '' },
@@ -232,6 +228,10 @@
 </script>
 
 <style>
+  .theme-label {
+    color: var(--text-color, #333333);
+  }
+
   .example-box {
     position: relative;
     flex: 1;
@@ -251,6 +251,7 @@
   .common-text {
     width: 50px;
     font-size: 12px;
+    color: #1a1a1a;
   }
 
   .test-container {

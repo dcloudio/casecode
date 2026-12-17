@@ -31,6 +31,7 @@ describe('web-map', () => {
 
   if (isApp) {
     it('handleMoveToLocation', async () => {
+      // handleMoveToLocation 的目标坐标需在当前视野之外，才会真正改变视野并触发完整的 regionchange
       await page.callMethod('handleMoveToLocation',false)
       await page.waitFor(1000);
       const moveToLocationRes = await page.data('jestResult')
@@ -38,8 +39,10 @@ describe('web-map', () => {
     });
 
     it('Check EventDetail JsonStringify', async () => {
+      // 读取上一步改变视野后触发的 regionchange 事件数据（target 在当前视野外，detail 才完整）
       const res = await page.data('jestResult')
       expect(res.eventDetailJsonStringify).not.toBe("{}");
+      expect(['begin', 'end']).toContain(res.regionChangeType)
     })
     return
   }

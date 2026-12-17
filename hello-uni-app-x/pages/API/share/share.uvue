@@ -1,72 +1,105 @@
 <template>
-  <!-- #ifdef APP && !VUE3-VAPOR -->
-  <scroll-view style="flex:1">
-  <!-- #endif -->
     <page-head :title="title"></page-head>
     <view class="uni-list-cell-padding status-box">
       <view class="uni-title uni-common-mt">
-        <text class="uni-title-text">分享内容：</text>
+        <text class="uni-title-text share-text">分享内容：</text>
       </view>
-      <textarea style="max-height: 100px;padding: 10px;background-color:aliceblue;border: 1px solid black;"
+      <textarea class="share-content"
         :auto-height=" true" :value="shareContent"></textarea>
     </view>
     <view class="uni-list-cell-padding status-box">
       <view class="uni-title uni-common-mt">
-        <text class="uni-title-text">分享图片：</text>
+        <text class="uni-title-text share-text">分享图片：</text>
       </view>
-      <view style="flex-wrap: wrap;">
-        <image v-if="imageURL != null" style="width: 104px; height: 104px;" :src="imageURL">
+      <view style="flex-wrap: wrap;" >
+        <image style="width: 104px; height: 104px;" v-if="imageURL != null"  :src="imageURL">
         </image>
-        <image v-else class="uni-uploader__input-box" @tap="chooseImage" src="/static/plus.png"></image>
+        <view v-else class="add-image uni-uploader__input-box" @tap="chooseImage"><text class="add-image-icon">{{ "\uE650" }}</text></view>
       </view>
     </view>
     <view class="uni-list-cell-padding status-box">
       <view class="uni-title uni-common-mt">
-        <text class="uni-title-text">分享类型：</text>
+        <text class="uni-title-text share-text">分享类型：</text>
       </view>
-      <radio-group class="uni-row" @change="typeChange">
-        <radio class="uni-common-mt" value="0" :checked="true">
-          图文
-        </radio>
-        <radio class="uni-common-mt" value="1">纯文字</radio>
-        <radio class="uni-common-mt" value="2">纯图片</radio>
-      </radio-group>
+      <enum-data-checkbox
+        :model-value="type.toString()"
+        :items="typeOptions"
+        mode="default"
+        :show-toast="false"
+        @change="typeChange"
+      />
     </view>
     <view class="uni-list-cell-padding status-box">
       <view class="uni-title uni-common-mt">
-        <text class="uni-title-text">分享到：</text>
+        <text class="uni-title-text share-text">分享到：</text>
       </view>
-      <radio-group class="uni-row" style="flex-wrap: wrap;" @change="sceneChange">
-        <radio class="uni-common-mt" value="WXSceneSession" :checked="true">
-          聊天界面
-        </radio>
-        <radio class="uni-common-mt" value="WXSceneTimeline">朋友圈</radio>
-        <radio class="uni-common-mt" value="WXSceneFavorite" :disabled="true" style="color: gray;">微信收藏（暂不支持）</radio>
-      </radio-group>
+      <enum-data-checkbox
+        :model-value="scene"
+        :items="sceneOptions"
+        mode="default"
+        :show-toast="false"
+        @change="sceneChange"
+      />
+    </view>
+
+    <view v-if="type == 5" class="uni-list-cell-padding status-box">
+      <text class="uni-title-text share-text">小程序（仅支持聊天分享）：</text>
+      <input class="share-field" v-model="miniProgramId" placeholder="小程序原始 ID（gh_ 开头）" />
+      <input class="share-field" v-model="miniProgramPath" placeholder="页面路径，如 pages/index/index" />
+      <input class="share-field" v-model="miniProgramWebURL" placeholder="兼容低版本的网页链接" />
+      <text class="share-text">使用正式版小程序，请先选择分享图片。</text>
     </view>
 
     <view class="uni-padding-wrap uni-common-mt">
-      <button type="primary" @click="share">分享</button>
+      <button type="primary" :disabled="sharePending" @click="share">分享</button>
     </view>
-  <!-- #ifdef APP && !VUE3-VAPOR -->
-  </scroll-view>
-  <!-- #endif -->
 </template>
 
-<script setup>
+<script setup lang="ts">
+  const typeOptions = [
+    { value: '0', text: '图文' }, { value: '1', text: '纯文字' }, { value: '2', text: '纯图片' },
+    { value: '3', text: '音频' }, { value: '4', text: '视频' }, { value: '5', text: '小程序' },
+  ]
+  const audioURL = 'https://web-ext-storage.dcloud.net.cn/uni-app/ForElise.mp3'
+  const mediaURL = 'https://web-ext-storage.dcloud.net.cn/video/sample/2minute-demo.mp4'
+  const miniProgramId = ref('')
+  const miniProgramPath = ref('')
+  const miniProgramWebURL = ref('https://uniapp.dcloud.net.cn/')
+  const sceneOptions = [{ value: 'WXSceneSession', text: '聊天界面' }, { value: 'WXSceneTimeline', text: '朋友圈' }, { value: 'WXSceneFavorite', text: '微信收藏（暂不支持）', disabled: true }]
+
   const scene = ref('WXSceneSession')
   const type = ref(0)
 
-  const typeChange = (e : UniRadioGroupChangeEvent) => {
-    type.value = parseInt(e.detail.value)
+  const typeChange = (value : string) => {
+    type.value = parseInt(value)
   }
-  const sceneChange = (e : UniRadioGroupChangeEvent) => {
-    scene.value = e.detail.value
+  const sceneChange = (value : string) => {
+    scene.value = value
   }
 
   const title = ref('share')
   const shareContent = ref('uni-app x 可以分享内容到微信了！')
   const imageURL = ref<string | null>(null)
+  const sharePending = ref(false)
+  let shareSequence = 0
+  let loadingRequestId : number | null = null
+  let shareLoadingPage : any | null = null
+
+  function hideShareLoading(requestId : number) {
+    if (loadingRequestId != requestId) return
+    const loadingPage = shareLoadingPage
+    loadingRequestId = null
+    shareLoadingPage = null
+    sharePending.value = false
+    if (loadingPage != null) {
+      uni.hideLoading({ loadingPage })
+    }
+  }
+
+  onShow(() => {
+    // 微信未返回业务回调时，页面重新显示也需要主动恢复交互状态。
+    if (loadingRequestId != null) hideShareLoading(loadingRequestId!)
+  })
 
   function chooseImage() {
     uni.chooseImage({
@@ -85,10 +118,25 @@
   }
 
   function share() {
-    uni.showLoading({
-      title: "正在分享......"
+    if (sharePending.value) return
+    if (type.value == 5) {
+      if (scene.value != 'WXSceneSession') {
+        uni.showToast({ title: '小程序仅支持聊天分享', icon: 'none' })
+        return
+      }
+      if (miniProgramId.value.trim().length == 0 || miniProgramWebURL.value.trim().length == 0 || imageURL.value == null) {
+        uni.showToast({ title: '请填写小程序 ID、网页链接并选择图片', icon: 'none' })
+        return
+      }
+    }
+    shareSequence = shareSequence + 1
+    const requestId = shareSequence
+    loadingRequestId = requestId
+    sharePending.value = true
+    shareLoadingPage = uni.showLoading({
+      title: '正在分享...'
     })
-    console.log('scene.value: ', scene.value);
+    console.log('[SHARE] call, requestId:', requestId, 'scene:', scene.value, 'type:', type.value)
     uni.share({
       provider: 'weixin',
       title: '微信分享',
@@ -97,23 +145,53 @@
       href: "https://uniapp.dcloud.net.cn/api/plugins/share.html",
       summary: shareContent.value,
       imageUrl: imageURL.value,
+      mediaUrl: type.value == 3 ? audioURL : (type.value == 4 ? mediaURL : null),
+      miniProgram: type.value == 5 ? {
+        id: miniProgramId.value.trim(),
+        path: miniProgramPath.value.trim(),
+        type: 0,
+        webUrl: miniProgramWebURL.value.trim()
+      } : null,
       success(res) {
-        uni.hideLoading()
-        uni.showToast({
-          title: '分享成功'
-        })
+        console.log('[SHARE] success, requestId:', requestId)
+        if (requestId != shareSequence) return
+        hideShareLoading(requestId)
+        uni.showToast({ title: '分享成功' })
       },
       fail(e) {
-        uni.hideLoading()
-        uni.showToast({
-          title: e.errMsg
-        })
+        console.log('[SHARE] fail, requestId:', requestId, 'errCode:', e.errCode, 'errMsg:', e.errMsg)
+        if (requestId != shareSequence) return
+        hideShareLoading(requestId)
+        uni.showToast({ title: e.errMsg, icon: 'none' })
+      },
+      complete() {
+        console.log('[SHARE] complete, requestId:', requestId)
+        hideShareLoading(requestId)
       }
     })
   }
 </script>
 
 <style>
+  .add-image {
+    align-items: center;
+    justify-content: center;
+  }
+
+  .add-image-icon {
+    font-family: uni-icon;
+    font-size: 60px;
+    line-height: 60px;
+    color: #cccccc;
+    transform: rotate(45deg);
+  }
+
+  .share-field {
+    margin-top: 10px;
+    padding: 10px;
+    border: 1px solid #D9D9D9;
+  }
+
   .uni-uploader__input-box {
     margin: 5px;
     width: 104px;
@@ -122,7 +200,38 @@
   }
 
   .status-box {
-    background-color: #FFFFFF;
+    background-color: var(--list-background-color, #ffffff);
     margin: 0 20px;
+  }
+
+  .share-text,
+  .share-radio {
+    color: var(--text-color, #333333);
+  }
+
+  .share-radio {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .share-content {
+    max-height: 100px;
+    padding: 10px;
+    color: #333333;
+    background-color: aliceblue;
+    border: 1px solid black;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .share-content {
+      color: var(--text-color, #ffffff);
+      background-color: var(--list-background-color, #2d2d2d);
+      border-color: var(--border-color, rgba(255, 255, 255, 0.1));
+    }
+
+    .uni-uploader__input-box {
+      border-color: var(--border-color, rgba(255, 255, 255, 0.1));
+    }
   }
 </style>

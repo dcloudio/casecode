@@ -8,7 +8,7 @@ const isApp = isAndroid || isIos || isHarmony
 const isWeb = platformInfo.startsWith('web')
 const isMP = platformInfo.startsWith('mp')
 const isAppWebView = process.env.UNI_AUTOMATOR_APP_WEBVIEW == 'true'
-const isDom2 = process.env.UNI_APP_X_DOM2 === "true"
+const isVapor = process.env.UNI_APP_X_DOM2 === "true"
 
 const HOME_PAGE_PATH = '/pages/tabBar/component'
 const PAGE_PATH = '/pages/API/get-current-pages/get-current-pages?test=123'
@@ -155,7 +155,7 @@ describe('getCurrentPages', () => {
   })
   it('getAndroidView', async () => {
     const res = await page.callMethod('checkGetAndroidView')
-    expect(res).toBe(isAndroid && !isDom2)
+    expect(res).toBe(isAndroid && !isVapor)
   })
   it('getIOSView', async () => {
     const res = await page.callMethod('checkGetIOSView')
@@ -177,7 +177,7 @@ describe('getCurrentPages', () => {
   if(isAndroid) {
     it('getAndroidActivity', async () => {
       const res = await page.callMethod('checkGetAndroidActivity')
-      expect(res).toBe(!isDom2)
+      expect(res).toBe(!isVapor)
     })
   }
 

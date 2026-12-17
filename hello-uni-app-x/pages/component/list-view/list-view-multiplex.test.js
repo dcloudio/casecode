@@ -1,6 +1,5 @@
 const platformInfo = process.env.uniTestPlatformInfo.toLocaleLowerCase()
 const isMP = platformInfo.startsWith('mp')
-const isIos = platformInfo.startsWith('ios')
 
 describe('component-native-list-view', () => {
   if (isMP) {

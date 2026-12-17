@@ -1,6 +1,5 @@
 <template>
-  <view style="flex:1">
-    <camera style="width: 100%; height: 300px;" :resolution="'high'" :mode="'scanCode'" @scancode="handleScanCode">
+    <camera style="width: 100%; height: 300px;"  :resolution="'high'" :mode="'scanCode'" @scancode="handleScanCode">
     </camera>
     <view class="camera-scan-code-back-wrap">
       <button type="default" @click="navigateBack">返回正常模式</button>
@@ -24,10 +23,9 @@
         </view>
       </view>
     </view>
-  </view>
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
 
 
 type CameraScanCodeResult = {

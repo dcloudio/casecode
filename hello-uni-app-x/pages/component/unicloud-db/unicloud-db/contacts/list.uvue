@@ -1,7 +1,7 @@
 <template>
-  <view class="page">
+  <view class="flex-dir-column" style="flex: 1;">
     <unicloud-db ref="udbRef" class="udb" v-slot:default="{data, pagination, loading, hasMore, error}"
-      :collection="collection" :page-size="15" :getcount="true" loadtime="manual">
+      :collection="collection" :page-size="20" :getcount="true" loadtime="manual">
       <view v-if="error!=null" class="error">{{error.errMsg}}</view>
       <scroll-view ref="listView" class="list-view" @scrolltolower="loadMore()">
         <view class="list-item" v-for="(item, _) in data" @click="gotoDetailPage(item['_id'] as string)">
@@ -11,9 +11,9 @@
           </view>
         </view>
       </scroll-view>
-      <loading v-if="loading" style="color: #999;margin: 20px;align-self: center;"></loading>
+      <loading style="color: #999;margin: 20px;align-self: center;"  v-if="loading"></loading>
       <view v-if="data.length>0" class="pagination">
-        <text class="pagination-item">{{data.length}} / {{pagination.count}}</text>
+        <text class="name">{{data.length}} / {{pagination.count}}</text>
       </view>
     </unicloud-db>
     <view class="btn-plus" @click="gotoAddPage">
@@ -22,9 +22,9 @@
   </view>
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
 
-  import { COLLECTION_NAME, UNICLOUD_DB_CONTACTS_ADD, UNICLOUD_DB_CONTACTS_UPDATE, UNICLOUD_DB_CONTACTS_DELETE } from './types.uts'
+  import { COLLECTION_NAME, UNICLOUD_DB_CONTACTS_ADD, UNICLOUD_DB_CONTACTS_UPDATE, UNICLOUD_DB_CONTACTS_DELETE } from './types.ts'
 
   const collection = ref(COLLECTION_NAME)
   const udbRef = ref<UniCloudDBElement | null>(null)
@@ -84,13 +84,24 @@
       })
     }
   })
+  // 自动化测试按唯一邮箱查询、清理本轮数据，不受列表分页影响。
+  async function testContacts(email : string, cleanup : boolean = false) : Promise<UTSJSONObject[]> {
+    if (!email.startsWith('autotest-contacts-') || !email.endsWith('@example.com')) {
+      throw new Error('只允许操作自动化测试联系人')
+    }
+    const query = uniCloud.databaseForJQL().collection(COLLECTION_NAME).where({ email: email })
+    if (cleanup) {
+      await query.remove()
+    }
+    const result = await uniCloud.databaseForJQL().collection(COLLECTION_NAME).where({ email: email }).get()
+    return result.data
+  }
+
+  defineExpose({ testContacts })
 </script>
 
 <style>
-  .page {
-    /* #ifdef APP */
-    flex: 1;
-    /* #endif */
+  .flex-dir-column {
     flex-direction: column;
   }
 
@@ -116,12 +127,19 @@
   .list-item {
     flex-direction: row;
     padding: 10px;
-    background-color: #fff;
+    background-color: var(--list-background-color, #ffffff);
     margin-bottom: 1px;
   }
 
   .mobile {
     margin-top: 5px;
+    color: var(--active-color, #666666);
+  }
+
+  .name,
+  .pagination-item,
+  .error {
+    color: var(--text-color, #333333);
   }
 
   .btn-plus {
@@ -143,7 +161,7 @@
 
   .pagination {
     align-items: center;
-    background-color: #f8f8f8;
+    background-color: var(--background-color, #f8f8f8);
     padding: 15px;
   }
 </style>

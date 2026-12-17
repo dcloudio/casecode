@@ -1,7 +1,4 @@
 <template>
-	<!-- #ifdef APP -->
-	<scroll-view style="flex:1;padding: 6px;">
-	<!-- #endif -->
 		<text class="uni-h3">摇一摇</text>
 		<text>握住手机并快速摇晃，会调用加速计传感器，依据加速度变化检测动作，并弹出提示。</text>
 
@@ -25,12 +22,9 @@
 			@changing="onSensitivityChanging" @change="onSensitivityChange" />
 		<text class="sensitivity-tip">当前触发阈值：{{ thresholdText }}，数值越低灵敏度越高，越容易触发。</text>
 
-	<!-- #ifdef APP -->
-	</scroll-view>
-	<!-- #endif -->
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
 	const statusText = ref('正在初始化传感器...')
 	const deltaText = ref('0.00')
 	const shakeCountText = ref('0')
@@ -155,6 +149,10 @@
 </script>
 
 <style>
+	page {
+		padding: 6px;
+	}
+
 	.card-space {
 		margin: 5px;
 	}
@@ -192,7 +190,4 @@
 	.sensitivity-slider {
 		margin: 15px;
 	}
-
-	
-
 </style>

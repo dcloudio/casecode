@@ -1,7 +1,4 @@
 <template>
-  <!-- #ifdef APP && !VUE3-VAPOR -->
-  <scroll-view style="flex: 1">
-  <!-- #endif -->
     <view style="flex-grow: 1;">
       <text class="uni-tips">说明：左边是正常版本，右边是拍平版本</text>
       <view>
@@ -56,7 +53,7 @@
           <text class="uni-info">获取值: {{data.paddingBottomActual}}</text>
           <view class="test-box">
             <view ref="viewRef" class="common-view test-view" :style="{ paddingBottom: data.paddingBottom }">
-              <view style="flex-grow: 1;background-color: cyan;"><text>view</text></view>
+              <view style="flex-grow: 1;background-color: cyan;"><text class="cyan-text">view</text></view>
             </view>
           </view>
         </view>
@@ -88,7 +85,7 @@
           <text class="uni-info">获取值: {{data.paddingBottomActualFlat}}</text>
           <view class="test-box">
             <view ref="viewRefFlat" class="common-view test-view-flatten" :style="{ paddingBottom: data.paddingBottom }" flatten>
-              <view style="flex-grow: 1;background-color: cyan;"><text>view</text></view>
+              <view style="flex-grow: 1;background-color: cyan;"><text class="cyan-text">view</text></view>
             </view>
           </view>
         </view>
@@ -114,18 +111,15 @@
 
       <view class="uni-common-mt uni-common-mb">
         <text class="uni-tips">第一个枚举值，'' (空字符串) - 空值情况</text>
-        <enum-data :items="paddingBottomEnum" title="padding-bottom 枚举值" @change="radioChangePaddingBottom" :compact="true"></enum-data>
+        <enum-data-checkbox :items="paddingBottomEnum" title="padding-bottom 枚举值" @change="radioChangePaddingBottom" :compact="true"></enum-data-checkbox>
         <input-data :defaultValue="data.paddingBottom" title="padding-bottom 自定义值" type="text" @confirm="inputChangePaddingBottom"></input-data>
       </view>
 
     </view>
-  <!-- #ifdef APP && !VUE3-VAPOR -->
-  </scroll-view>
-  <!-- #endif -->
 </template>
 
-<script setup lang="uts">
-  import { ItemType } from '@/components/enum-data/enum-data-types'
+<script setup lang="ts">
+  import { ItemType } from '@/components/enum-data-checkbox/enum-data-checkbox-types'
 
   const data = reactive({
     paddingBottom: '25px',
@@ -212,6 +206,10 @@
   .inner-content {
     flex-grow: 1;
     background-color: cyan;
+  }
+
+  .cyan-text {
+    color: #1a1a1a;
   }
 
   .common-view {

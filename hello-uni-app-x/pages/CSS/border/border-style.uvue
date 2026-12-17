@@ -1,7 +1,4 @@
 <template>
-  <!-- #ifdef APP && !VUE3-VAPOR -->
-  <scroll-view style="flex: 1">
-  <!-- #endif -->
     <view style="flex-grow: 1">
       <text class="uni-tips">说明：左边是正常版本，右边是拍平版本</text>
       <view>
@@ -25,6 +22,14 @@
         <view class="demo-box">
           <view class="common" style="border-top-width: 5px; border-top-style: dashed"></view>
           <view class="common" style="border-top-width: 5px; border-top-style: dashed" flatten></view>
+        </view>
+      </view>
+
+      <view>
+        <text>border-style: dashed; border-radius: 10px</text>
+        <view class="demo-box">
+          <view class="common" style="border-width: 5px; border-style: dashed; border-radius: 10px"></view>
+          <view class="common" style="border-width: 5px; border-style: dashed; border-radius: 10px" flatten></view>
         </view>
       </view>
 
@@ -149,18 +154,15 @@
 
       <view class="uni-common-mt uni-common-mb">
         <text class="uni-tips">第一个枚举值，'' (空字符串) - 空值情况</text>
-        <enum-data :items="borderStyleEnum" title="border-style 枚举值" @change="radioChangeBorderStyle" :compact="true"></enum-data>
+        <enum-data-checkbox :items="borderStyleEnum" title="border-style 枚举值" @change="radioChangeBorderStyle" :compact="true"></enum-data-checkbox>
         <input-data :defaultValue="data.borderStyleValue" title="border-style 自定义值" type="text" @confirm="inputChangeBorderStyle"></input-data>
       </view>
 
     </view>
-  <!-- #ifdef APP && !VUE3-VAPOR -->
-  </scroll-view>
-  <!-- #endif -->
 </template>
 
-<script setup lang="uts">
-  import { ItemType } from '@/components/enum-data/enum-data-types'
+<script setup lang="ts">
+  import { ItemType } from '@/components/enum-data-checkbox/enum-data-checkbox-types'
 
   let isSolid = false
   const data = reactive({

@@ -57,7 +57,7 @@
 		</view>
 
 		<page-container :show="cartPopupVisible" position="bottom" :overlay="true"
-			overlay-style="background-color: rgba(8, 16, 28, 0.48);" @beforeleave="onCartPopupBeforeLeave"
+			:overlay-style="overlayStyle" @beforeleave="onCartPopupBeforeLeave"
 			@clickoverlay="closeCartPopup" @afterleave="onCartPopupAfterLeave">
 			<view class="popup-panel">
 				<view class="popup-header">
@@ -99,7 +99,7 @@
 
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
 	import foodListRaw from './foods.json'
 
 	type FoodSeed = {
@@ -135,11 +135,16 @@
 	const cartPopupVisible = ref(false)
 	const flyBallImage = ref(initialFoods[0].cover)
 	const displayedBadgeCount = ref(0)
-	// #ifdef MP-WEIXIN
+	let overlayStyle = 'background-color: rgba(0, 0, 0, 0.4);'
+	// #ifdef MP
 	const flyBallDuration = 260
 	// #endif
-	// #ifndef MP-WEIXIN
+	// #ifndef MP
 	const flyBallDuration = 100
+	// #endif
+
+	// #ifdef MP-ALIPAY
+	overlayStyle += ' z-index: 0;'
 	// #endif
 
 	let cartTargetElement: UniElement | null = null
@@ -320,7 +325,7 @@
 		if (latestFlyAnimationRequestId != requestId) {
 			return true
 		}
-		// #ifdef MP-WEIXIN
+		// #ifdef MP
 		const firstLegDuration = 110
 		const secondLegDuration = flyBallDuration - firstLegDuration
 		setTimeout((): void => {
@@ -348,7 +353,7 @@
 		return true
 		// #endif
 		let animation: UniAnimation | null = null
-		// #ifndef MP-WEIXIN
+		// #ifndef MP
 		animation = ballElement.animate([
 			{
 				offset: 0,
@@ -380,7 +385,7 @@
 			resetFlyBall()
 			return false
 		}
-		// #ifndef MP-WEIXIN
+		// #ifndef MP
 		animation.onfinish = (_event: UniAnimationPlaybackEvent) => {
 			if(animation != null) {
 				finalizeFlyBallAnimation(animation)
@@ -435,7 +440,7 @@
 			pendingBadgeCount += safeCount - previousCount
 			flyBallImage.value = targetFood.cover
 			const animationStarted = await playFlyFromFood(foodId)
-			// #ifdef MP-WEIXIN
+			// #ifdef MP
 			// TODO 微信小程序上动画finish事件未支持，暂时需条件编译，改成不等动画结束就加角标
 			if (animationStarted) {
 				flushPendingBadgeCount()
@@ -513,6 +518,18 @@
 
 <style>
 	.food-list {
+		--shopping-border-color: #e8edf4;
+		--shopping-item-border-color: #edf2f7;
+		--shopping-cover-background: #edf2f8;
+		--shopping-name-color: #16202f;
+		--shopping-secondary-color: #738396;
+		--shopping-surface-background: #ffffff;
+		--shopping-popup-title-color: #132238;
+		--shopping-action-background: #eef3f8;
+		--shopping-action-text-color: #31445d;
+		--shopping-count-color: #65768b;
+		--shopping-empty-color: #6f8095;
+		--shopping-footer-background: #f7f9fc;
 		flex: 1;
 	}
 
@@ -547,7 +564,7 @@
 		/* background-color: #ffffff; */
 		border-bottom-width: 1px;
 		border-bottom-style: solid;
-		border-bottom-color: #e8edf4;
+		border-bottom-color: var(--shopping-border-color, #e8edf4);
 		flex-direction: row;
 		align-items: center;
 	}
@@ -555,7 +572,7 @@
 	.food-cover {
 		width: 58px;
 		height: 58px;
-		background-color: #edf2f8;
+		background-color: var(--shopping-cover-background, #edf2f8);
 	}
 
 	.food-info {
@@ -567,7 +584,7 @@
 	.food-name {
 		font-size: 15px;
 		font-weight: 600;
-		color: #16202f;
+		color: var(--shopping-name-color, #16202f);
 	}
 
 	.rating-row {
@@ -579,7 +596,7 @@
 	.rating-text {
 		margin-left: 6px;
 		font-size: 12px;
-		color: #738396;
+		color: var(--shopping-secondary-color, #738396);
 	}
 
 	.food-side {
@@ -761,7 +778,7 @@
 		padding: 14px 12px 10px 12px;
 		border-bottom-width: 1px;
 		border-bottom-style: solid;
-		border-bottom-color: #e8edf4;
+		border-bottom-color: var(--shopping-border-color, #e8edf4);
 		flex-direction: row;
 		align-items: center;
 		justify-content: space-between;
@@ -770,7 +787,7 @@
 	.popup-title {
 		font-size: 17px;
 		font-weight: 700;
-		color: #132238;
+		color: var(--shopping-popup-title-color, #132238);
 	}
 
 	.popup-actions {
@@ -781,19 +798,25 @@
 	.popup-action-button {
 		padding: 4px 8px;
 		margin-left: 6px;
-		background-color: #eef3f8;
+		background-color: var(--shopping-action-background, #eef3f8);
 	}
 
 	.popup-action-text {
 		font-size: 12px;
 		font-weight: 600;
-		color: #31445d;
+		color: var(--shopping-action-text-color, #31445d);
 	}
 
 	.popup-scroll {
 		flex: 1;
-		background-color: #ffffff;
+		background-color: var(--shopping-surface-background, #ffffff);
 	}
+
+	/* #ifdef MP-ALIPAY */
+	.popup-scroll::-webkit-scrollbar {
+		display: none;
+	}
+	/* #endif */
 
 	.popup-list {
 		padding: 0px 12px;
@@ -804,7 +827,7 @@
 		height: 48px;
 		border-bottom-width: 1px;
 		border-bottom-style: solid;
-		border-bottom-color: #edf2f7;
+		border-bottom-color: var(--shopping-item-border-color, #edf2f7);
 		flex-direction: row;
 		align-items: center;
 	}
@@ -812,14 +835,14 @@
 	.popup-item-name {
 		flex: 1;
 		font-size: 14px;
-		color: #132238;
+		color: var(--shopping-popup-title-color, #132238);
 	}
 
 	.popup-item-count {
 		width: 40px;
 		font-size: 13px;
 		text-align: center;
-		color: #65768b;
+		color: var(--shopping-count-color, #65768b);
 	}
 
 	.popup-item-price {
@@ -838,7 +861,7 @@
 
 	.popup-empty-text {
 		font-size: 14px;
-		color: #6f8095;
+		color: var(--shopping-empty-color, #6f8095);
 	}
 
 	.popup-footer {
@@ -846,8 +869,8 @@
 		padding: 0px 12px;
 		border-top-width: 1px;
 		border-top-style: solid;
-		border-top-color: #e8edf4;
-		background-color: #f7f9fc;
+		border-top-color: var(--shopping-border-color, #e8edf4);
+		background-color: var(--shopping-footer-background, #f7f9fc);
 		align-items: flex-end;
 		justify-content: center;
 	}
@@ -855,7 +878,7 @@
 	.popup-footer-text {
 		font-size: 15px;
 		font-weight: 700;
-		color: #132238;
+		color: var(--shopping-popup-title-color, #132238);
 	}
 
 	.fly-layer {
@@ -890,5 +913,27 @@
 	.fly-ball-image {
 		width: 100%;
 		height: 100%;
+	}
+
+	@media (prefers-color-scheme: dark) {
+		.food-list,
+		.popup-panel {
+			--shopping-border-color: rgba(255, 255, 255, 0.1);
+			--shopping-item-border-color: rgba(255, 255, 255, 0.1);
+			--shopping-cover-background: #3b3b3b;
+			--shopping-name-color: #ffffff;
+			--shopping-secondary-color: #a0a0a0;
+			--shopping-surface-background: #2d2d2d;
+			--shopping-popup-title-color: #ffffff;
+			--shopping-action-background: #3b3b3b;
+			--shopping-action-text-color: #d0d0d0;
+			--shopping-count-color: #a0a0a0;
+			--shopping-empty-color: #a0a0a0;
+			--shopping-footer-background: #1f1f1f;
+		}
+
+		.popup-panel {
+			background-color: #2d2d2d;
+		}
 	}
 </style>

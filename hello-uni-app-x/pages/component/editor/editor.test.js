@@ -1,17 +1,18 @@
+jest.setTimeout(35000)
+
 const PAGE_PATH = '/pages/component/editor/editor'
 const platformInfo = process.env.uniTestPlatformInfo.toLocaleLowerCase()
 const isWeb = platformInfo.startsWith('web') || platformInfo.startsWith('h5')
 const isMP = platformInfo.startsWith('mp')
 const isiOS = platformInfo.startsWith('ios')
 const isAndroid = platformInfo.startsWith('android')
-const isSimulator = platformInfo.includes('模拟器')
-const isDom2 = process.env.UNI_APP_X_DOM2 === 'true'
+const isMpAlipay = platformInfo === 'mp-alipay'
 
 describe('editor.uvue', () => {
   const infos = process.env.uniTestPlatformInfo.split(' ');
   const version = parseInt(infos[infos.length - 1]);
 
-  if (isAndroid && !isNaN(version) && version < 8) {
+  if (isMpAlipay || (isAndroid && !isNaN(version) && version < 8)) {
     it('skip', () => {
       expect(1).toBe(1)
     })
@@ -68,6 +69,8 @@ describe('editor.uvue', () => {
   async function resetEditorProps() {
     const readyCount = await page.data('data.readyCount')
     await page.callMethod('onReadOnlyChange', false)
+    await page.callMethod('onCustomStyleChange', false)
+    await page.callMethod('onSelectionStyleChange', 0)
     await page.callMethod('onTypeChange', 0)
     await page.callMethod('onPlaceholderChange', '请输入内容，placeholder 仅初始化生效')
     await page.callMethod('onDraftShowImgSizeChange', true)
@@ -91,16 +94,24 @@ describe('editor.uvue', () => {
     }
     await page.callMethod('blurEditor')
     await page.callMethod('hideKeyboardForTest')
-    await waitForData('data.keyboardHeight', value => value === 0, 3000)
     await page.waitFor(600)
+  }
+
+  async function longPressEditor(offsetX = 60, offsetY = 20) {
+    const point = await getEditorTapPoint(offsetX, offsetY)
+    await program.tap({
+      ...point,
+      duration: 2000
+    })
+    await page.waitFor(500)
   }
 
   async function assertKeyboardHeightChange() {
     if (isWeb) {
       return
     }
-    const beforeKeyboardHeight = await page.data('data.keyboardHeight')
-    const beforeKeyboardHeightChangeCount = await page.data('data.keyboardHeightChangeCount')
+    /* const beforeKeyboardHeight = await page.data('data.keyboardHeight')
+    const beforeKeyboardHeightChangeCount = await page.data('data.keyboardHeightChangeCount') */
     await tapEditor()
     // TODO 不再依赖键盘高度变化了，改为设备截图判断；安卓上运行自动化测试时 onKeyboardChagne 不触发
     /* await waitForData('data.keyboardHeight', value => value > beforeKeyboardHeight, 5000)
@@ -117,6 +128,11 @@ describe('editor.uvue', () => {
         return name
       }
     })
+  }
+
+  async function screenshotWebSelection(name) {
+    expect(await page.callMethod('selectEditorTextForTest')).toMatch(/\S/)
+    await screenshot(name, true)
   }
 
   async function getInserImageSize() {
@@ -150,6 +166,51 @@ describe('editor.uvue', () => {
     await page.waitFor(500)
     await screenshot('editor-props-placeholder')
   })
+
+  it('主题默认颜色和 CSS 覆盖截图', async () => {
+    expect(await page.data('data.customStyle')).toBe(false)
+    await screenshot('editor-theme-default-color')
+
+    await page.callMethod('onCustomStyleChange', true)
+    await waitForData('data.customStyle', value => value === true, 3000)
+    expect(await page.data('data.customStyle')).toBe(true)
+    await screenshot('editor-theme-custom-color')
+  })
+
+  if (!isMP) {
+    it('::selection 样式切换和恢复默认', async () => {
+      const cases = [
+        { index: 0, name: 'editor-selection-default' },
+        { index: 1, name: 'editor-selection-static' },
+        { index: 2, name: 'editor-selection-variable' }
+      ]
+      if (isWeb) {
+        const inputCount = await page.data('data.inputCount')
+        await page.callMethod('insertSampleText')
+        await waitForData('data.inputCount', value => value > inputCount)
+      }
+      for (const item of cases) {
+        await page.callMethod('onSelectionStyleChange', item.index)
+        await waitForData('data.selectionStyleIndex', value => value === item.index, 1000)
+        expect(await page.data('data.selectionStyleIndex')).toBe(item.index)
+        if (isWeb) {
+          await screenshotWebSelection(item.name)
+          continue
+        }
+        await page.callMethod('clearEditor')
+        await page.callMethod('insertSampleText')
+        await page.waitFor(100)
+        await longPressEditor()
+        await screenshot(item.name)
+      }
+      await page.callMethod('onSelectionStyleChange', 0)
+      await waitForData('data.selectionStyleIndex', value => value === 0, 1000)
+      expect(await page.data('data.selectionStyleIndex')).toBe(0)
+      if (isWeb) {
+        await screenshotWebSelection('editor-selection-restored')
+      }
+    })
+  }
 
   it('方法调用截图', async () => {
     await page.callMethod('insertSampleText')

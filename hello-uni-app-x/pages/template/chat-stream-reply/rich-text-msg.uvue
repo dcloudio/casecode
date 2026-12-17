@@ -40,13 +40,13 @@
   </view>
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
   /**
    * @description: 作为聊天页的富文本渲染子组件，支持按节点类型递归渲染文本、标题、列表、链接和代码块。
    * @logic: 组件根据传入节点类型判断使用不同模板分支，并在需要时递归渲染子节点，同时统一处理链接点击和样式映射。
    * @optimization: 通过把节点判断和样式映射集中到当前组件内递归复用，避免在聊天页主逻辑中重复处理富文本节点结构。
    */
-  import type { TextNode, ElementNode, RichNode, RichNodes } from './types.uts'
+  import type { TextNode, ElementNode, RichNode, RichNodes } from './types.ts'
 
   const props = defineProps<{
     nodes : RichNodes
@@ -315,5 +315,26 @@
   }
   .rich-text-code-inline {
     color: #e0e0e0;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .rich-text-inline,
+    .rt-h1-inline,
+    .rt-h2-inline,
+    .rt-h3-inline,
+    .rt-h4-inline,
+    .rt-h5-inline,
+    .rt-h6-inline,
+    .rt-blockquote-inline {
+      color: #ffffff;
+    }
+
+    .rich-text-li-marker {
+      color: #b8b8b8;
+    }
+
+    .rt-blockquote {
+      border-left-color: #777777;
+    }
   }
 </style>

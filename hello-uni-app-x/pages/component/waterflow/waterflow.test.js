@@ -3,11 +3,9 @@ const isMP = platformInfo.startsWith('mp')
 const isWeb = platformInfo.startsWith('web')
 const isHarmony = platformInfo.startsWith('harmony')
 const isAppWebView = process.env.UNI_AUTOMATOR_APP_WEBVIEW == 'true'
-const isDom2 = process.env.UNI_APP_X_DOM2 === "true"
-const isIOS = platformInfo.startsWith('ios')
+const isVapor = process.env.UNI_APP_X_DOM2 === "true"
 
 describe('component-native-waterflow', () => {
-  // 鸿蒙平台api 20支持滚动相关事件，api 18支持load-more。目前先手动测试，后续升级测试机后再放开测试
   if (isMP || isWeb || isAppWebView) {
   	it('not support', () => {
   		expect(1).toBe(1)
@@ -22,14 +20,18 @@ describe('component-native-waterflow', () => {
     await page.waitFor(600)
   })
 
-  async function isNonVaporHarmonyOSLowerThanApi20() {
+  async function isHarmonyOSLowerThanApi20() {
     // 非蒸汽模式鸿蒙平台api 20支持waterflow滚动相关事件
     const osHarmonySDKAPIVersion = await page.data('data.osHarmonySDKAPIVersion')
-    return !isDom2 && isHarmony && osHarmonySDKAPIVersion < 20
+    return isHarmony && osHarmonySDKAPIVersion < 20
   }
 
   //检测竖向scrolltop属性赋值
   it('check_scroll_top', async () => {
+    if (await isHarmonyOSLowerThanApi20()) {
+      expect(1).toBe(1)
+      return
+    }
     await page.callMethod('confirm_scroll_top_input', 600)
     await page.waitFor(600)
     const listElement = await page.$('#waterflow')
@@ -39,7 +41,7 @@ describe('component-native-waterflow', () => {
   })
 
   it('Event check_scroll', async () => {
-    if (await isNonVaporHarmonyOSLowerThanApi20()) {
+    if (await isHarmonyOSLowerThanApi20()) {
       expect(1).toBe(1)
       return
     }
@@ -61,7 +63,7 @@ describe('component-native-waterflow', () => {
   })
 
   it('Event scrolltolower-滚动到底部/右边',async()=>{
-    if (await isNonVaporHarmonyOSLowerThanApi20()) {
+    if (await isHarmonyOSLowerThanApi20()) {
       expect(1).toBe(1)
       return
     }
@@ -78,7 +80,7 @@ describe('component-native-waterflow', () => {
   })
 
   it('Event scrolltoupper-滚动到顶部/左边',async()=>{
-    if (await isNonVaporHarmonyOSLowerThanApi20()) {
+    if (await isHarmonyOSLowerThanApi20()) {
       expect(1).toBe(1)
       return
     }
@@ -89,7 +91,7 @@ describe('component-native-waterflow', () => {
   })
 
   it('Event scrollend-滚动结束时触发',async()=>{
-    if (await isNonVaporHarmonyOSLowerThanApi20()) {
+    if (await isHarmonyOSLowerThanApi20()) {
       expect(1).toBe(1)
       return
     }
@@ -111,10 +113,10 @@ describe('component-native-waterflow', () => {
   })
 
   // 蒸汽模式不会对所有item排版并渲染，无法计算准确scrollHeight，屏蔽此测试
-  if(!isDom2) {
+  if(!isVapor) {
     //检测竖向可滚动区域
     it('check_scroll_height', async () => {
-      if (await isNonVaporHarmonyOSLowerThanApi20()) {
+      if (await isHarmonyOSLowerThanApi20()) {
         expect(1).toBe(1)
         return
       }
@@ -126,6 +128,10 @@ describe('component-native-waterflow', () => {
 
   //检测下拉刷新
   it('check_refresher', async () => {
+    if (await isHarmonyOSLowerThanApi20()) {
+      expect(1).toBe(1)
+      return
+    }
     await page.callMethod('confirm_scroll_top_input', 0)
     await page.setData({
         data:{
@@ -139,7 +145,7 @@ describe('component-native-waterflow', () => {
     await page.waitFor(2000)
   })
 
-  if(!isHarmony && !isDom2) {
+  if(!isHarmony && !isVapor) {
     // 鸿蒙平台或蒸汽模式waterflow不支持scroll-into-view
     //检测竖向scroll_into_view属性赋值
     it('check_scroll_into_view_top', async () => {
@@ -167,6 +173,10 @@ describe('component-native-waterflow', () => {
 
   //检测waterflow属性变化 截图校验
   it('check_waterflow_view_props', async () => {
+    if (await isHarmonyOSLowerThanApi20()) {
+      expect(1).toBe(1)
+      return
+    }
     await page.callMethod('testModifyWaterflowProps')
     await page.waitFor(600)
     const image = await program.screenshot({fullPage: false});
@@ -176,9 +186,91 @@ describe('component-native-waterflow', () => {
 
   //检测waterflow 单列 截图校验
   it('check_waterflow_single_row', async () => {
+    if (await isHarmonyOSLowerThanApi20()) {
+      expect(1).toBe(1)
+      return
+    }
     await page.callMethod('testModifyWaterflowSingleRow')
     await page.waitFor(600)
     const image = await program.screenshot({fullPage: false});
     expect(image).toSaveImageSnapshot();
+  })
+
+  async function expectNumericAttribute(element, name, value) {
+    // 不把 null / 空字符串转换成 0，属性读不到时必须失败。
+    await page.waitFor(async () => {
+      return String(await element.attribute(name)) === String(value)
+    })
+    expect(String(await element.attribute(name))).toBe(String(value))
+  }
+
+  it('max-cross-axis-extent 开启限制宽度，关闭恢复布局', async () => {
+    page = await program.reLaunch('/pages/component/waterflow/waterflow')
+    await page.waitFor('#waterflow')
+    const waterflow = await page.$('#waterflow')
+    // 单列确保初始 item 宽度超过 150px，不依赖设备的默认列宽。
+    await page.setData({ data: { cross_axis_count: 1 } })
+    await page.waitFor('#item---0')
+    const item = await page.$('#item---0')
+    await page.waitFor(async () => {
+      const { width } = await item.size()
+      const containerWidth = (await waterflow.size()).width
+      // 原页左右 padding 合计 10px；等待单列布局完成，避免读到旧列宽。
+      return width > 151 && Math.abs(containerWidth - width) <= 11
+    })
+    const originalWidth = (await item.size()).width
+    await expectNumericAttribute(waterflow, 'max-cross-axis-extent', 0)
+
+    await page.setData({ data: { max_cross_axis_extent_boolean: true } })
+    await expectNumericAttribute(waterflow, 'max-cross-axis-extent', 150)
+    await page.waitFor(async () => {
+      const { width } = await item.size()
+      return width > 0 && width <= 151
+    })
+    const enabledWidth = (await item.size()).width
+    expect(enabledWidth).toBeGreaterThan(0)
+    expect(enabledWidth).toBeLessThanOrEqual(151)
+    expect(enabledWidth).toBeLessThan(originalWidth)
+
+    await page.setData({ data: { max_cross_axis_extent_boolean: false } })
+    await expectNumericAttribute(waterflow, 'max-cross-axis-extent', 0)
+    await page.waitFor(async () => Math.abs((await item.size()).width - originalWidth) <= 1)
+    expect(Math.abs((await item.size()).width - originalWidth)).toBeLessThanOrEqual(1)
+  })
+
+  // 只检查组件属性绑定，不模拟下拉手势
+  it('refresher-threshold 开关绑定 45 → 80 → 45', async () => {
+    page = await program.reLaunch('/pages/component/waterflow/waterflow')
+    await page.waitFor('#waterflow')
+    const waterflow = await page.$('#waterflow')
+    await page.setData({ data: {
+      refresher_enabled_boolean: true,
+      refresher_default_style_input: 'none'
+    } })
+    await expectNumericAttribute(waterflow, 'refresher-threshold', 45)
+    await page.setData({ data: { refresher_threshold_boolean: true } })
+    await expectNumericAttribute(waterflow, 'refresher-threshold', 80)
+    await page.setData({ data: { refresher_threshold_boolean: false } })
+    await expectNumericAttribute(waterflow, 'refresher-threshold', 45)
+  })
+
+  it('refresher-max-drag-distance 开启设置 200，关闭恢复默认', async () => {
+    page = await program.reLaunch('/pages/component/waterflow/waterflow')
+    await page.waitFor('#waterflow')
+    const waterflow = await page.$('#waterflow')
+    await page.setData({ data: {
+      refresher_enabled_boolean: true,
+      refresher_default_style_input: 'none'
+    } })
+    await expectNumericAttribute(waterflow, 'refresher-threshold', 45)
+    // 未设置时各端可能返回空值或原生默认值，记录基线用于验证恢复。
+    const originalValue = await waterflow.attribute('refresher-max-drag-distance')
+    await page.setData({ data: { refresher_max_drag_distance_boolean: true } })
+    await expectNumericAttribute(waterflow, 'refresher-max-drag-distance', 200)
+    await page.setData({ data: { refresher_max_drag_distance_boolean: false } })
+    await page.waitFor(async () => {
+      return await waterflow.attribute('refresher-max-drag-distance') === originalValue
+    })
+    expect(await waterflow.attribute('refresher-max-drag-distance')).toBe(originalValue)
   })
 })

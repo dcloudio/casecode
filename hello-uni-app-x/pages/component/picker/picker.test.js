@@ -1,4 +1,5 @@
 const PAGE_PATH = '/pages/component/picker/picker'
+const isMpAlipay = process.env.uniTestPlatformInfo.toLocaleLowerCase() === 'mp-alipay'
 
 describe('Picker.uvue', () => {
   beforeAll(async () => {
@@ -40,17 +41,23 @@ describe('Picker.uvue', () => {
     expect(await pickerValueEl.text()).toBe('巴西')
   })
 
-  it('picker multiSelector', async () => {
-    expect(await getData('multiIndex')).toEqual([0, 0, 0])
-    const pickerMultiValueEl = await page.$('.picker-multi--value')
-    expect(await pickerMultiValueEl.text()).toStrictEqual('亚洲，中国，北京')
-    await setPageData({
-      multiIndex: [0, 0, 2]
+  if (isMpAlipay) {
+    it('picker multiSelector not support', () => {
+      expect(1).toBe(1)
     })
-    expect(await getData('multiIndex')).toEqual([0, 0, 2])
-    const pickerMultiValueEl2 = await page.$('.picker-multi--value')
-    expect(await pickerMultiValueEl2.text()).toStrictEqual('亚洲，中国，广州')
-  })
+  } else {
+    it('picker multiSelector', async () => {
+      expect(await getData('multiIndex')).toEqual([0, 0, 0])
+      const pickerMultiValueEl = await page.$('.picker-multi--value')
+      expect(await pickerMultiValueEl.text()).toStrictEqual('亚洲，中国，北京')
+      await setPageData({
+        multiIndex: [0, 0, 2]
+      })
+      expect(await getData('multiIndex')).toEqual([0, 0, 2])
+      const pickerMultiValueEl2 = await page.$('.picker-multi--value')
+      expect(await pickerMultiValueEl2.text()).toStrictEqual('亚洲，中国，广州')
+    })
+  }
 
   it('picker time', async () => {
     expect(await getData('time')).toBe('12:01')

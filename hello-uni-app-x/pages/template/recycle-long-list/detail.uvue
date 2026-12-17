@@ -4,7 +4,7 @@
   </view>
 </template>
 
-<script setup>
+<script setup lang="ts">
   /**
    * @description: 展示回收复用长列表中某一项的简单详情文本，用于验证列表项跳转后的参数传递结果。
    * @logic: 页面在加载时读取路由参数中的 `name`，并直接渲染为详情内容。

@@ -1,7 +1,4 @@
 <template>
-  <!-- #ifdef APP && !VUE3-VAPOR -->
-  <scroll-view style="flex: 1">
-  <!-- #endif -->
     <view class="uni-padding-wrap">
       <text class="common" style="font-family: monospace">font-family: monospace</text>
 
@@ -42,23 +39,20 @@
 
         <view class="uni-common-mt uni-common-mb">
           <text class="uni-tips">第一个枚举值，'' (空字符串) - 空值情况</text>
-          <enum-data :items="fontFamilyEnum" title="font-family 枚举值" @change="radioChangeFontFamily" :compact="true"></enum-data>
+          <enum-data-checkbox :items="fontFamilyEnum" title="font-family 枚举值" @change="radioChangeFontFamily" :compact="true"></enum-data-checkbox>
           <input-data :defaultValue="data.fontFamily" title="font-family 自定义值" type="text" @confirm="inputChangeFontFamily"></input-data>
         </view>
       </view>
     </view>
-    <!-- #ifdef APP -->
+    <!-- #ifdef APP || WEB || MP -->
     <view style="margin: 24px 12px;">
       <button type="default" @click="openUniIcon">内置字体图标uni-icon示例</button>
     </view>
     <!-- #endif -->
-  <!-- #ifdef APP && !VUE3-VAPOR -->
-  </scroll-view>
-  <!-- #endif -->
 </template>
 
-<script setup lang="uts">
-  import { ItemType } from '@/components/enum-data/enum-data-types'
+<script setup lang="ts">
+  import { ItemType } from '@/components/enum-data-checkbox/enum-data-checkbox-types'
 
   const uniIcon = ref('\ue100')
   const openUniIcon = () => {

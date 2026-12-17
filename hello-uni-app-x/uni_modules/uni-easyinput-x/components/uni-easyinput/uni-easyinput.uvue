@@ -1,0 +1,736 @@
+<template>
+	<view
+		class="uni-field-default"
+		:class="[
+			fieldClass ?? '',
+			showEyeIcon || showClearIcon ? 'uni-easyinput--with-actions' : '',
+			disabled ? 'uni-easyinput--disabled' : '',
+			type == 'textarea' ? 'uni-easyinput--textarea' : ''
+		]"
+	>
+		<slot name="left"></slot>
+
+		<textarea
+			v-if="type == 'textarea'"
+			class="uni-easyinput__field uni-easyinput__textarea"
+			:class="[inputClass ?? '', valueClass ?? '', disabled ? 'uni-value-disabled' : '']"
+			:name="nameValue"
+			:value="currentValue"
+			:placeholder="placeholderValue"
+			:placeholder-class="placeholderClassValue"
+			:disabled="disabled == true"
+			:maxlength="maxlengthValue"
+			:focus="inputFocus"
+			:auto-height="autoHeight == true"
+			:cursor-spacing="cursorSpacingValue"
+			:adjust-position="adjustPosition == true"
+			:confirm-type="textareaConfirmType"
+			@input="onInput"
+			@focus="onFocus"
+			@blur="onBlur"
+			@confirm="onConfirm"
+			@keyboardheightchange="onKeyboardHeightChange"
+		></textarea>
+		<input
+			v-else
+			class="uni-easyinput__field uni-easyinput__input"
+			:class="[inputClass ?? '', valueClass ?? '', disabled ? 'uni-value-disabled' : '']"
+			:name="nameValue"
+			:value="currentValue"
+			:type="inputType"
+			:password="type == 'password' && !passwordVisible"
+			:placeholder="placeholderValue"
+			:placeholder-class="placeholderClassValue"
+			:disabled="disabled == true"
+			:maxlength="maxlengthValue"
+			:focus="inputFocus"
+			:confirm-type="inputConfirmType"
+			<!-- #ifdef APP -->
+			:hold-keyboard="clearTouchActive"
+			<!-- #endif -->
+			:cursor-spacing="cursorSpacingValue"
+			:adjust-position="adjustPosition == true"
+			@input="onInput"
+			@focus="onFocus"
+			@blur="onBlur"
+			@confirm="onConfirm"
+			@keyboardheightchange="onKeyboardHeightChange"
+		/>
+
+		<!-- #ifndef MP-WEIXIN -->
+		<uni-icons
+			v-if="showEyeIcon"
+			class="uni-easyinput__icon"
+			:class="iconClass"
+			:type="passwordVisible ? 'eye-slash-filled' : 'eye-filled'"
+			@click="onEyes"
+			<!-- #ifdef WEB -->
+			:tabindex="disabled ? '-1' : '0'"
+			@keydown="onEyeKeydown"
+			<!-- #endif -->
+		></uni-icons>
+		<uni-icons
+			v-if="showClearIcon"
+			class="uni-easyinput__icon"
+			:class="iconClass"
+			type="clear"
+			<!-- #ifdef APP -->
+			@touchstart="clearTouchActive = true"
+			@touchend="releaseClearTouch"
+			@touchcancel="releaseClearTouch"
+			<!-- #endif -->
+			@click="onClear"
+			<!-- #ifdef WEB -->
+			:tabindex="disabled ? '-1' : '0'"
+			@mousedown.prevent
+			@keydown="onClearKeydown"
+			<!-- #endif -->
+		></uni-icons>
+		<!-- #endif -->
+
+		<!-- #ifdef MP-WEIXIN -->
+		<view
+			v-if="showEyeIcon"
+			class="uni-easyinput__icon uni-easyinput__icon-action"
+			:class="iconClass"
+			@click="onEyes"
+		>
+			<uni-icons
+				:type="passwordVisible ? 'eye-slash-filled' : 'eye-filled'"
+			></uni-icons>
+		</view>
+		<view
+			v-if="showClearIcon"
+			class="uni-easyinput__icon uni-easyinput__icon-action"
+			:class="iconClass"
+			@click="onClear"
+		>
+			<uni-icons type="clear"></uni-icons>
+		</view>
+		<!-- #endif -->
+
+		<slot name="right"></slot>
+	</view>
+</template>
+
+<script setup lang="ts">
+	/**
+	 * Easyinput 增强输入框
+	 * @description 包装原生 input 和 textarea，提供清空、密码显隐、左右插槽和内部样式定制
+	 * @uniPlatform {
+	 *   "app": {
+	 *     "android": {"unixVaporVer": "5.21"},
+	 *     "ios": {"unixVaporVer": "5.11"},
+	 *     "harmony": {"unixVaporVer": "5.07"}
+	 *   },
+	 *   "mp": {
+	 *     "weixin": {"unixVer": "5.07"},
+	 *     "alipay": {"unixVer": "5.31"}
+	 *   },
+	 *   "web": {"unixVer": "5.07"}
+	 * }
+	 * @property {String|Number} modelValue 输入内容，支持 v-model；同时传入 value 时优先使用 modelValue，默认值为空字符串
+	 * @property {String|Number} value 不使用 v-model 时传入的输入内容；同时传入 modelValue 时不生效，默认值为空字符串
+	 * @property {String} name 原生表单控件名称，默认值为空字符串
+	 * @property {String} type 输入类型；textarea 渲染多行输入框，password 渲染密码输入框，其余值透传给原生 input，默认值 text
+	 * @property {String} placeholder 占位文字，默认值为空字符串
+	 * @property {Boolean} disabled 是否禁用，默认值 false
+	 * @property {Number} maxlength 最大输入长度，默认值 -1
+	 * @property {Boolean} focus 是否聚焦，默认值 false
+	 * @property {String} confirmType 键盘右下角按钮类型；单行输入默认 done，多行输入默认 return
+	 * @property {Number} cursorSpacing 光标与键盘的距离，单位 px，默认值 0
+	 * @property {Boolean} adjustPosition 键盘弹起时是否自动上推页面，默认值 false
+	 * @property {Boolean} autoHeight 多行输入框是否自动增高，仅 type 为 textarea 时生效，默认值 false
+	 * @property {Boolean} clearable 是否显示清空图标，仅对单行输入框生效，默认值 false
+	 * @property {Boolean} passwordIcon 是否显示密码显隐图标，仅 type 为 password 时生效，默认值 false
+	 * @property {String} fieldClass 输入框容器的自定义样式类，默认值为空字符串
+	 * @property {String} valueClass input 或 textarea 的自定义样式类，默认值为空字符串
+	 * @property {String} inputClass valueClass 的兼容样式类，推荐使用 valueClass
+	 * @property {String} placeholderClass 占位文字的自定义样式类，默认值为空字符串
+	 * @property {String} iconClass 清空和密码显隐图标的自定义样式类，默认值为空字符串
+	 * @event {Function} update:modelValue 输入内容更新时触发，参数为当前字符串值
+	 * @event {Function} input 输入时触发，参数为当前字符串值
+	 * @event {Function} focus 聚焦时触发，参数为原生聚焦事件
+	 * @event {Function} blur 失焦时触发，参数为原生失焦事件
+	 * @event {Function} confirm 点击键盘完成按钮时触发，参数为当前字符串值
+	 * @event {Function} change 失焦或点击键盘完成按钮时触发，同一次聚焦期间相同值只触发一次
+	 * @event {Function} clear 点击清空图标时触发
+	 * @event {Function} eyes 密码可见状态变化时触发，参数为是否可见
+	 * @event {Function} keyboardheightchange 键盘高度变化时触发，参数为原生键盘高度事件
+	 */
+	import { UniEasyinputProps } from './types.uts'
+
+	defineOptions({
+		externalClasses: [
+			'field-class',
+			'value-class',
+			'input-class',
+			'placeholder-class',
+			'icon-class'
+		]
+	})
+
+	const props = defineProps<UniEasyinputProps>()
+
+	const emit = defineEmits<{
+		/**
+		 * @description 输入内容更新时触发，用于 v-model，参数为当前字符串值
+		 * @uniPlatform {
+		 *   "app": {
+		 *     "android": {"unixVaporVer": "5.21"},
+		 *     "ios": {"unixVaporVer": "5.11"},
+		 *     "harmony": {"unixVaporVer": "5.07"}
+		 *   },
+		 *   "mp": {
+		 *     "weixin": {"unixVer": "5.07"},
+		 *     "alipay": {"unixVer": "5.31"}
+		 *   },
+		 *   "web": {"unixVer": "5.07"}
+		 * }
+		 */
+		'update:modelValue': [value : string],
+		/**
+		 * @description 输入时触发，参数为当前字符串值
+		 * @uniPlatform {
+		 *   "app": {
+		 *     "android": {"unixVaporVer": "5.21"},
+		 *     "ios": {"unixVaporVer": "5.11"},
+		 *     "harmony": {"unixVaporVer": "5.07"}
+		 *   },
+		 *   "mp": {
+		 *     "weixin": {"unixVer": "5.07"},
+		 *     "alipay": {"unixVer": "5.31"}
+		 *   },
+		 *   "web": {"unixVer": "5.07"}
+		 * }
+		 */
+		input: [value : string],
+		/**
+		 * @description 聚焦时触发，参数为原生 input 或 textarea 聚焦事件
+		 * @uniPlatform {
+		 *   "app": {
+		 *     "android": {"unixVaporVer": "5.21"},
+		 *     "ios": {"unixVaporVer": "5.11"},
+		 *     "harmony": {"unixVaporVer": "5.07"}
+		 *   },
+		 *   "mp": {
+		 *     "weixin": {"unixVer": "5.07"},
+		 *     "alipay": {"unixVer": "5.31"}
+		 *   },
+		 *   "web": {"unixVer": "5.07"}
+		 * }
+		 */
+		focus: [event : UniInputFocusEvent | UniTextareaFocusEvent],
+		/**
+		 * @description 失焦时触发，参数为原生 input 或 textarea 失焦事件
+		 * @uniPlatform {
+		 *   "app": {
+		 *     "android": {"unixVaporVer": "5.21"},
+		 *     "ios": {"unixVaporVer": "5.11"},
+		 *     "harmony": {"unixVaporVer": "5.07"}
+		 *   },
+		 *   "mp": {
+		 *     "weixin": {"unixVer": "5.07"},
+		 *     "alipay": {"unixVer": "5.31"}
+		 *   },
+		 *   "web": {"unixVer": "5.07"}
+		 * }
+		 */
+		blur: [event : UniInputBlurEvent | UniTextareaBlurEvent],
+		/**
+		 * @description 点击键盘完成按钮时触发，参数为当前字符串值
+		 * @uniPlatform {
+		 *   "app": {
+		 *     "android": {"unixVaporVer": "5.21"},
+		 *     "ios": {"unixVaporVer": "5.11"},
+		 *     "harmony": {"unixVaporVer": "5.07"}
+		 *   },
+		 *   "mp": {
+		 *     "weixin": {"unixVer": "5.07"},
+		 *     "alipay": {"unixVer": "5.31"}
+		 *   },
+		 *   "web": {"unixVer": "5.07"}
+		 * }
+		 */
+		confirm: [value : string],
+		/**
+		 * @description 失焦或点击键盘完成按钮时触发，同一次聚焦期间相同值只触发一次，参数为当前字符串值
+		 * @uniPlatform {
+		 *   "app": {
+		 *     "android": {"unixVaporVer": "5.21"},
+		 *     "ios": {"unixVaporVer": "5.11"},
+		 *     "harmony": {"unixVaporVer": "5.07"}
+		 *   },
+		 *   "mp": {
+		 *     "weixin": {"unixVer": "5.07"},
+		 *     "alipay": {"unixVer": "5.31"}
+		 *   },
+		 *   "web": {"unixVer": "5.07"}
+		 * }
+		 */
+		change: [value : string],
+		/**
+		 * @description 点击清空图标时触发
+		 * @uniPlatform {
+		 *   "app": {
+		 *     "android": {"unixVaporVer": "5.21"},
+		 *     "ios": {"unixVaporVer": "5.11"},
+		 *     "harmony": {"unixVaporVer": "5.07"}
+		 *   },
+		 *   "mp": {
+		 *     "weixin": {"unixVer": "5.07"},
+		 *     "alipay": {"unixVer": "5.31"}
+		 *   },
+		 *   "web": {"unixVer": "5.07"}
+		 * }
+		 */
+		clear: [],
+		/**
+		 * @description 密码可见状态变化时触发；点击图标或可见密码因状态变化恢复隐藏时都会触发，参数为是否可见
+		 * @uniPlatform {
+		 *   "app": {
+		 *     "android": {"unixVaporVer": "5.21"},
+		 *     "ios": {"unixVaporVer": "5.11"},
+		 *     "harmony": {"unixVaporVer": "5.07"}
+		 *   },
+		 *   "mp": {
+		 *     "weixin": {"unixVer": "5.07"},
+		 *     "alipay": {"unixVer": "5.31"}
+		 *   },
+		 *   "web": {"unixVer": "5.07"}
+		 * }
+		 */
+		eyes: [visible : boolean],
+		/**
+		 * @description 键盘高度变化时触发，参数为原生键盘高度事件
+		 * @uniPlatform {
+		 *   "app": {
+		 *     "android": {"unixVaporVer": "5.21"},
+		 *     "ios": {"unixVaporVer": "5.11"},
+		 *     "harmony": {"unixVaporVer": "5.07"}
+		 *   },
+		 *   "mp": {
+		 *     "weixin": {"unixVer": "5.07"},
+		 *     "alipay": {"unixVer": "5.31"}
+		 *   },
+		 *   "web": {"unixVer": "5.07"}
+		 * }
+		 */
+		keyboardheightchange: [event : UniInputKeyboardHeightChangeEvent]
+	}>()
+
+	defineSlots<{
+		/**
+		 * @description 输入区域左侧内容
+		 * @uniPlatform {
+		 *   "app": {
+		 *     "android": {"unixVaporVer": "5.21"},
+		 *     "ios": {"unixVaporVer": "5.11"},
+		 *     "harmony": {"unixVaporVer": "5.07"}
+		 *   },
+		 *   "mp": {
+		 *     "weixin": {"unixVer": "5.07"},
+		 *     "alipay": {"unixVer": "5.31"}
+		 *   },
+		 *   "web": {"unixVer": "5.07"}
+		 * }
+		 */
+		left(props : {}) : any,
+		/**
+		 * @description 输入区域右侧内容
+		 * @uniPlatform {
+		 *   "app": {
+		 *     "android": {"unixVaporVer": "5.21"},
+		 *     "ios": {"unixVaporVer": "5.11"},
+		 *     "harmony": {"unixVaporVer": "5.07"}
+		 *   },
+		 *   "mp": {
+		 *     "weixin": {"unixVer": "5.07"},
+		 *     "alipay": {"unixVer": "5.31"}
+		 *   },
+		 *   "web": {"unixVer": "5.07"}
+		 * }
+		 */
+		right(props : {}) : any
+	}>()
+
+	function normalizeValue(value : string | number | null | undefined) : string {
+		return value == null ? '' : value.toString()
+	}
+
+	function getPropValue() : string | number | null {
+		return props.modelValue !== undefined ? props.modelValue : (props.value ?? null)
+	}
+
+	const currentValue = ref<string>(normalizeValue(getPropValue()))
+	const inputFocus = ref<boolean>(props.focus == true)
+	const isFocused = ref<boolean>(false)
+	const passwordVisible = ref<boolean>(false)
+	const lastChangeValue = ref<string | null>(null)
+	// 清空可能先于原生 blur 到达，不能让随后携带旧值的 blur 撤销清空。
+	let clearPendingBlur = false
+	// #ifdef APP
+	let keyboardHidden = false
+	const clearTouchActive = ref(false)
+	function releaseClearTouch() {
+		// 页面触摸结束的默认失焦处理完成后，再恢复点击外部收键盘。
+		setTimeout(() => { clearTouchActive.value = false }, 0)
+	}
+	// #endif
+
+	const nameValue = computed((): string => props.name ?? '')
+	const placeholderValue = computed((): string => props.placeholder ?? '')
+	const maxlengthValue = computed((): number => props.maxlength ?? -1)
+	const cursorSpacingValue = computed((): number => props.cursorSpacing ?? 0)
+	const inputType = computed((): string => props.type == 'password' ? 'text' : (props.type ?? 'text'))
+	const inputConfirmType = computed((): string => props.confirmType ?? 'done')
+	const placeholderClassValue = computed((): string.ClassString => {
+		return ('uni-easyinput__placeholder ' + (props.placeholderClass ?? '')) as string.ClassString
+	})
+	const textareaConfirmType = computed((): string => {
+		const confirmType = props.confirmType
+		return (confirmType == null || confirmType == '' || confirmType == 'done') ? 'return' : confirmType
+	})
+
+	const showClearIcon = computed((): boolean => {
+		return props.clearable == true && props.type != 'textarea' && props.disabled != true && currentValue.value != ''
+	})
+
+	const showEyeIcon = computed((): boolean => {
+		return props.type == 'password' && props.passwordIcon == true && props.disabled != true && currentValue.value != ''
+	})
+
+	function applyInput(value : string) {
+		currentValue.value = value
+		emit('update:modelValue', value)
+		emit('input', value)
+	}
+
+	function syncValue(value : string) : string {
+		if (value != currentValue.value) {
+			applyInput(value)
+		}
+		return value
+	}
+
+	function emitChange(value : string) {
+		if (lastChangeValue.value == value) {
+			return
+		}
+		lastChangeValue.value = value
+		emit('change', value)
+	}
+
+	function onInput(event : UniInputEvent) : string {
+		if (props.disabled == true) {
+			return currentValue.value
+		}
+		clearPendingBlur = false
+		const value = event.detail.value
+		applyInput(value)
+		return value
+	}
+
+	function onFocus(event : UniInputFocusEvent | UniTextareaFocusEvent) {
+		clearPendingBlur = false
+		isFocused.value = true
+		// #ifdef APP
+		keyboardHidden = false
+		// #endif
+		lastChangeValue.value = null
+		emit('focus', event)
+	}
+
+	function onBlur(event : UniInputBlurEvent | UniTextareaBlurEvent) {
+		isFocused.value = false
+		inputFocus.value = false
+		if (clearPendingBlur) {
+			event.detail.value = currentValue.value
+			clearPendingBlur = false
+		}
+		const value = syncValue(event.detail.value)
+		emit('blur', event)
+		emitChange(value)
+	}
+
+	function onConfirm(event : UniInputConfirmEvent) {
+		if (props.disabled == true) {
+			return
+		}
+		const value = syncValue(event.detail.value)
+		emit('confirm', value)
+		emitChange(value)
+	}
+
+	function onClear() {
+		if (props.disabled == true) {
+			return
+		}
+		clearPendingBlur = isFocused.value
+		applyInput('')
+		lastChangeValue.value = ''
+		emit('clear')
+		if (!isFocused.value
+			// #ifdef APP
+			|| keyboardHidden
+			// #endif
+		) {
+			focusInput()
+		}
+	}
+
+	function onEyes() {
+		if (props.disabled == true) {
+			return
+		}
+		passwordVisible.value = !passwordVisible.value
+		emit('eyes', passwordVisible.value)
+	}
+
+	// #ifdef WEB
+	function onEyeKeydown(event : KeyboardEvent) {
+		const key = event.key as string
+		if (key == 'Enter' || key == ' ') {
+			event.preventDefault()
+			onEyes()
+		}
+	}
+
+	function onClearKeydown(event : KeyboardEvent) {
+		const key = event.key as string
+		if (key == 'Enter' || key == ' ') {
+			event.preventDefault()
+			onClear()
+		}
+	}
+	// #endif
+
+	function onKeyboardHeightChange(event : UniInputKeyboardHeightChangeEvent) {
+		// #ifdef APP
+		// 返回键收起键盘时输入框仍可能保留焦点。
+		keyboardHidden = event.detail.height == 0
+		// #endif
+		emit('keyboardheightchange', event)
+	}
+
+	watch(() : string | number | null => getPropValue(), (value : string | number | null) => {
+		currentValue.value = normalizeValue(value)
+	})
+
+	watch(() : boolean => props.focus == true, (focus : boolean) => {
+		inputFocus.value = focus
+	})
+
+	watch(() : boolean => showEyeIcon.value, (canShow : boolean) => {
+		if (!canShow && passwordVisible.value) {
+			passwordVisible.value = false
+			emit('eyes', false)
+		}
+	})
+
+	/**
+	 * @description 使内部输入框聚焦；禁用状态下不生效
+	 * @uniPlatform {
+	 *   "app": {
+	 *     "android": {"unixVaporVer": "5.21"},
+	 *     "ios": {"unixVaporVer": "5.11"},
+	 *     "harmony": {"unixVaporVer": "5.07"}
+	 *   },
+	 *   "mp": {
+	 *     "weixin": {"unixVer": "5.07"},
+	 *     "alipay": {"unixVer": "5.31"}
+	 *   },
+	 *   "web": {"unixVer": "5.07"}
+	 * }
+	 */
+	function focusInput() {
+		if (props.disabled == true) {
+			return
+		}
+		inputFocus.value = false
+		nextTick(() => {
+			inputFocus.value = true
+		})
+	}
+
+	/**
+	 * @description 使内部输入框失焦
+	 * @uniPlatform {
+	 *   "app": {
+	 *     "android": {"unixVaporVer": "5.21"},
+	 *     "ios": {"unixVaporVer": "5.11"},
+	 *     "harmony": {"unixVaporVer": "5.07"}
+	 *   },
+	 *   "mp": {
+	 *     "weixin": {"unixVer": "5.07"},
+	 *     "alipay": {"unixVer": "5.31"}
+	 *   },
+	 *   "web": {"unixVer": "5.07"}
+	 * }
+	 */
+	function blurInput() {
+		inputFocus.value = false
+	}
+
+	defineExpose({
+		/**
+		 * @description 使内部输入框聚焦；禁用状态下不生效
+		 * @uniPlatform {
+		 *   "app": {
+		 *     "android": {"unixVaporVer": "5.21"},
+		 *     "ios": {"unixVaporVer": "5.11"},
+		 *     "harmony": {"unixVaporVer": "5.07"}
+		 *   },
+		 *   "mp": {
+		 *     "weixin": {"unixVer": "5.07"},
+		 *     "alipay": {"unixVer": "5.31"}
+		 *   },
+		 *   "web": {"unixVer": "5.07"}
+		 * }
+		 */
+		focusInput,
+		/**
+		 * @description 使内部输入框失焦
+		 * @uniPlatform {
+		 *   "app": {
+		 *     "android": {"unixVaporVer": "5.21"},
+		 *     "ios": {"unixVaporVer": "5.11"},
+		 *     "harmony": {"unixVaporVer": "5.07"}
+		 *   },
+		 *   "mp": {
+		 *     "weixin": {"unixVer": "5.07"},
+		 *     "alipay": {"unixVer": "5.31"}
+		 *   },
+		 *   "web": {"unixVer": "5.07"}
+		 * }
+		 */
+		blurInput
+	})
+</script>
+
+<style>
+	.uni-field-default {
+		flex-direction: row;
+		align-items: center;
+		min-height: var(--uni-field-min-height, 32px);
+		padding-left: var(--uni-field-padding-left, 8px);
+		padding-right: var(--uni-field-padding-left, 8px);
+		border-radius: var(--uni-field-border-radius, 5px);
+		border: 1px solid var(--uni-border,#e5e5e5);
+		background-color: var(--uni-field-fill, #ffffff);
+		/* #ifdef WEB */
+		transition-property: border-color;
+		transition-duration: 0.2s;
+		/* #endif */
+	}
+
+	.uni-easyinput--textarea {
+		align-items: flex-start;
+	}
+
+	.uni-easyinput--with-actions {
+		padding-right: 0;
+	}
+
+	.uni-easyinput__field {
+		font-size: 14px;
+		color: var(--uni-text, #000000);
+		flex: 1;
+		min-width: 0;
+	}
+
+	.uni-easyinput__input {
+		height: 32px; /* TODO 其实不应该设这个值,但是目前安卓平台有bug,值小了,字的高度会往上偏 */
+	}
+
+	.uni-value-disabled {
+		color: var(--uni-disabled-text, rgba(60, 60, 67, 0.3));
+	}
+
+	.uni-easyinput--disabled {
+		background-color: var(--uni-disabled-bg, rgba(0, 0, 0, 0.04));
+	}
+
+	.uni-easyinput__placeholder {
+		color: var(--uni-placeholder-text, rgba(60, 60, 67, 0.3));
+	}
+
+	.uni-easyinput__textarea {
+		height: 80px;
+		min-height: 80px;
+		margin: 6px 0;
+	}
+
+	.uni-easyinput__icon {
+		width: var(--uni-field-icon-size, 30px);
+		height: var(--uni-field-icon-size, 30px);
+		line-height: var(--uni-field-icon-size, 30px);
+		text-align: center;
+		flex-shrink: 0;
+		color: var(--uni-secondary-text, rgba(60, 60, 67, 0.8));
+		font-size: 20px;
+	}
+
+	/* #ifdef MP-WEIXIN */
+	.uni-easyinput__icon-action {
+		flex-direction: row;
+		align-items: center;
+		justify-content: center;
+		flex-shrink: 0;
+	}
+	/* #endif */
+
+	/* #ifdef WEB */
+	.uni-field-default:not(.uni-bare):focus-within {
+		border-color: var(--uni-primary-focus, rgba(0, 122, 255, 0.35));
+	}
+	.uni-field-default:not(.uni-bare):focus-within .uni-easyinput__icon {
+		color: var(--uni-primary-color, #007aff);
+	}
+	.uni-easyinput__icon {
+		cursor: pointer;
+		outline: none;
+	}
+	.uni-easyinput__icon:focus-visible {
+		outline: 2px solid var(--uni-primary-focus, rgba(0, 122, 255, 0.35));
+		outline-offset: 1px;
+	}
+	/* #endif */
+	.uni-field-default.uni-bare {
+		background-color: transparent;
+		border-width: 0;
+	}
+
+	@media (prefers-color-scheme: dark) {
+		.uni-field-default {
+			background-color: var(--uni-field-fill, #232323);
+			border-color: var(--uni-border, #383838);
+		}
+		.uni-easyinput--disabled {
+			background-color: var(--uni-disabled-bg, rgba(255, 255, 255, 0.04));
+		}
+		.uni-easyinput__field {
+			color: var(--uni-text, rgba(255, 255, 255, 0.8));
+		}
+		.uni-value-disabled {
+			color: var(--uni-disabled-text, rgba(255, 255, 255, 0.4));
+		}
+		.uni-easyinput__placeholder {
+			color: var(--uni-placeholder-text, rgba(255, 255, 255, 0.35));
+		}
+		.uni-easyinput__icon {
+			color: var(--uni-secondary-text, rgba(255, 255, 255, 0.6));
+		}
+		/* #ifdef WEB */
+		.uni-field-default:not(.uni-bare):focus-within {
+			border-color: var(--uni-primary-focus, rgba(64, 156, 255, 0.45));
+		}
+		.uni-field-default:not(.uni-bare):focus-within .uni-easyinput__icon {
+			color: var(--uni-primary-color, #409cff);
+		}
+		.uni-easyinput__icon:focus-visible {
+			outline-color: var(--uni-primary-focus, rgba(64, 156, 255, 0.45));
+		}
+		/* #endif */
+	}
+</style>

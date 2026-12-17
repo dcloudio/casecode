@@ -1,8 +1,5 @@
 <template>
-  <!-- #ifdef APP && !VUE3-VAPOR -->
-  <scroll-view style="flex: 1">
-  <!-- #endif -->
-  <view style="flex-grow: 1;">
+  <view class="custom-variable-page" style="flex-grow: 1;">
     <view id="var_1" style="flex:1;--var_margin: 2px;" class="var_1" :class="var_bind">
       <view>
         <view class="var_1_1_1">
@@ -10,7 +7,7 @@
         </view>
         <text class="secondParagraph">此段落应有黑色半透明背景和黄色文本。</text>
       </view>
-      <text style="width: var(--var_width_invalid, 375rpx);background-color:yellowgreen;">无效值width应为375rpx</text>
+      <text class="invalid-width-label" style="width: var(--var_width_invalid, 375rpx);background-color:yellowgreen;">无效值width应为375rpx</text>
       <view id="chanageVarBox" :class="text_style_var_def">
         <text class="text_style"
           v-if="text_style_var_1_on">font-size:26px;style:normal;color:#ccc;background-color:#488cff</text>
@@ -69,13 +66,36 @@
       </view>
       <button id="toggleNestedParenFallbackButton" @tap="do_toggle_nested_paren_fallback()">切换 fallback 状态（当前：{{ nested_paren_fallback_state_text }}）</button>
     </view>
+    <view class="important_var_suite">
+      <text class="important_var_title">变量值包含 !important 测试</text>
+      <text class="important_var_desc">
+        场景：同一元素同时命中 .important_var_text_1 与 .important_var_text_2，前者定义 --important-color: blue !important，后者定义 --important-color: red。
+      </text>
+      <text class="important_var_desc">
+        当前测试预期：文本显示为红色，用于覆盖 CSS 变量值中包含 !important 的解析场景。
+      </text>
+      <view class="important_var_stage">
+        <text id="varImportantText" class="important_var_text_1 important_var_text_2 important_var_text">变量值包含 !important</text>
+      </view>
+    </view>
+    <!-- #ifdef APP && VUE3-VAPOR -->
+    <view class="use_computed_style_suite">
+      <text class="use_computed_style_title">useComputedStyle 颜色测试</text>
+      <text class="use_computed_style_desc">在 use-computed-style 中使用 css 变量时，background-color 对应的 value 应为 #ff0000。</text>
+      <vucs class="use-computed-style-red use_computed_style_stage" @colorchange="updateUseComputedStyleBackgroundColor"></vucs>
+    </view>
+    <!-- #endif -->
   </view>
 
-  <!-- #ifdef APP && !VUE3-VAPOR -->
-  </scroll-view>
-  <!-- #endif -->
 </template>
-<script setup lang="uts">
+<script setup lang="ts">
+  // #ifdef APP && VUE3-VAPOR
+  import vucs from './variable-use-computed-style.uvue'
+  // #endif
+
+  const data = reactive({
+    useComputedStyleBackgroundColor: ''
+  })
 
   const var_bind = ref("var_1_bind_1")
   const var_v_if = ref(false)
@@ -146,9 +166,23 @@
       nested_paren_fallback_state_text.value = "变量生效：红色"
     }
   }
+
+  // #ifdef APP && VUE3-VAPOR
+  const updateUseComputedStyleBackgroundColor = (backgroundColor: string) => {
+    data.useComputedStyleBackgroundColor = backgroundColor
+  }
+  // #endif
+
+  defineExpose({
+    data
+  })
 </script>
 
 <style>
+  .invalid-width-label {
+    color: #1a1a1a;
+  }
+
   .var_1 {
     padding-left: env(safe-area-inset-left);
     padding-right: env(safe-area-inset-right);
@@ -231,8 +265,8 @@
   .shorthand_var_suite {
     margin-top: 24px;
     padding: 12px;
-    border: 1px solid #d0d7de;
-    background-color: #f6f8fa;
+    border: 1px solid var(--border-color, #d0d7de);
+    background-color: var(--list-background-color, #f6f8fa);
   }
 
   .shorthand_var_state_1 {
@@ -256,12 +290,13 @@
   .shorthand_var_title {
     font-size: 16px;
     font-weight: bold;
+    color: var(--text-color, #333333);
   }
 
   .shorthand_var_desc {
     margin-top: 6px;
     margin-bottom: 8px;
-    color: #57606a;
+    color: var(--active-color, #57606a);
     font-size: 13px;
   }
 
@@ -269,12 +304,12 @@
     margin-top: 12px;
     margin-bottom: 4px;
     font-size: 13px;
-    color: #24292f;
+    color: var(--text-color, #24292f);
   }
 
   .shorthand_composite_stage {
     padding: 8px;
-    background-color: #fff;
+    background-color: var(--active-background-color, #ffffff);
   }
 
   .shorthand_composite_container {
@@ -311,19 +346,20 @@
   .nested_paren_suite {
     margin-top: 24px;
     padding: 12px;
-    border: 1px solid #d0d7de;
-    background-color: #f6f8fa;
+    border: 1px solid var(--border-color, #d0d7de);
+    background-color: var(--list-background-color, #f6f8fa);
   }
 
   .nested_paren_title {
     font-size: 16px;
     font-weight: bold;
+    color: var(--text-color, #333333);
   }
 
   .nested_paren_desc {
     margin-top: 6px;
     margin-bottom: 8px;
-    color: #57606a;
+    color: var(--active-color, #57606a);
     font-size: 13px;
   }
 
@@ -331,13 +367,13 @@
     margin-top: 12px;
     margin-bottom: 4px;
     font-size: 13px;
-    color: #24292f;
+    color: var(--text-color, #24292f);
   }
 
   .nested_paren_stage {
     height: 60px;
     padding: 8px;
-    background-color: #fff;
+    background-color: var(--active-background-color, #ffffff);
     display: flex;
     flex-direction: row;
     align-items: center;
@@ -351,4 +387,73 @@
     width: 100px;
     height: 40px;
   }
+
+  .important_var_suite {
+    margin-top: 24px;
+    padding: 12px;
+    border: 1px solid var(--border-color, #d0d7de);
+    background-color: var(--list-background-color, #f6f8fa);
+  }
+
+  .important_var_title {
+    font-size: 16px;
+    font-weight: bold;
+    color: var(--text-color, #333333);
+  }
+
+  .important_var_desc {
+    margin-top: 6px;
+    margin-bottom: 8px;
+    color: var(--active-color, #57606a);
+    font-size: 13px;
+  }
+
+  .important_var_stage {
+    padding: 8px;
+    background-color: var(--active-background-color, #ffffff);
+  }
+
+  .important_var_text_1 {
+    --important-color: blue !important;
+  }
+
+  .important_var_text_2 {
+    --important-color: red;
+  }
+
+  .important_var_text {
+    color: var(--important-color);
+    font-size: 16px;
+  }
+
+  /* #ifdef APP && VUE3-VAPOR */
+  .use_computed_style_suite {
+    margin-top: 24px;
+    padding: 12px;
+    border: 1px solid var(--border-color, #d0d7de);
+    background-color: var(--list-background-color, #f6f8fa);
+  }
+
+  .use_computed_style_title {
+    font-size: 16px;
+    font-weight: bold;
+    color: var(--text-color, #333333);
+  }
+
+  .use_computed_style_desc {
+    margin-top: 6px;
+    margin-bottom: 8px;
+    color: var(--active-color, #57606a);
+    font-size: 13px;
+  }
+
+  .use_computed_style_stage {
+    padding: 8px;
+  }
+
+  .use-computed-style-red {
+    --color-red: #ff0000;
+    background-color: var(--color-red);
+  }
+  /* #endif */
 </style>

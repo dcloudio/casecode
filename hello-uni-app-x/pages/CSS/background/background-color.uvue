@@ -1,11 +1,8 @@
 <template>
-  <!-- #ifdef APP && !VUE3-VAPOR -->
-  <scroll-view style="flex: 1">
-  <!-- #endif -->
-    <view style="flex-grow: 1">
+    <view class="css-page" style="flex-grow: 1">
       <text class="uni-tips">说明：左边是正常版本，右边是拍平版本</text>
       <view>
-        <text>background-color: blue</text>
+        <text class="theme-label">background-color: blue</text>
         <view class="demo-box">
           <view class="common" style="background-color: blue"></view>
           <view class="common" style="background-color: blue" flatten></view>
@@ -13,7 +10,7 @@
       </view>
 
       <view>
-        <text>background-color: #0000ff</text>
+        <text class="theme-label">background-color: #0000ff</text>
         <view class="demo-box">
           <view class="common" style="background-color: #0000ff"></view>
           <view class="common" style="background-color: #0000ff" flatten></view>
@@ -21,7 +18,7 @@
       </view>
 
       <view>
-        <text>background-color: #00f</text>
+        <text class="theme-label">background-color: #00f</text>
         <view class="demo-box">
           <view class="common" style="background-color: #00f"></view>
           <view class="common" style="background-color: #00f" flatten></view>
@@ -29,7 +26,7 @@
       </view>
 
       <view>
-        <text>background-color: #0000ff80</text>
+        <text class="theme-label">background-color: #0000ff80</text>
         <view class="demo-box">
           <view class="common" style="background-color: #0000ff80"></view>
           <view class="common" style="background-color: #0000ff80" flatten></view>
@@ -37,7 +34,7 @@
       </view>
 
       <view>
-        <text>background-color: #00f8</text>
+        <text class="theme-label">background-color: #00f8</text>
         <view class="demo-box">
           <view class="common" style="background-color: #00f8"></view>
           <view class="common" style="background-color: #00f8" flatten></view>
@@ -45,7 +42,7 @@
       </view>
 
       <view>
-        <text>background-color: rgb(0, 0, 255)</text>
+        <text class="theme-label">background-color: rgb(0, 0, 255)</text>
         <view class="demo-box">
           <view class="common" style="background-color: rgb(0, 0, 255)"></view>
           <view class="common" style="background-color: rgb(0, 0, 255)" flatten></view>
@@ -53,14 +50,14 @@
       </view>
 
       <view>
-        <text>background-color: rgba(0, 0, 255, 0.5)</text>
+        <text class="theme-label">background-color: rgba(0, 0, 255, 0.5)</text>
         <view class="demo-box">
           <view class="common" style="background-color: rgba(0, 0, 255, 0.5)"></view>
           <view class="common" style="background-color: rgba(0, 0, 255, 0.5)" flatten></view>
         </view>
       </view>
       <view>
-        <text>background-color: #0000ff80</text>
+        <text class="theme-label">background-color: #0000ff80</text>
         <view class="demo-box">
           <view class="common" style="background-color: #0000ff80"></view>
           <view class="common" style="background-color: #0000ff80" flatten></view>
@@ -75,7 +72,7 @@
       </view>
 
       <view>
-        <text>background-color: blue</text>
+        <text class="theme-label">background-color: blue</text>
         <view class="demo-box">
           <text class="common" style="background-color: blue">文字内容</text>
           <text class="common" style="background-color: blue" flatten>文字内容</text>
@@ -83,7 +80,7 @@
       </view>
 
       <view>
-        <text>background-color: rgba(0, 0, 255, 0.5)</text>
+        <text class="theme-label">background-color: rgba(0, 0, 255, 0.5)</text>
         <view class="demo-box">
           <text class="common" style="background-color: rgba(0, 0, 255, 0.5)">文字内容</text>
           <text class="common" style="background-color: rgba(0, 0, 255, 0.5)" flatten>文字内容</text>
@@ -91,15 +88,15 @@
       </view>
 
       <view>
-        <text>background-color: #00ff00</text>
+        <text class="theme-label">background-color: #00ff00</text>
         <view class="demo-box">
-          <text class="common" style="background-color: #00ff00">文字内容</text>
-          <text class="common" style="background-color: #00ff00" flatten>文字内容</text>
+          <text class="common light-background-text" style="background-color: #00ff00">文字内容</text>
+          <text class="common light-background-text" style="background-color: #00ff00" flatten>文字内容</text>
         </view>
       </view>
 
       <view>
-        <text>background-color: #0000ff80</text>
+        <text class="theme-label">background-color: #0000ff80</text>
         <view class="demo-box">
           <text class="common" style="background-color: #0000ff80">文字内容</text>
           <text class="common" style="background-color: #0000ff80" flatten>文字内容</text>
@@ -110,7 +107,7 @@
       </view>
 
       <view>
-        <text>background-color: blue (无src时显示背景色)</text>
+        <text class="theme-label">background-color: blue (无src时显示背景色)</text>
         <view class="demo-box">
           <image class="common-image" style="background-color: blue"></image>
           <image class="common-image" style="background-color: blue" flatten></image>
@@ -118,7 +115,7 @@
       </view>
 
       <view>
-        <text>background-color: rgba(0, 0, 255, 0.5) \n (无src时显示背景色)</text>
+        <text class="theme-label">background-color: rgba(0, 0, 255, 0.5) \n (无src时显示背景色)</text>
         <view class="demo-box">
           <image class="common-image" style="background-color: rgba(0, 0, 255, 0.5)"></image>
           <image class="common-image" style="background-color: rgba(0, 0, 255, 0.5)" flatten></image>
@@ -126,7 +123,7 @@
       </view>
 
       <view>
-        <text>background-color: #00ff00 (无src时显示背景色)</text>
+        <text class="theme-label">background-color: #00ff00 (无src时显示背景色)</text>
         <view class="demo-box">
           <image class="common-image" style="background-color: #00ff00"></image>
           <image class="common-image" style="background-color: #00ff00" flatten></image>
@@ -134,14 +131,14 @@
       </view>
 
       <view>
-        <text>background-color: #0000ff80 (无src时显示背景色)</text>
+        <text class="theme-label">background-color: #0000ff80 (无src时显示背景色)</text>
         <view class="demo-box">
           <image class="common-image" style="background-color: #0000ff80"></image>
           <image class="common-image" style="background-color: #0000ff80" flatten></image>
         </view>
       </view>
       <view>
-        <text>background-color: yellow \n (有src时，背景色在图片加载失败或透明区域显示)</text>
+        <text class="theme-label">background-color: yellow \n (有src时，背景色在图片加载失败或透明区域显示)</text>
         <view class="demo-box">
           <image class="common-image" style="background-color: yellow" src="/static/test-image/logo.png"></image>
           <image class="common-image" style="background-color: yellow" src="/static/test-image/logo.png" flatten></image>
@@ -171,7 +168,7 @@
           <text class="uni-info">获取值: {{data.backgroundColorActual}}</text>
           <view class="test-box">
             <view ref="viewRef" class="common-view test-view" :style="{ backgroundColor: data.backgroundColor }">
-              <text style="font-size: 12px;">view</text>
+              <text class="light-background-text" style="font-size: 12px;">view</text>
             </view>
           </view>
         </view>
@@ -206,7 +203,7 @@
           <text class="uni-info">获取值: {{data.backgroundColorActualFlat}}</text>
           <view class="test-box">
             <view ref="viewRefFlat" class="common-view test-view-flatten" :style="{ backgroundColor: data.backgroundColor }" flatten>
-              <text style="font-size: 12px;">view</text>
+              <text class="light-background-text" style="font-size: 12px;">view</text>
             </view>
           </view>
         </view>
@@ -235,17 +232,14 @@
       <!-- 测试控制区域 -->
       <view class="uni-common-mt uni-common-mb">
         <text class="uni-tips">第一个枚举值，'' (空字符串) - 空值情况</text>
-        <enum-data :compact="true" :items="backgroundColorEnum" title="background-color 枚举值" @change="radioChangeBackgroundColor"></enum-data>
+        <enum-data-checkbox :compact="true" :items="backgroundColorEnum" title="background-color 枚举值" @change="radioChangeBackgroundColor"></enum-data-checkbox>
         <input-data :defaultValue="data.backgroundColor" title="background-color 自定义值" type="text" @confirm="inputChangeBackgroundColor"></input-data>
       </view>
     </view>
-  <!-- #ifdef APP && !VUE3-VAPOR -->
-  </scroll-view>
-  <!-- #endif -->
 </template>
 
-<script setup>
-  import { ItemType } from '@/components/enum-data/enum-data-types'
+<script setup lang="ts">
+  import { ItemType } from '@/components/enum-data-checkbox/enum-data-checkbox-types'
   // 使用reactive避免ref数据在自动化测试中无法访问
   const data = reactive({
     backgroundColor: 'cyan',
@@ -325,6 +319,18 @@
 </script>
 
 <style>
+  .theme-label {
+    color: var(--text-color, #333333);
+  }
+
+  .light-background-text {
+    color: #1a1a1a;
+  }
+
+  .scroll-view-label {
+    color: #ffffff;
+  }
+
   .common {
     width: 150px;
     height: 50px;

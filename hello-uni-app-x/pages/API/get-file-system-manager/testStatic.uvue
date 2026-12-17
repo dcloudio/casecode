@@ -13,15 +13,17 @@
     <button class="btnstyle" type="primary" @tap="testReadFile" id="testReadFile">读取Static中的文件</button>
     <button class="btnstyle" type="primary" @tap="testReadDir" id="testReadDir">读取Static中filemanager目录内文件列表</button>
 
+    <!-- #ifndef MP-ALIPAY -->
     <button class="btnstyle" type="primary" @tap="testFstatFile" id="testFstatFile">获取Static中的文件状态信息</button>
     <button class="btnstyle" type="primary" @tap="testReadZipEntry" id="testReadZipEntry">获取Static中压缩包内的文件</button>
+    <!-- #endif -->
 
   <!-- #ifdef APP -->
   </scroll-view>
   <!-- #endif -->
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
   
 
   type DataType = {
@@ -36,6 +38,26 @@
     isSuccess: false,
   } as DataType)
 
+  // 准备复制目标目录：copyFile 的目标父目录必须存在，且清理历史复制产物保证可重复运行
+  function prepare() : void {
+    const fileManager = uni.getFileSystemManager()
+    const destDir = `${uni.env.USER_DATA_PATH}/filemanager`
+    try {
+      fileManager.unlinkSync(`${destDir}/to.zip`)
+    } catch (e) {
+      // 历史产物不存在时忽略
+    }
+    try {
+      fileManager.accessSync(destDir)
+    } catch (e) {
+      try {
+        fileManager.mkdirSync(destDir, true)
+      } catch (e2) {
+        console.error('prepare mkdir fail', e2)
+      }
+    }
+  }
+
   function openFileSyncTest(param : string) : string {
     const fileManager = uni.getFileSystemManager()
     let fd = fileManager.openSync({
@@ -45,6 +67,7 @@
     return fd
   }
 
+  // #ifndef MP-ALIPAY
   function testReadZipEntry() {
     const fileManager = uni.getFileSystemManager()
     fileManager.readZipEntry({
@@ -87,6 +110,7 @@
       }
     })
   }
+  // #endif
 
   function testAccessFile() {
     const fileManager = uni.getFileSystemManager()
@@ -133,10 +157,12 @@
 
     fileManager.readFile({
       filePath: staticPath.value,
-      encoding: "utf-8",
+      // to.zip 为二进制压缩包，不传 encoding 返回 ArrayBuffer 并展示字节数，避免按 utf-8 解码出现乱码
       success: (res : ReadFileSuccessResult) => {
         if (data.logAble) {
-          log.value += 'testReadFile success:' + JSON.stringify(res) + '\n\n'
+          const arrayBuffer = res.data as ArrayBuffer
+          const sizeText = arrayBuffer != null ? `ArrayBuffer ${arrayBuffer.byteLength} 字节` : JSON.stringify(res)
+          log.value += 'testReadFile success: ' + sizeText + '\n\n'
         }
         console.log('testReadFile success', res)
         data.isSuccess = true
@@ -198,13 +224,16 @@
 
   defineExpose({
     data,
+    prepare,
     testAccessFile,
     testAccessDir,
     testCopyFile,
     testReadFile,
     testReadDir,
+    // #ifndef MP-ALIPAY
     testFstatFile,
     testReadZipEntry
+    // #endif
   })
 </script>
 

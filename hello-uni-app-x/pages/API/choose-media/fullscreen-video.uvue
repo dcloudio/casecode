@@ -1,12 +1,10 @@
 <template>
-  <view style="flex:1">
-    <uni-back-arrow-circle class="back" arrow-class="arrow"></uni-back-arrow-circle>
+    <uni-backarrow-circle auto-back class="back"></uni-backarrow-circle>
     <video ref="video" class="video-box" :src="url" controls="false" autoplay="true" show-progress="false"
       show-fullscreen-btn="false" show-play-btn="false" show-center-play-btn="false"></video>
-  </view>
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
 const url = ref("")
 const coverPath = ref("")
 
@@ -27,17 +25,11 @@ onLoad((options : OnLoadOptions) => {
   }
   .back{
     position: absolute;
-    /* #ifdef APP || MP */
-    top: var(--status-bar-height);
-    /* #endif */
+    /* 由uni-backarrow-circle组件适配安全区 */
+    top: 0;
     /* #ifdef WEB */
     top: 10px;
     /* #endif */
     z-index: 10;
-  }
-  /* uni-back-arrow-circle组件 自定义样式 */
-  .arrow {
-    border-left-color: #FFFFFF !important;
-    border-bottom-color: #FFFFFF !important;
   }
 </style>

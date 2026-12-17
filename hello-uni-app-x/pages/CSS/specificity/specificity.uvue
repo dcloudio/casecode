@@ -1,8 +1,5 @@
 <template>
-  <!-- #ifdef APP && !VUE3-VAPOR -->
-  <scroll-view style="flex: 1">
-  <!-- #endif -->
-    <view style="flex-grow: 1;">
+    <view>
       <view class="uni-common-mt">
         <text>多类名优先级测试 (.s1.s2 > .s1)</text>
         <view class="test-box s1" id="spec-multi-1">
@@ -87,12 +84,9 @@
         <specificity-ab-custom class="specificity-component-box specificity-component-box--dark spec-component-box-dark"></specificity-ab-custom>
       </view>
     </view>
-  <!-- #ifdef APP && !VUE3-VAPOR -->
-  </scroll-view>
-  <!-- #endif -->
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
 import specificityAbCustom from './specificity-ab-custom.uvue'
 </script>
 

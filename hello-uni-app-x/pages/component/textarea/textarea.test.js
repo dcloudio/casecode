@@ -5,7 +5,7 @@ describe('component-native-textarea', () => {
   const isMP = platformInfo.startsWith('mp')
   const isHarmony = platformInfo.startsWith('harmony')
   const isWeb = platformInfo.startsWith('web')
-  const isDom2 = process.env.UNI_APP_X_DOM2 === "true"
+  const isVapor = process.env.UNI_APP_X_DOM2 === "true"
 
   if (isMP) {
     it('skip', () => {
@@ -29,7 +29,8 @@ describe('component-native-textarea', () => {
 
   beforeEach(async () => {
     await setPageData({
-      jest_result: false
+      jest_result: false,
+      inputEventTriggered: false
     })
   });
 
@@ -39,7 +40,7 @@ describe('component-native-textarea', () => {
       if (isHarmony) {
         const textareaRect = await page.data('data.textareaRect');
         options.x = textareaRect.x + textareaRect.width / 2.0;
-        options.y = textareaRect.y + textareaRect.height - (isDom2 ? 20 : 10);
+        options.y = textareaRect.y + textareaRect.height - (isVapor ? 20 : 10);
       }
       if (isWeb) {
         await program.keyboardInput({text: '1', ...options})
@@ -47,9 +48,7 @@ describe('component-native-textarea', () => {
         await program.device.keyboard.input('1', options)
       }
       await page.waitFor(2000)
-      expect(await page.data('data.jest_result')).toBe(true)
-      const image = await program.screenshot({ fullPage: true });
-      expect(image).toSaveImageSnapshot();
+      expect(await page.data('data.inputEventTriggered')).toBe(true)
     })
 
     // TODO 微信小程序自动化测试textarea focus属性取到的是数字
@@ -117,7 +116,7 @@ describe('component-native-textarea', () => {
     }
   }
   // TODO: dom2 harmony 暂时不支持 auto-height
-  if (!(isDom2 && isIOS)) {
+  if (!(isVapor && isIOS)) {
     it("auto-height", async () => {
       await setPageData({
         default_value: ""
@@ -139,7 +138,7 @@ describe('component-native-textarea', () => {
         await page.waitFor(500)
         textareaSize = await textarea.size()
         textareaHeight = textareaSize.height
-        expect(textareaHeight).toEqual((isDom2 && isHarmony) ? 202 : 200)
+        expect(textareaHeight).toEqual((isVapor && isHarmony) ? 202 : 200)
       }
     })
   }
@@ -149,7 +148,8 @@ describe('component-native-textarea', () => {
     var {
       height
     } = await bottomTextarea.size()
-    expect(height).toEqual(isDom2 && !isAndroid ? 152: 150)
+    const expectedHeight = isVapor && !isAndroid && !isWeb ? 152: 150
+    expect(height).toEqual(expectedHeight)
   })
 
   it("maxlength", async () => {

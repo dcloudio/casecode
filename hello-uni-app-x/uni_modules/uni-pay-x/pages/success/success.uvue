@@ -6,7 +6,7 @@
 			<view class="header-hr"></view>
 		</view>
 		<view class="info-box">
-			<view class="info-box-amount"><text class="info-box-amount-text">¥ {{ amountFormat(myOptions.getNumber('total_fee')) }}</text></view>
+			<view class="info-box-amount"><text class="info-box-amount-text">¥ {{ amountFormat((myOptions.total_fee as number)) }}</text></view>
 			<view class="info-box-left-circle"></view>
 			<view class="info-box-right-circle"></view>
 			<view class="info-box-main">
@@ -32,7 +32,7 @@
 	</view>
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
   /**
    * @description: 展示支付成功后的结果页，包含金额、订单编号以及返回订单详情入口。
    * @logic: 页面加载时读取支付结果参数，格式化展示订单金额和编号；当存在 `return_url` 时，点击“查看订单”会拼接订单参数并跳转详情页。

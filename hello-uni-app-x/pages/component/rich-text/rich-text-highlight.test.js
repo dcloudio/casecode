@@ -5,7 +5,7 @@ const isWeb = platformInfo.startsWith('web')
 const isHarmony = platformInfo.startsWith('harmony')
 const isIOS = platformInfo.startsWith('ios')
 const isAppWebView = process.env.UNI_AUTOMATOR_APP_WEBVIEW == 'true'
-const isDom2 = process.env.UNI_APP_X_DOM2 === 'true'
+const isVapor = process.env.UNI_APP_X_DOM2 === 'true'
 
 const PAGE_PATH = '/pages/component/rich-text/rich-text-highlight'
 
@@ -81,7 +81,7 @@ describe('rich-text-highlight', () => {
     })
   })
 
-  if ((isAndroid || ((isHarmony || isIOS) && isDom2)) && !isAppWebView && !isWeb) {
+  if ((isAndroid || ((isHarmony || isIOS) && isVapor)) && !isAppWebView && !isWeb) {
     CASE_SNAPSHOT_NAMES.forEach((name, index) => {
       it(`rich-text-highlight-native-${name}`, async () => {
         await setMode('native')

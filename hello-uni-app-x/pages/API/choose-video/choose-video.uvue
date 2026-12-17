@@ -1,7 +1,4 @@
 <template>
-  <!-- #ifdef APP && !VUE3-VAPOR -->
-  <scroll-view style="flex:1">
-  <!-- #endif -->
     <page-head :title="title"></page-head>
     <view class="uni-padding-wrap">
       <video class="video" :src="src" :controls="true" :poster="videoCoverImage"></video>
@@ -12,28 +9,25 @@
       <view class="uni-btn-v">
         <button type="primary" @click="chooseVideo">选取视频</button>
       </view>
-      <enum-data title="视频来源" :items="sourceTypeItemTypes" @change="onSourceTypeChange"></enum-data>
+      <enum-data-checkbox title="视频来源" :items="sourceTypeItemTypes" @change="onSourceTypeChange"></enum-data-checkbox>
       <!-- #ifdef APP -->
-      <enum-data title="屏幕方向" :items="orientationTypeItemTypes" @change="onOrientationTypeChange"></enum-data>
+      <enum-data-checkbox title="屏幕方向" :items="orientationTypeItemTypes" @change="onOrientationTypeChange"></enum-data-checkbox>
       <!-- #endif -->
-      <enum-data title="摄像头" :items="cameraItemTypes" @change="onCameraChange"></enum-data>
+      <enum-data-checkbox title="摄像头" :items="cameraItemTypes" @change="onCameraChange"></enum-data-checkbox>
       <!-- #ifdef APP-ANDROID -->
-      <enum-data title="相册模式" :items="albumModeTypes" @change="onAlbumModeChange"></enum-data>
+      <enum-data-checkbox title="相册模式" :items="albumModeTypes" @change="onAlbumModeChange"></enum-data-checkbox>
       <!-- #endif -->
     </view>
     <input-data title="最长拍摄时间，单位秒" defaultValue="60" type="number" @confirm="onMaxDurationConfirm"></input-data>
     <!-- #ifdef APP -->
     <view class="uni-padding-wrap">
-      <boolean-data title="是否压缩（HamonyOS 不支持，推荐使用 uni.compressVideo 进行压缩）" :defaultValue="true" @change="onCompressedChange"></boolean-data>
+      <boolean-data title="是否压缩（HamonyOS 不支持，推荐使用 uni.compressVideo 进行压缩）" :value="true" @change="onCompressedChange"></boolean-data>
     </view>
     <!-- #endif -->
-  <!-- #ifdef APP && !VUE3-VAPOR -->
-  </scroll-view>
-  <!-- #endif -->
 </template>
 
-<script setup lang="uts">
-  import { ItemType } from '@/components/enum-data/enum-data-types';
+<script setup lang="ts">
+  import { ItemType } from '@/components/enum-data-checkbox/enum-data-checkbox-types';
   type Camera = "back" | "front"
   type Source = "album" | "camera"
 

@@ -1,9 +1,9 @@
 const PAGE_PATH = '/pages/component/unicloud-db/unicloud-db'
-const isDom2 = process.env.UNI_APP_X_DOM2 === "true"
+const isVapor = process.env.UNI_APP_X_DOM2 === "true"
 
 // 仅测试dom2
 describe('unicloud-db', () => {
-  if (!isDom2) {
+  if (!isVapor) {
     it('not support', () => {
       expect(1).toBe(1)
     })
@@ -13,7 +13,7 @@ describe('unicloud-db', () => {
   let page
   beforeAll(async () => {
     page = await program.reLaunch(PAGE_PATH)
-    await page.waitFor(500)
+    await page.waitFor('view')
   })
   it('check udb ref methods', async () => {
     const res = await page.callMethod('checkUdbRefMethods')

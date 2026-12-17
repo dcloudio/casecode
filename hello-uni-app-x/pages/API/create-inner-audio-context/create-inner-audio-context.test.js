@@ -80,11 +80,11 @@ describe('inner-audio', () => {
   });
 
   it('onEnded', async () => {
-    await page.callMethod('onchangeValue',173)
-    await page.waitFor(500);
     await page.callMethod('play')
+    await page.waitFor(500);
+    await page.callMethod('onchangeValue',173)
     await page.waitFor(3000);
-    // expect(await page.data('isPlayEnd')).toBeTruthy();
+    expect(await page.data('data.isPlayEnd')).toBeTruthy();
   });
   it('onEnded-android', async () => {
     if (!isAndroid) {

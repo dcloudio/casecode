@@ -1,5 +1,4 @@
 <template>
-  <view>
     <page-head :title="data.title"></page-head>
     <view class="uni-common-mt">
       <view class="uni-form-item uni-column">
@@ -8,20 +7,19 @@
           <label class="uni-list-cell uni-list-cell-pd checkboxItemsTest label" v-for="item in data.checkboxItems"
             :key="item.name">
             <view>
-              <checkbox :value="item.name" :checked="item.checked"></checkbox>
+              <checkbox :value="item.name" :checked="item.checked" />
             </view>
             <view>{{item.value}}</view>
           </label>
         </checkbox-group>
       </view>
 
-      <!-- #ifndef VUE3-VAPOR -->
       <view class="uni-form-item uni-column">
         <view class="title">label用for标识表单组件</view>
         <radio-group class="uni-list radio-group" @change="radioChange">
           <view class="uni-list-cell uni-list-cell-pd" v-for="(item,index) in data.radioItems" :key="index">
             <view>
-              <radio :id="item.name" :value="item.name" :checked="item.checked"></radio>
+              <radio :id="item.name" :value="item.name" :checked="item.checked" />
             </view>
             <label class="label-2-text" :for="item.name">
               <text>{{item.value}}</text>
@@ -29,23 +27,16 @@
           </view>
         </radio-group>
       </view>
-      <!-- #endif -->
 
       <view class="uni-form-item uni-column">
         <view class="title">label内有多个时选中第一个</view>
         <checkbox-group class="uni-list" @change="checkboxForChange">
           <label class="label-3 label">
             <view class="uni-list-cell uni-list-cell-pd">
-              <checkbox value="for1">选项一</checkbox>
-              <!-- #ifdef MP-ALIPAY -->
-              <text>选项一</text>
-              <!-- #endif -->
+              <checkbox value="for1" /><text>选项一</text>
             </view>
             <view class="uni-list-cell uni-list-cell-pd">
-              <checkbox value="for2">选项二</checkbox>
-              <!-- #ifdef MP-ALIPAY -->
-              <text>选项二</text>
-              <!-- #endif -->
+              <checkbox value="for2" /><text>选项二</text>
             </view>
             <view class="uni-center" style="margin:10px 0;">
               <text class="uni-link">点击该label下的文字默认选中第一个checkbox</text>
@@ -55,12 +46,31 @@
       </view>
     </view>
 
-    <navigator class="uni-common-mb" url="/pages/template/label-100/label-100">
-      <button>组件性能测试</button>
-    </navigator>
-  </view>
+    <!-- #ifdef APP || WEB -->
+    <view class="uni-form-item uni-column">
+      <text class="title">禁用 label 联动</text>
+      <text class="uni-info label">禁用 label 联动后，点击文字不会切换复选框状态，直接点击复选框仍可勾选或取消勾选。</text>
+      <view class="uni-list">
+        <boolean-data :value="data.labelDisabledExample" title="禁用 label 联动"
+          @change="changeLabelDisabledExample"></boolean-data>
+        <checkbox-group class="label-disabled-row uni-list-cell-pd label" @change="checkboxDisabledChange">
+          <checkbox id="label-disabled-checkbox" value="disabled-example" />
+          <label id="label-disabled-example" class="label-2-text" for="label-disabled-checkbox" :disabled="data.labelDisabledExample">
+            <text class="label-disabled-text">点击这里切换复选框</text>
+          </label>
+        </checkbox-group>
+      </view>
+    </view>
+    <!-- #endif -->
+
+    <!-- #ifdef APP && VUE3-VAPOR -->
+      <navigator class="uni-common-mb" url="/pages/template/label-100/label-100">
+        <button>组件性能测试</button>
+      </navigator>
+    <!-- #endif -->
+
 </template>
-<script setup lang="uts">
+<script setup lang="ts">
   type controlItem = {
     name : string,
     value : string,
@@ -73,6 +83,8 @@
     radioItems: controlItem[];
     hidden: boolean;
     checkboxValue: string[];
+    labelDisabledExample: boolean;
+    checkboxDisabledValue: string[];
     checkboxForValue: string[];
     radioValue: string;
   }
@@ -102,6 +114,8 @@
     ],
     hidden: false,
     checkboxValue: [] as string[],
+    labelDisabledExample: true,
+    checkboxDisabledValue: [] as string[],
     checkboxForValue: [] as string[],
     radioValue: ''
   } as DataType)
@@ -118,6 +132,14 @@
     console.log(e.detail.value)
     data.radioValue = e.detail.value
   }
+  // #ifdef APP || WEB
+  const checkboxDisabledChange = (e : UniCheckboxGroupChangeEvent) => {
+    data.checkboxDisabledValue = e.detail.value
+  }
+  const changeLabelDisabledExample = (value : boolean) => {
+    data.labelDisabledExample = value
+  }
+  // #endif
 
   defineExpose({
     data
@@ -126,11 +148,14 @@
 
 <style>
   .uni-list-cell {
-    justify-content: flex-start
+    justify-content: flex-start;
+    color: var(--text-color, #333333);
   }
 
   .label-3 {
     padding: 0;
+    width: auto;
+    align-self: stretch;
   }
 
   .label-2-text {
@@ -153,5 +178,13 @@
 
   .label {
     margin: 0 10px;
+  }
+  .label-disabled-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+  }
+  .label-disabled-text {
+    white-space: nowrap;
   }
 </style>

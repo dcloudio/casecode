@@ -1,7 +1,4 @@
 <template>
-  <!-- #ifdef APP && !VUE3-VAPOR -->
-  <scroll-view style="flex: 1">
-  <!-- #endif -->
     <view style="flex-grow: 1">
       <text class="uni-tips">说明：左边是正常版本，右边是拍平版本</text>
       <view>
@@ -193,32 +190,31 @@
 
       <view class="uni-common-mt uni-common-mb">
         <text class="uni-tips">第一个枚举值，'' (空字符串) - 空值情况</text>
-        <enum-data :items="flexEnum" title="flex 枚举值" @change="radioChangeFlex" :compact="true"></enum-data>
+        <enum-data-checkbox :items="flexEnum" title="flex 枚举值" @change="radioChangeFlex" :compact="true"></enum-data-checkbox>
         <input-data :defaultValue="data.flexProp" title="flex 自定义值" type="text" @confirm="inputChangeFlex"></input-data>
       </view>
 
-      <text class="uni-title-text uni-common-mt">native-view 组件：flex: 1; 和 flex: auto;</text>
-      <text class="uni-subtitle-text">native-view 作为 flex 子项</text>
-      <view class="demo-box uni-common-mb">
-        <view class="flex-container">
-          <view class="flex-item red"></view>
-          <test-native-view class="flex-item green" style="flex: 1;"></test-native-view>
-          <view class="flex-item blue"></view>
+      <!-- #ifndef MP-ALIPAY -->
+        <text class="uni-title-text uni-common-mt">native-view 组件：flex: 1; 和 flex: auto;</text>
+        <text class="uni-subtitle-text">native-view 作为 flex 子项</text>
+        <view class="demo-box uni-common-mb">
+          <view class="flex-container">
+            <view class="flex-item red"></view>
+            <test-native-view class="flex-item green" style="flex: 1;"></test-native-view>
+            <view class="flex-item blue"></view>
+          </view>
+          <view class="flex-container">
+            <view class="flex-item red"></view>
+            <test-native-view class="flex-item green" style="flex: auto;"></test-native-view>
+            <view class="flex-item blue"></view>
+          </view>
         </view>
-        <view class="flex-container">
-          <view class="flex-item red"></view>
-          <test-native-view class="flex-item green" style="flex: auto;"></test-native-view>
-          <view class="flex-item blue"></view>
-        </view>
-      </view>
+      <!-- #endif -->
     </view>
-  <!-- #ifdef APP && !VUE3-VAPOR -->
-  </scroll-view>
-  <!-- #endif -->
 </template>
 
-<script setup lang="uts">
-  import { ItemType } from '@/components/enum-data/enum-data-types'
+<script setup lang="ts">
+  import { ItemType } from '@/components/enum-data-checkbox/enum-data-checkbox-types'
 
   const flexEnum: ItemType[] = [
     { value: 0, name: '' },

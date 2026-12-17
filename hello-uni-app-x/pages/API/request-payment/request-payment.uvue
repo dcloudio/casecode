@@ -13,7 +13,7 @@
   </view>
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
   export type PayItem = { id: string; name: string; provider?: UniProvider };
 
   type DataType = {
@@ -232,18 +232,20 @@
 
   // 自动化测试使用
   const jest_pay = () => {
+    data.complete = false;
     uni.requestPayment({
       provider: 'alipay',
       orderInfo: data.orderInfo,
       fail: (res: RequestPaymentFail) => {
         data.errorCode = res.errCode;
-        data.complete = true;
         data.fail = true;
       },
       success: (res: RequestPaymentSuccess) => {
         console.log(JSON.stringify(res));
-        data.complete = true;
         data.fail = false;
+      },
+      complete: () => {
+        data.complete = true;
       },
     } as RequestPaymentOptions);
   };

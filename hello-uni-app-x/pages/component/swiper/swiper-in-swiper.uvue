@@ -254,15 +254,16 @@ onReady(() => {
   }
 
   .swiper-list {
+    --swiper-tab-text-color: #555;
     flex: 1;
   }
 
   .swiper-tabs {
-    background-color: #ffffff;
+    background-color: var(--list-background-color, #ffffff);
   }
 
   .swiper-tabs-item {
-    color: #555;
+    color: var(--swiper-tab-text-color, #555);
     font-size: 16px;
     padding: 12px 25px;
     white-space: nowrap;
@@ -289,10 +290,18 @@ onReady(() => {
   .swiper-item-text {
     font-size: 72px;
     font-weight: bold;
+    color: var(--text-color, #333333);
   }
 
   .list-item {
     margin-top: 1px;
     padding: 20px;
+    color: var(--text-color, #333333);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .swiper-list {
+      --swiper-tab-text-color: #ffffff;
+    }
   }
 </style>

@@ -1,18 +1,16 @@
 <template>
-  <view class="app">
-    <view>
-      <text>你自己的业务系统订单详情页面</text>
-    </view>
-    <view style="margin-top: 10px;">
-      <text>order_no：{{ myOptions.order_no }}</text>
-    </view>
-    <view style="margin-top: 10px;">
-      <text>out_trade_no：{{ myOptions.out_trade_no }}</text>
-    </view>
+  <view>
+    <text>你自己的业务系统订单详情页面</text>
+  </view>
+  <view style="margin-top: 10px;">
+    <text>order_no：{{ myOptions.order_no }}</text>
+  </view>
+  <view style="margin-top: 10px;">
+    <text>out_trade_no：{{ myOptions.out_trade_no }}</text>
   </view>
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
 
   type DataType = {
     order_no: string
@@ -37,7 +35,7 @@
 </script>
 
 <style>
-  .app {
-    padding: 15px;
-  }
+page {
+  padding: 15px;
+}
 </style>

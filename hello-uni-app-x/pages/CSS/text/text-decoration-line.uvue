@@ -1,7 +1,4 @@
 <template>
-  <!-- #ifdef APP && !VUE3-VAPOR -->
-  <scroll-view style="flex: 1">
-  <!-- #endif -->
     <view style="flex-grow: 1;">
       <view class="content">
         <text style="text-decoration-line: underline;">text-decoration-line: underline 下划线 底部易重叠字符：,.9pQqyzgj;\{}[]</text>
@@ -44,7 +41,7 @@
 
       <view class="uni-common-mt uni-common-mb">
           <text class="uni-tips">第一个枚举值，'' (空字符串) - 空值情况</text>
-          <enum-data :items="textDecorationLineEnum" title="text-decoration-line 枚举值" @change="radioChangeTextDecorationLine" :compact="true"></enum-data>
+          <enum-data-checkbox :items="textDecorationLineEnum" title="text-decoration-line 枚举值" @change="radioChangeTextDecorationLine" :compact="true"></enum-data-checkbox>
           <input-data :defaultValue="data.textDecorationLine" title="text-decoration-line 自定义值" type="text" @confirm="inputChangeTextDecorationLine"></input-data>
       </view>
     </view>
@@ -57,13 +54,10 @@
 		</view> -->
 		<!-- #endif -->
 
-  <!-- #ifdef APP && !VUE3-VAPOR -->
-  </scroll-view>
-  <!-- #endif -->
 </template>
 
-<script setup lang="uts">
-	import { ItemType } from '@/components/enum-data/enum-data-types'
+<script setup lang="ts">
+	import { ItemType } from '@/components/enum-data-checkbox/enum-data-checkbox-types'
 
 	const textDecorationLineEnum: ItemType[] = [
 		{ value: 0, name: '' },

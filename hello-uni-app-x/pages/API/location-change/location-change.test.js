@@ -1,7 +1,6 @@
 const PAGE_PATH = "/pages/API/location-change/location-change";
 const platformInfo = process.env.uniTestPlatformInfo.toLocaleLowerCase()
 const isAndroid = platformInfo.startsWith('android')
-const isIos = platformInfo.startsWith('ios')
 const isHarmony = platformInfo.startsWith('harmony')
 const isHarmonySimulator = isHarmony && platformInfo.includes('模拟器')
 const isWeb = platformInfo.startsWith('web')
@@ -67,6 +66,12 @@ describe("location-change", () => {
       startSuccess = data['startSuccess']
       expect(startSuccess).toEqual(true);
     }
+    await page.waitFor(async () => (await page.callMethod('getCompleteCounts')).foreground === 1)
+    expect((await page.callMethod('getCompleteCounts')).foreground).toBe(1)
+    if (!isHarmony) {
+      await page.waitFor(async () => (await page.callMethod('getCompleteCounts')).background === 1)
+      expect((await page.callMethod('getCompleteCounts')).background).toBe(1)
+    }
   });
 
   it(`system+type=gcj02+${isHarmony ? 'success' : 'fail'}`, async () => {
@@ -114,6 +119,12 @@ describe("location-change", () => {
       errCode = data['errCode']
       expect(startSuccess).toEqual(false);
       expect(errCode).toEqual(1505601);
+    }
+    await page.waitFor(async () => (await page.callMethod('getCompleteCounts')).foreground === 1)
+    expect((await page.callMethod('getCompleteCounts')).foreground).toBe(1)
+    if (!isHarmony) {
+      await page.waitFor(async () => (await page.callMethod('getCompleteCounts')).background === 1)
+      expect((await page.callMethod('getCompleteCounts')).background).toBe(1)
     }
   });
 

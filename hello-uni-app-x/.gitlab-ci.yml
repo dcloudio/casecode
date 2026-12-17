@@ -1,29 +1,21 @@
 image: node:22
-
 stages:
   - review
   - uni_autotest
-
 variables:
   GITLAB_TOKEN: $GITLAB_ACCESS_TOKEN
   DEEPSEEK_API_KEY: $DEEPSEEK_API_KEY
   GIT_STRATEGY: fetch
-  CODE_REVIEW_REPO: "http://git.dcloud.io/web_team/uni-ai-code-review.git"
-  CODE_REVIEW_BRANCH: "main"
-
 code_review:
   stage: review
   script:
-    # 克隆评审代码仓库到项目目录的子目录
-    - echo "从远程仓库拉取评审代码..."
-    - git clone --depth=1 --branch=${CODE_REVIEW_BRANCH} ${CODE_REVIEW_REPO} ${CI_PROJECT_DIR}/.ai-review-code
-    # 进入评审代码目录并执行评审
-    - cd ${CI_PROJECT_DIR}/.ai-review-code/code-review
-    - node index.js
+    - node /app/code-review/index.js
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH != "main" && $CI_COMMIT_BRANCH != "master"
-
+  image:
+    name: uni-ai-code-review:latest
+    pull_policy: if-not-present
 uni_autotest:
   stage: uni_autotest
   only:

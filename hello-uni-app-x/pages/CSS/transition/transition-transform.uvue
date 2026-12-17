@@ -1,7 +1,4 @@
 <template>
-  <!-- #ifdef APP && !VUE3-VAPOR -->
-  <scroll-view style="flex: 1;">
-  <!-- #endif -->
     <view>
       <view class="uni-common-mt">
         <text class="uni-title-text">setProperty 设置与 getPropertyValue 获取</text>
@@ -70,7 +67,7 @@
 
       <view class="uni-common-mt uni-common-mb">
         <text class="uni-tips">第一个枚举值，'' (空字符串) - 空值情况</text>
-        <enum-data :items="transitionTransformEnum" title="transition-property 枚举值" @change="radioChangeTransitionTransform" :compact="true"></enum-data>
+        <enum-data-checkbox :items="transitionTransformEnum" title="transition-property 枚举值" @change="radioChangeTransitionTransform" :compact="true"></enum-data-checkbox>
         <input-data :defaultValue="data.transitionTransform" title="transition-property 自定义值" type="text" @confirm="inputChangeTransitionTransform"></input-data>
       </view>
 
@@ -92,17 +89,16 @@
         <image id="imageTransform" class="image-popup" @click="openImage" src="/static/test-image/logo.png"></image>
       </view>
 
-      <text class="uni-title-text uni-common-mb">native-view 组件</text>
-      <test-native-view ref="nativeViewRefDynamic" class="common-image" style="margin: 30px;" @click="triggerTransitionNativeViewDynamic"></test-native-view>
+      <!-- #ifndef MP-ALIPAY -->
+        <text class="uni-title-text uni-common-mb">native-view 组件</text>
+        <test-native-view ref="nativeViewRefDynamic" class="common-image" style="margin: 30px;" @click="triggerTransitionNativeViewDynamic"></test-native-view>
+      <!-- #endif -->
 
     </view>
-  <!-- #ifdef APP && !VUE3-VAPOR -->
-  </scroll-view>
-  <!-- #endif -->
 </template>
 
-<script setup lang="uts">
-	import { ItemType } from '@/components/enum-data/enum-data-types'
+<script setup lang="ts">
+	import { ItemType } from '@/components/enum-data-checkbox/enum-data-checkbox-types'
 
 	const transform = ref('scale(0.6) translate(-50%, -50%)')
 	const textTransform = ref('scale(0.6) translate(-50%, -50%)')

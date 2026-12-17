@@ -1,44 +1,41 @@
 <template>
+	<!-- #ifdef MP-ALIPAY -->
+	<view class="index-text" ref="indexTextRef" v-bind="$attrs" @touchstart="onTouchStart" @touchmove.stop.prevent="onTouchMove"
+		@touchend="onTouchEnd">
+		<text v-for="(item, index) in indexList" :key="item" flatten class="index-item">{{ item }}</text>
+	</view>
+	<!-- #endif -->
+	<!-- #ifndef MP-ALIPAY -->
 	<text class="index-text" ref="indexTextRef" v-bind="$attrs" @touchstart="onTouchStart" @touchmove.stop.prevent="onTouchMove"
-		@touchend="onTouchEnd">{{ indexs }}</text>
+		@touchend="onTouchEnd"
+
+		<!-- #ifdef WEB -->
+		@click="onIndexClick"
+		<!-- #endif -->
+
+		>{{ indexs }}</text>
+	<!-- #endif -->
 	<!-- indicator with arrow -->
 	<view v-show="touching" class="indicator" :class="indicatorViewClass" :style="indicatorStyle">
 		<text class="indicator-text" :class="indicatorTextClass">{{ currentIndex }}</text>
 	</view>
 </template>
 
-<script lang="uts" setup>
+<script lang="ts" setup>
   /**
    * 索引列表
    * @description 索引列表组件
    * @uniPlatform {
    *   "app": {
-   *     "android": {
-   *       "uniVer": "x",
-   *       "unixVer": "5.07",
-   *       "unixVaporVer": "5.21"
-   *     },
-   *     "ios": {
-   *       "uniVer": "x",
-   *       "unixVer": "5.07",
-   *       "unixVaporVer": "5.11"
-   *     },
-   *     "harmony": {
-   *       "uniVer": "x",
-   *       "unixVer": "5.07",
-   *       "unixVaporVer": "5.07"
-   *     }
+   *     "android": {"unixVaporVer": "5.21"},
+   *     "ios": {"unixVaporVer": "5.11"},
+   *     "harmony": {"unixVaporVer": "5.07"}
    *   },
    *   "mp": {
-   *     "weixin": {
-   *       "uniVer": "x",
-   *       "unixVer": "5.08"
-   *     }
+   *     "weixin": {"unixVer": "5.08"},
+   *     "alipay": {"unixVer": "5.31"}
    *   },
-   *   "web": {
-   *     "uniVer": "x",
-   *     "unixVer": "5.07"
-   *   }
+   *   "web": {"unixVer": "5.07"}
    * }
    */
 
@@ -52,32 +49,15 @@
 		 * @default "A\nB\nC\nD\nE\nF\nG\nH\nI\nJ\nK\nL\nM\nN\nO\nP\nQ\nR\nS\nT\nU\nV\nW\nX\nY\nZ"
 		 * @uniPlatform {
 		 *   "app": {
-		 *     "android": {
-		 *       "uniVer": "x",
-		 *       "unixVer": "5.07",
-		 *       "unixVaporVer": "5.21"
-		 *     },
-		 *     "ios": {
-		 *       "uniVer": "x",
-		 *       "unixVer": "5.07",
-		 *       "unixVaporVer": "5.11"
-		 *     },
-		 *     "harmony": {
-		 *       "uniVer": "x",
-		 *       "unixVer": "5.07",
-		 *       "unixVaporVer": "5.07"
-		 *     }
+		 *     "android": {"unixVaporVer": "5.21"},
+		 *     "ios": {"unixVaporVer": "5.11"},
+		 *     "harmony": {"unixVaporVer": "5.07"}
 		 *   },
 		 *   "mp": {
-		 *     "weixin": {
-		 *       "uniVer": "x",
-		 *       "unixVer": "5.08"
-		 *     }
+		 *     "weixin": {"unixVer": "5.08"},
+		 *     "alipay": {"unixVer": "5.31"}
 		 *   },
-		 *   "web": {
-		 *     "uniVer": "x",
-		 *     "unixVer": "5.07"
-		 *   }
+		 *   "web": {"unixVer": "5.07"}
 		 * }
 		 */
 		indexs? : string,
@@ -86,32 +66,15 @@
 		 * @default ""
 		 * @uniPlatform {
 		 *   "app": {
-		 *     "android": {
-		 *       "uniVer": "x",
-		 *       "unixVer": "5.07",
-		 *       "unixVaporVer": "5.21"
-		 *     },
-		 *     "ios": {
-		 *       "uniVer": "x",
-		 *       "unixVer": "5.07",
-		 *       "unixVaporVer": "5.11"
-		 *     },
-		 *     "harmony": {
-		 *       "uniVer": "x",
-		 *       "unixVer": "5.07",
-		 *       "unixVaporVer": "5.07"
-		 *     }
+		 *     "android": {"unixVaporVer": "5.21"},
+		 *     "ios": {"unixVaporVer": "5.11"},
+		 *     "harmony": {"unixVaporVer": "5.07"}
 		 *   },
 		 *   "mp": {
-		 *     "weixin": {
-		 *       "uniVer": "x",
-		 *       "unixVer": "5.08"
-		 *     }
+		 *     "weixin": {"unixVer": "5.08"},
+		 *     "alipay": {"unixVer": "5.31"}
 		 *   },
-		 *   "web": {
-		 *     "uniVer": "x",
-		 *     "unixVer": "5.07"
-		 *   }
+		 *   "web": {"unixVer": "5.07"}
 		 * }
 		 */
 		indicatorViewClass? : string.ClassString,
@@ -120,32 +83,15 @@
 		 * @default ""
 		 * @uniPlatform {
 		 *   "app": {
-		 *     "android": {
-		 *       "uniVer": "x",
-		 *       "unixVer": "5.07",
-		 *       "unixVaporVer": "5.21"
-		 *     },
-		 *     "ios": {
-		 *       "uniVer": "x",
-		 *       "unixVer": "5.07",
-		 *       "unixVaporVer": "5.11"
-		 *     },
-		 *     "harmony": {
-		 *       "uniVer": "x",
-		 *       "unixVer": "5.07",
-		 *       "unixVaporVer": "5.07"
-		 *     }
+		 *     "android": {"unixVaporVer": "5.21"},
+		 *     "ios": {"unixVaporVer": "5.11"},
+		 *     "harmony": {"unixVaporVer": "5.07"}
 		 *   },
 		 *   "mp": {
-		 *     "weixin": {
-		 *       "uniVer": "x",
-		 *       "unixVer": "5.08"
-		 *     }
+		 *     "weixin": {"unixVer": "5.08"},
+		 *     "alipay": {"unixVer": "5.31"}
 		 *   },
-		 *   "web": {
-		 *     "uniVer": "x",
-		 *     "unixVer": "5.07"
-		 *   }
+		 *   "web": {"unixVer": "5.07"}
 		 * }
 		 */
 		indicatorTextClass? : string.ClassString
@@ -162,32 +108,15 @@
 		 * @description 选择索引时触发，参数为当前选择的索引字符，类型为 string
 		 * @uniPlatform {
 		 *   "app": {
-		 *     "android": {
-		 *       "uniVer": "x",
-		 *       "unixVer": "5.07",
-		 *       "unixVaporVer": "5.21"
-		 *     },
-		 *     "ios": {
-		 *       "uniVer": "x",
-		 *       "unixVer": "5.07",
-		 *       "unixVaporVer": "5.11"
-		 *     },
-		 *     "harmony": {
-		 *       "uniVer": "x",
-		 *       "unixVer": "5.07",
-		 *       "unixVaporVer": "5.07"
-		 *     }
+		 *     "android": {"unixVaporVer": "5.21"},
+		 *     "ios": {"unixVaporVer": "5.11"},
+		 *     "harmony": {"unixVaporVer": "5.07"}
 		 *   },
 		 *   "mp": {
-		 *     "weixin": {
-		 *       "uniVer": "x",
-		 *       "unixVer": "5.08"
-		 *     }
+		 *     "weixin": {"unixVer": "5.08"},
+		 *     "alipay": {"unixVer": "5.31"}
 		 *   },
-		 *   "web": {
-		 *     "uniVer": "x",
-		 *     "unixVer": "5.07"
-		 *   }
+		 *   "web": {"unixVer": "5.07"}
 		 * }
 		 */
 		select: [index: string]
@@ -293,13 +222,8 @@
 	}
 
 	const onTouchMove = (e : UniTouchEvent) => {
-		// #ifdef APP && UNI-APP-X
+		// #ifdef APP
 		e.preventDefault()
-		// #endif
-		// #ifdef WEB && UNI-APP-X
-		if (e.cancelable) {
-			e.preventDefault()
-		}
 		// #endif
 		const touch = e.touches[0]
 		const idx = getIndexFromY(touch.clientY)
@@ -314,20 +238,96 @@
 	const onTouchEnd = (_e : UniTouchEvent) => {
 		touching.value = false
 	}
+
+	// #ifdef WEB
+	// Web 端点击索引字母直接跳转；App/小程序端由 touch 事件处理
+	const onIndexClick = (e : PointerEvent) => {
+		updateLayout()
+		const idx = getIndexFromY(e.clientY)
+		emit('select', cachedIndexList[idx])
+	}
+
+	// Web 端键盘操作：上下方向键切换索引，回车或空格确认选择
+	/* const onIndexKeydown = (e : KeyboardEvent) => {
+		updateLayout()
+		if (cachedIndexList.length == 0) {
+			return
+		}
+		const key = e.key as string
+		const currentPosition = currentIndex.value == '' ? -1 : cachedIndexList.indexOf(currentIndex.value)
+		if (key == 'ArrowDown' || key == 'ArrowUp') {
+			e.preventDefault()
+			const delta = key == 'ArrowDown' ? 1 : -1
+			let next = currentPosition < 0 ? (delta > 0 ? 0 : cachedIndexList.length - 1) : currentPosition + delta
+			if (next < 0) {
+				next = 0
+			}
+			if (next >= cachedIndexList.length) {
+				next = cachedIndexList.length - 1
+			}
+			currentIndex.value = cachedIndexList[next]
+			emit('select', currentIndex.value)
+			return
+		}
+		if (key == 'Enter' || key == ' ') {
+			e.preventDefault()
+			const target = currentPosition >= 0 ? cachedIndexList[currentPosition] : cachedIndexList[0]
+			currentIndex.value = target
+			emit('select', target)
+		}
+	} */
+
+	// Web 端：测量浏览器垂直滚动条宽度，动态调整 right 值，避免与滚动条重叠
+	const getScrollbarWidth = () : number => {
+		const outer = document.createElement('div')
+		outer.style.visibility = 'hidden'
+		outer.style.overflow = 'scroll'
+		outer.style.width = '100px'
+		outer.style.position = 'absolute'
+		outer.style.top = '-9999px'
+		document.body!.appendChild(outer)
+		const width = outer.offsetWidth - outer.clientWidth
+		document.body!.removeChild(outer)
+		return width
+	}
+
+	const updateIndexTextRight = () => {
+		const el = indexTextRef.value
+		if (el == null) return
+		const scrollbarWidth = getScrollbarWidth()
+		const offset = 3 + (scrollbarWidth > 0 ? scrollbarWidth : 0)
+		el.style.setProperty('right', `${offset}px`)
+	}
+
+	onMounted(() => {
+		nextTick(() => {
+			updateIndexTextRight()
+		})
+		window.addEventListener('resize', updateIndexTextRight)
+	})
+
+	onUnmounted(() => {
+		window.removeEventListener('resize', updateIndexTextRight)
+	})
+	// #endif
 </script>
 
 <style>
 	.index-text {
 		position: absolute;
-		right: 0;
+		right: 3px;
 		top: 50%;
 		transform: translateY(-50%);
 		width: 28px;
 		font-size: 11px;
-		color: #757575;
+		color: #8C8C8C;
 		text-align: center;
-		line-height: 1.4;
-		z-index: 1000;
+		line-height: 1.5;
+		z-index: 90;
+	}
+
+	.index-item {
+		text-align: center;
 	}
 
 	.indicator {
@@ -335,12 +335,12 @@
 		right: 50px;
 		width: 50px;
 		height: 50px;
-		background-color: #c9c9c9;
+		background-color: #ccc;
 		border-radius: 25px 25px 25px 0;
 		transform: rotate(225deg);
 		align-items: center;
 		justify-content: center;
-		z-index: 99;
+		z-index: 91;
 	}
 
 	.indicator-text {
@@ -349,4 +349,24 @@
 		text-align: center;
 		transform: rotate(-225deg);
 	}
+
+	/* #ifdef WEB */
+	.index-text {
+		cursor: pointer;
+		outline: none;
+	}
+	/* #endif */
+
+	@media (prefers-color-scheme: dark) {
+		/* .index-text {
+			color: #b0b0b0;
+		} */
+		.indicator {
+			background-color: #353535;
+		}
+		.indicator-text {
+			color: #bbb;
+		}
+	}
+
 </style>

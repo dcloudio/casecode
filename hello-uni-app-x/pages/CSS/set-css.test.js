@@ -1,11 +1,11 @@
 jest.setTimeout(50000);
-const isDom2 = process.env.UNI_APP_X_DOM2 === "true"
+const isVapor = process.env.UNI_APP_X_DOM2 === "true"
 const platformInfo = (process.env.uniTestPlatformInfo || '').toLocaleLowerCase()
 const isHarmony = platformInfo.includes('harmony')
 const isMP = platformInfo.startsWith('mp')
 const isWeb = platformInfo.startsWith('web')
 const currentPlatform = isWeb ? 'web' : (isMP ? 'mp' : 'app')
-const currentMode = isDom2 ? 'dom2' : `dom1-${currentPlatform}`
+const currentMode = isVapor ? 'dom2' : `dom1-${currentPlatform}`
 
 describe('set css', () => {
   if (isMP) {
@@ -742,29 +742,39 @@ describe('set css', () => {
           backgroundColorActualFlat: "rgba(0, 0, 255, 0.53)",
           backgroundColorActualTextFlat: "rgba(0, 0, 255, 0.53)",
           backgroundColorActualImageFlat: "rgba(0, 0, 255, 0.53)"
+        },
+        web: {
+          expectedValue: {
+            backgroundColorActual: "rgba(0, 0, 255, 0.533)",
+            backgroundColorActualText: "rgba(0, 0, 255, 0.533)",
+            backgroundColorActualImage: "rgba(0, 0, 255, 0.533)",
+            backgroundColorActualFlat: "rgba(0, 0, 255, 0.533)",
+            backgroundColorActualTextFlat: "rgba(0, 0, 255, 0.533)",
+            backgroundColorActualImageFlat: "rgba(0, 0, 255, 0.533)"
+          }
         }
       },
       expectdom1: {
         base: {
           expectedValue: {
-              backgroundColor: "#00f8",
-              backgroundColorActual: "#00f8",
-              backgroundColorActualText: "#00f8",
-              backgroundColorActualImage: "#00f8",
-              backgroundColorActualFlat: "#00f8",
-              backgroundColorActualTextFlat: "#00f8",
-              backgroundColorActualImageFlat: "#00f8"
+            backgroundColor: "#00f8",
+            backgroundColorActual: "#00f8",
+            backgroundColorActualText: "#00f8",
+            backgroundColorActualImage: "#00f8",
+            backgroundColorActualFlat: "#00f8",
+            backgroundColorActualTextFlat: "#00f8",
+            backgroundColorActualImageFlat: "#00f8"
           }
         },
         web: {
           expectedValue: {
-              backgroundColor: "#00f8",
-              backgroundColorActual: "rgba(0, 0, 255, 0.533)",
-              backgroundColorActualText: "rgba(0, 0, 255, 0.533)",
-              backgroundColorActualImage: "rgba(0, 0, 255, 0.533)",
-              backgroundColorActualFlat: "rgba(0, 0, 255, 0.533)",
-              backgroundColorActualTextFlat: "rgba(0, 0, 255, 0.533)",
-              backgroundColorActualImageFlat: "rgba(0, 0, 255, 0.533)"
+            backgroundColor: "#00f8",
+            backgroundColorActual: "rgba(0, 0, 255, 0.533)",
+            backgroundColorActualText: "rgba(0, 0, 255, 0.533)",
+            backgroundColorActualImage: "rgba(0, 0, 255, 0.533)",
+            backgroundColorActualFlat: "rgba(0, 0, 255, 0.533)",
+            backgroundColorActualTextFlat: "rgba(0, 0, 255, 0.533)",
+            backgroundColorActualImageFlat: "rgba(0, 0, 255, 0.533)"
           }
         }
       }
@@ -783,6 +793,16 @@ describe('set css', () => {
           borderActualFlat: "2px dashed rgb(0, 0, 255)",
           borderActualTextFlat: "2px dashed rgb(0, 0, 255)",
           borderActualImageFlat: "2px dashed rgb(0, 0, 255)"
+        },
+        web: {
+          expectedValue: {
+            borderActual: "2px dashed blue",
+            borderActualText: "2px dashed blue",
+            borderActualImage: "2px dashed blue",
+            borderActualFlat: "2px dashed blue",
+            borderActualTextFlat: "2px dashed blue",
+            borderActualImageFlat: "2px dashed blue"
+          }
         }
       },
       expectdom1: {
@@ -888,6 +908,16 @@ describe('set css', () => {
           borderTopActualFlat: "2px dashed rgb(0, 0, 255)",
           borderTopActualTextFlat: "2px dashed rgb(0, 0, 255)",
           borderTopActualImageFlat: "2px dashed rgb(0, 0, 255)"
+        },
+        web: {
+          expectedValue: {
+            borderTopActual: "2px dashed blue",
+            borderTopActualText: "2px dashed blue",
+            borderTopActualImage: "2px dashed blue",
+            borderTopActualFlat: "2px dashed blue",
+            borderTopActualTextFlat: "2px dashed blue",
+            borderTopActualImageFlat: "2px dashed blue"
+          }
         }
       },
       expectdom1: {
@@ -921,6 +951,16 @@ describe('set css', () => {
           borderBottomActualFlat: "2px dashed rgb(0, 0, 255)",
           borderBottomActualTextFlat: "2px dashed rgb(0, 0, 255)",
           borderBottomActualImageFlat: "2px dashed rgb(0, 0, 255)"
+        },
+        web: {
+          expectedValue: {
+            borderBottomActual: "2px dashed blue",
+            borderBottomActualText: "2px dashed blue",
+            borderBottomActualImage: "2px dashed blue",
+            borderBottomActualFlat: "2px dashed blue",
+            borderBottomActualTextFlat: "2px dashed blue",
+            borderBottomActualImageFlat: "2px dashed blue"
+          }
         }
       },
       expectdom1: {
@@ -954,6 +994,16 @@ describe('set css', () => {
           borderLeftActualFlat: "2px dashed rgb(0, 0, 255)",
           borderLeftActualTextFlat: "2px dashed rgb(0, 0, 255)",
           borderLeftActualImageFlat: "2px dashed rgb(0, 0, 255)"
+        },
+        web: {
+          expectedValue: {
+            borderLeftActual: "2px dashed blue",
+            borderLeftActualText: "2px dashed blue",
+            borderLeftActualImage: "2px dashed blue",
+            borderLeftActualFlat: "2px dashed blue",
+            borderLeftActualTextFlat: "2px dashed blue",
+            borderLeftActualImageFlat: "2px dashed blue"
+          }
         }
       },
       expectdom1: {
@@ -987,6 +1037,16 @@ describe('set css', () => {
           borderRightActualFlat: "2px dashed rgb(0, 0, 255)",
           borderRightActualTextFlat: "2px dashed rgb(0, 0, 255)",
           borderRightActualImageFlat: "2px dashed rgb(0, 0, 255)"
+        },
+        web: {
+          expectedValue: {
+            borderRightActual: "2px dashed blue",
+            borderRightActualText: "2px dashed blue",
+            borderRightActualImage: "2px dashed blue",
+            borderRightActualFlat: "2px dashed blue",
+            borderRightActualTextFlat: "2px dashed blue",
+            borderRightActualImageFlat: "2px dashed blue"
+          }
         }
       },
       expectdom1: {
@@ -1020,6 +1080,16 @@ describe('set css', () => {
           boxShadowActualFlat: "5px 5px 5px rgb(0, 0, 0)",
           boxShadowActualTextFlat: "5px 5px 5px rgb(0, 0, 0)",
           boxShadowActualImageFlat: "5px 5px 5px rgb(0, 0, 0)"
+        },
+        web: {
+          expectedValue: {
+            boxShadowActual: "black 5px 5px 5px",
+            boxShadowActualText: "black 5px 5px 5px",
+            boxShadowActualImage: "black 5px 5px 5px",
+            boxShadowActualFlat: "black 5px 5px 5px",
+            boxShadowActualTextFlat: "black 5px 5px 5px",
+            boxShadowActualImageFlat: "black 5px 5px 5px"
+          }
         }
       },
       expectdom1: {
@@ -1057,6 +1127,12 @@ describe('set css', () => {
           flexFlow: "row wrap",
           flexFlowActual: "row wrap",
           flexFlowActualFlat: "row wrap"
+        },
+        web: {
+          expectedValue: {
+            flexFlowActual: "wrap",
+            flexFlowActualFlat: "wrap",
+          }
         }
       },
       expectdom1: {
@@ -1262,6 +1338,12 @@ describe('set css', () => {
           textShadow: "5px 5px #558abb",
           textShadowActual: "5px 5px 0px rgb(85, 138, 187)",
           textShadowActualFlat: "5px 5px 0px rgb(85, 138, 187)"
+        },
+        web: {
+          expectedValue: {
+            textShadowActual: "rgb(85, 138, 187) 5px 5px",
+            textShadowActualFlat: "rgb(85, 138, 187) 5px 5px",
+          }
         }
       },
       expectdom1: {
@@ -1378,11 +1460,16 @@ describe('set css', () => {
         expectedValue: testCase.expectedValue ?? {}
       }
     }
-    if (isDom2) {
+    if (isVapor) {
       const dom2Config = testCase.expectdom2 ?? {}
+      // Web dom2 defaults to shared expectations; override only actual platform differences.
+      const webConfig = isWeb ? dom2Config.web : undefined
       return {
-        skipAssert: dom2Config.skipAssert ?? false,
-        expectedValue: dom2Config.expectedValue ?? {}
+        skipAssert: webConfig?.skipAssert ?? dom2Config.skipAssert ?? false,
+        expectedValue: {
+          ...(dom2Config.expectedValue ?? {}),
+          ...(webConfig?.expectedValue ?? {})
+        }
       }
     }
     return getDom1Config(testCase)
@@ -1394,6 +1481,25 @@ describe('set css', () => {
     } catch (e) {
       return String(value)
     }
+  }
+
+  const waitForExpectedValue = async (page, expectedValue, label, timeout = 3000, interval = 100) => {
+    const entries = Object.entries(expectedValue ?? {})
+    if (entries.length === 0) {
+      return
+    }
+
+    const start = Date.now()
+    while (Date.now() - start < timeout) {
+      const afterData = await page.data('data')
+      if (entries.every(([key, value]) => afterData[key] === value)) {
+        return
+      }
+      await page.waitFor(interval)
+    }
+
+    const afterData = await page.data('data')
+    throw new Error(`[WAIT FAILED] ${label}\nexpected ${stringifyLogData(expectedValue)}\nreceived ${stringifyLogData(afterData)}`)
   }
 
   const mergeOverride = (testCase, override) => {
@@ -1408,7 +1514,15 @@ describe('set css', () => {
       ...override,
       expectdom2: {
         ...(testCase.expectdom2 ?? {}),
-        ...(override.expectdom2 ?? {})
+        ...(override.expectdom2 ?? {}),
+        web: {
+          ...(testCase.expectdom2?.web ?? {}),
+          ...(override.expectdom2?.web ?? {}),
+          expectedValue: {
+            ...(testCase.expectdom2?.web?.expectedValue ?? {}),
+            ...(override.expectdom2?.web?.expectedValue ?? {})
+          }
+        }
       },
       expectdom1: {
         ...(testCase.expectdom1 ?? {}),
@@ -1472,7 +1586,12 @@ describe('set css', () => {
         const page = await program.reLaunch(testCase.path);
         await page.waitFor(3000);
 
+        const assertConfig = getAssertConfig(testCase)
+
         await page.callMethod(testCase.method, testCase.valueIndex);
+        if (!assertConfig.skipAssert) {
+          await waitForExpectedValue(page, assertConfig.expectedValue, `${testCase.path} (${currentMode})`);
+        }
         await page.waitFor(100);
 
         const image = await program.screenshot({
@@ -1484,7 +1603,6 @@ describe('set css', () => {
           }
         });
 
-        const assertConfig = getAssertConfig(testCase)
         const afterData = await page.data('data');
         const expectedValue = assertConfig.expectedValue ?? {}
         console.log(`[getPropertyValue] ${testCase.path} (${currentMode}) ${stringifyLogData(afterData)}`);

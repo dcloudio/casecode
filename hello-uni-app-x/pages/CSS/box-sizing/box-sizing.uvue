@@ -1,7 +1,4 @@
 <template>
-  <!-- #ifdef APP && !VUE3-VAPOR -->
-  <scroll-view style="flex: 1">
-  <!-- #endif -->
   <view style="flex-grow: 1;">
     <view>
       <text class="desc-text">content-box（标准盒模型，默认值）</text>
@@ -152,26 +149,25 @@
 
     <view class="uni-common-mt uni-common-mb">
       <text class="uni-tips">第一个枚举值，'' (空字符串) - 空值情况</text>
-      <enum-data :items="boxSizingEnum" title="box-sizing 枚举值" @change="radioChangeBoxSizing" :compact="true"></enum-data>
+      <enum-data-checkbox :items="boxSizingEnum" title="box-sizing 枚举值" @change="radioChangeBoxSizing" :compact="true"></enum-data-checkbox>
       <input-data :defaultValue="data.boxSizing" title="box-sizing 自定义值" type="text" @confirm="inputChangeBoxSizing"></input-data>
     </view>
 
-    <view class="uni-common-mb">
-      <text>native-view组件: box-sizing: content-box 和 border-box</text>
-      <text class="help-text">设置 width: 100px, padding: 10px, border: 10px</text>
-      <view class="demo-box">
-        <test-native-view class="native-view-box-sizing" style="box-sizing: content-box;"></test-native-view>
-        <test-native-view class="native-view-box-sizing" style="box-sizing: border-box;"></test-native-view>
+    <!-- #ifndef MP-ALIPAY -->
+      <view class="uni-common-mb">
+        <text>native-view组件: box-sizing: content-box 和 border-box</text>
+        <text class="help-text">设置 width: 100px, padding: 10px, border: 10px</text>
+        <view class="demo-box">
+          <test-native-view class="native-view-box-sizing" style="box-sizing: content-box;"></test-native-view>
+          <test-native-view class="native-view-box-sizing" style="box-sizing: border-box;"></test-native-view>
+        </view>
       </view>
-    </view>
+    <!-- #endif -->
   </view>
-  <!-- #ifdef APP && !VUE3-VAPOR -->
-  </scroll-view>
-  <!-- #endif -->
 </template>
 
-<script setup lang="uts">
-  import { ItemType } from '@/components/enum-data/enum-data-types'
+<script setup lang="ts">
+  import { ItemType } from '@/components/enum-data-checkbox/enum-data-checkbox-types'
 
   const boxSizingEnum: ItemType[] = [
     { value: 0, name: '' },
@@ -242,20 +238,20 @@
 <style>
   .desc-text {
     font-size: 14px;
-    color: #333;
+    color: var(--text-color, #333);
     font-weight: bold;
     line-height: 22px;
   }
 
   .title-text {
     font-size: 16px;
-    color: #333;
+    color: var(--text-color, #333);
     font-weight: bold;
   }
 
   .help-text {
     font-size: 12px;
-    color: #666;
+    color: var(--active-color, #666);
     margin-top: 5px;
     line-height: 18px;
   }
@@ -274,7 +270,7 @@
   }
 
   .compare-container {
-    background-color: #f5f5f5;
+    background-color: var(--active-background-color, #f5f5f5);
     padding: 10px;
     border: 1px dashed #999;
   }
@@ -291,21 +287,21 @@
 
   .box-label {
     font-size: 13px;
-    color: #fff;
+    color: #1a1a1a;
     font-weight: bold;
     text-align: center;
   }
 
   .box-label-small {
     font-size: 12px;
-    color: #fff;
+    color: #1a1a1a;
     font-weight: bold;
     text-align: center;
   }
 
   .box-info {
     font-size: 10px;
-    color: #fff;
+    color: #1a1a1a;
     text-align: center;
     margin-top: 3px;
   }
@@ -316,10 +312,12 @@
     background-color: cyan;
     padding: 10px;
     border: 10px solid #d8dde5;
+    color: #1a1a1a;
   }
 
   .common-text {
     width: 50px;
+    color: #1a1a1a;
   }
   .font-size-12{
     font-size: 12px;
@@ -354,6 +352,7 @@
     padding: 10px;
     border: 10px solid cyan;
     background-color: #4ecdc4;
+    color: #1a1a1a;
   }
 
   .native-view-box-sizing {

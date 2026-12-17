@@ -5,7 +5,7 @@ const isIos = platformInfo.startsWith('ios')
 const isHarmony = platformInfo.startsWith('harmony')
 const isApp = isAndroid || isIos || isHarmony
 const isAppWebView = process.env.UNI_AUTOMATOR_APP_WEBVIEW == 'true'
-const isDom2 = process.env.UNI_APP_X_DOM2 === "true"
+const isVapor = process.env.UNI_APP_X_DOM2 === "true"
 
 describe('web-cover-view', () => {
   if (isAppWebView || isMP) {
@@ -28,9 +28,9 @@ describe('web-cover-view', () => {
       }
       let isCoverImageExist, isMapExist = true;
       // harmony ios cover-view 会被转换为 view
-      const isCoverViewExist = isHarmony || isIos || (isAndroid && isDom2) || await page.$('cover-view');
-      if(isApp){
-      // app 端 cover-image 会被转换为 image
+      const isCoverViewExist = isVapor || await page.$('cover-view');
+      if(isVapor){
+      // vapor cover-image 会被转换为 image
         isCoverImageExist = !!(await page.$('image'));
       }else{
         isCoverImageExist = !!(await page.$('cover-image'));

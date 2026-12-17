@@ -1,10 +1,9 @@
 <template>
-  <view style="flex:1;background-color: #f5f5f5;">
-    <scroll-view @click="hideKeyboard" @touchmove="onUserScroll" @touchend="onUserScrollEnd" :show-scrollbar="false" :scroll-with-animation="true" style="flex: 1;padding-bottom: 10px;" :bounces="false">
-      <list-view ref="messageView" @scrolltoupper="clearData" @scrolltolower="loadData" :scroll-with-animation="true"
-        :show-scrollbar="false" style="flex: 1;transform: scale(1, -1)" @scroll="onListScroll">
-        <list-item v-for="(item, index) in messageList" @longpress="listItemLongPress(index)" :key="'listItem' + index"
-          :id="'listItem' + item.id" style="transform: scale(1, -1);padding: 10px 12px;" type="0">
+    <scroll-view style="flex: 1;padding-bottom: 10px;" @click="hideKeyboard" @touchmove="onUserScroll" @touchend="onUserScrollEnd" :show-scrollbar="false" :scroll-with-animation="true"  :bounces="false">
+      <list-view style="flex: 1;transform: scale(1, -1)"  ref="messageView" @scrolltoupper="clearData" @scrolltolower="loadData" :scroll-with-animation="true"
+        :show-scrollbar="false" @scroll="onListScroll">
+        <list-item style="transform: scale(1, -1);padding: 10px 12px;"  v-for="(item, index) in messageList" @longpress="listItemLongPress(index)" :key="'listItem' + index"
+          :id="'listItem' + item.id" type="0">
           <view class="item" :class="{self: item.self}">
             <image :fade-show="true" :src="item.avatar"
               :style="{width: avatarWidth + 'px',height: avatarWidth + 'px',borderRadius: avatarWidth + 'px'}"></image>
@@ -36,17 +35,16 @@
         <view v-if="!keyboardIsShow || isAndroid" class="safe-area-inset-bottom"></view>
       </view>
     </view>
-  </view>
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
   /**
    * @description: 支持发送消息后展示流式回复内容，并在聊天过程中切换纯文本和富文本消息的聊天页面。
    * @logic: 页面维护倒序消息列表，用户输入并发送消息后插入自己的消息，再通过模拟流式输出逐段更新机器人回复内容。
    * @optimization: 通过复用同一个回复消息项并逐步更新其内容，避免每次流式输出都新增整条消息，减少列表重排次数。
    */
   import richTextMsg from './rich-text-msg.uvue'
-  import type { TextNode, ElementNode, RichNode, RichNodes } from './types.uts'
+  import type { TextNode, ElementNode, RichNode, RichNodes } from './types.ts'
 
   type Nodes = RichNodes
   type MessageItem = {
@@ -471,6 +469,10 @@
 </script>
 
 <style>
+  .page {
+    flex: 1;
+  }
+
   .flex-row {
     display: flex;
     flex-direction: row;
@@ -489,7 +491,7 @@
     border-radius: 7px;
     padding: 9px 11px 9px 11px;
     align-items: center;
-    background-color: #fff;
+    background-color: var(--list-background-color, #ffffff);
   }
 
   .content-rich-wrap {
@@ -502,7 +504,8 @@
     display: flex;
     font-size: 13px;
     line-height: 20px;
-    color: #666;
+    color: var(--text-color, #666666);
+    opacity: 0.78;
   }
 
   .loading {
@@ -517,8 +520,11 @@
     flex-wrap: wrap;
     padding: 10px;
     padding-bottom: 5px;
-    border-top: 1px solid #e5e5e5;
+    border-top-width: 1px;
+    border-top-style: solid;
+    border-top-color: var(--border-color, #e5e5e5);
     width: 100%;
+    background-color: var(--list-background-color, #ffffff);
   }
   .placeholder-box {
     width: 100%;
@@ -530,8 +536,8 @@
     flex: 1;
     height: 30px;
     padding: 5px 10px;
-    background-color: #EEE;
-    color: #333;
+    background-color: #eeeeee;
+    color: #333333;
   }
   .send-msg {
     margin-left: 10px;
@@ -557,5 +563,24 @@
   }
   .self-content-text {
     color: #fff;
+    opacity: 1;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .input-el {
+      background-color: #3b3b3b;
+      color: #ffffff;
+    }
+
+    .send-msg {
+      color: #b8b8b8;
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+
+    .active {
+      color: #ffffff;
+      background-color: #3c99ff;
+      border-color: #3c99ff;
+    }
   }
 </style>

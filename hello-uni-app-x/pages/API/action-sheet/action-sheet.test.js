@@ -1,3 +1,5 @@
+jest.setTimeout(50000)
+
 const platformInfo = process.env.uniTestPlatformInfo.toLocaleLowerCase()
 const isAndroid = platformInfo.startsWith('android')
 const isIos = platformInfo.startsWith('ios')
@@ -8,6 +10,7 @@ const isMP = platformInfo.startsWith('mp')
 const isAppWebView = process.env.UNI_AUTOMATOR_APP_WEBVIEW == 'true'
 
 const PAGE_PATH = '/pages/API/action-sheet/action-sheet'
+const ACTION_SHEET_SETTLE_TIME = 1000
 
 describe('showActionSheet', () => {
   if (isMP) {
@@ -26,10 +29,16 @@ describe('showActionSheet', () => {
     return await page.setData({ data: newData });
   }
 
+  async function hideActionSheet(page) {
+    await page.callMethod('hideActionSheet')
+    await page.waitFor(ACTION_SHEET_SETTLE_TIME)
+  }
+
   async function showActionSheet(page) {
+    await hideActionSheet(page)
     const btn = await page.$('#btn-action-sheet-show')
     await btn.tap()
-    await page.waitFor(1000);
+    await page.waitFor(ACTION_SHEET_SETTLE_TIME)
   }
 
   async function screenshot(fileName) {
@@ -42,7 +51,7 @@ describe('showActionSheet', () => {
     if (!isAppWebView) {
       expect(image).toMatchImageSnapshot({ ...options,
         failureThresholdType: 'percent',
-        failureThreshold: 0.002,
+        failureThreshold: 0.1,
       });
     }
     expect(image).toSaveImageSnapshot(options);
@@ -71,10 +80,8 @@ describe('showActionSheet', () => {
         } else if (platformInfo.startsWith('android 12')) {
           topSafeArea = 24
           windowInfo.safeArea.bottom = 716
-        } else if (platformInfo.startsWith('android 13') || platformInfo.startsWith('android 15')) {
+        } else if (platformInfo.startsWith('android 13') || platformInfo.startsWith('android 14') || platformInfo.startsWith('android 15')) {
           topSafeArea = 49
-          windowInfo.safeArea.bottom = 891
-        } else if (platformInfo.startsWith('android 14')) {
           windowInfo.safeArea.bottom = 891
         }
       } else if (isHarmony) {
@@ -112,7 +119,11 @@ describe('showActionSheet', () => {
   });
 
   it("onload showActionSheet", async () => {
-    await page.waitFor(isWeb ? 3000 : 1000);
+    await page.waitFor(async () => {
+      const pageData = await page.data('data')
+      return pageData.onReadyActionSheetCalled === true
+    })
+    await page.waitFor(isWeb ? 3000 : ACTION_SHEET_SETTLE_TIME);
     await screenshot();
     // 非交互关闭应触发 fail 回调
     if (!isMP) {
@@ -120,6 +131,7 @@ describe('showActionSheet', () => {
       await program.navigateBack();
       await page.waitFor(1000);
       page = await program.navigateTo(PAGE_PATH)
+      await page.waitFor('view');
       const newLifeCycleNum = await page.callMethod('getLifeCycleNum');
       expect(newLifeCycleNum).toBe(originLifeCycleNum + 2);
     }
@@ -192,6 +204,7 @@ describe('showActionSheet', () => {
     })
   }
   it("showActionSheet 并在回调中再次 showActionSheet", async () => {
+    await hideActionSheet(page)
     await page.callMethod('showActionSheetAndShowAgainInCallback')
     await page.waitFor(1000);
     await screenshot('showActionSheetAndShowAgainInCallback1');

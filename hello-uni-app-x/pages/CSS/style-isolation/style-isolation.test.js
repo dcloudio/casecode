@@ -1,9 +1,12 @@
+jest.setTimeout(30000)
+
 const platformInfo = process.env.uniTestPlatformInfo.toLocaleLowerCase()
 const isAndroid = platformInfo.startsWith('android')
 const isIos = platformInfo.startsWith('ios')
 const isHarmony = platformInfo.startsWith('harmony')
+const isMpWeixin = platformInfo.startsWith('mp-weixin')
 const isApp = isAndroid || isIos || isHarmony
-const isDom2 = process.env.UNI_APP_X_DOM2 === "true"
+const isVapor = process.env.UNI_APP_X_DOM2 === "true"
 const PAGE_PATH = '/pages/CSS/style-isolation/style-isolation'
 
 describe('style-isolation', () => {
@@ -19,8 +22,41 @@ describe('style-isolation', () => {
   });
 
 
+  it('externalClasses 与内部类名字符串拼接后可更新样式', async () => {
+    const container = await page.$('#external-class-concat-case')
+    const scope = isMpWeixin ? await page.$('.external-class-concat-component') : container
+    expect(scope).not.toBeNull()
+    const box = await scope.$('.box')
+    expect(box).not.toBeNull()
+    // 鸿蒙未设置的样式可能返回空串，更新后则返回默认数值。
+    const styleNumber = async (property, defaultValue) => {
+      const value = await box.style(property)
+      return value === '' ? defaultValue : parseFloat(value)
+    }
+    const cases = [
+      ['concat-opacity', 0.5, 0],
+      ['concat-opacity concat-radius', 0.5, 12],
+      ['concat-radius', 1, 12],
+      ['', 1, 0],
+    ]
+    try {
+      for (const [externalBoxClass, opacity, radius] of cases) {
+        await page.setData({ data: { externalBoxClass } })
+        await page.waitFor(100)
+        expect(await styleNumber('opacity', 1)).toBe(opacity)
+        expect(await styleNumber('border-top-left-radius', 0)).toBe(radius)
+      }
+    } finally {
+      await page.setData({ data: { externalBoxClass: 'external-custom-box' } })
+    }
+  })
+
   it('自定义组件hover-class透传', async () => {
     const childHoverEl = await page.$('.view-class')
+    const initialHoverStyle = await childHoverEl.style('background-color')
+    if (isHarmony) {
+      expect(initialHoverStyle).toBe(isVapor ? 'rgb(232, 245, 233)' : '#e8f5e9')
+    }
     // 设置较长的 hover-stay-time，确保在 waitFor(1000) 时 hover 状态仍然激活
     await page.setData({
       data:{
@@ -31,7 +67,7 @@ describe('style-isolation', () => {
     if(isApp){
         const viewRect = await page.data('data.childViewRect');
         const point_x = viewRect.x + viewRect.width / 2.0;
-        const point_y = viewRect.y + viewRect.height - (isDom2 ? 20 : 10);
+        const point_y = viewRect.y + viewRect.height - (isVapor ? 20 : 10);
         await program.tap({
           x: Math.round(point_x),
           y: Math.round(point_y)
@@ -48,7 +84,7 @@ describe('style-isolation', () => {
     console.log('getHoverStyle', getHoverStyle)
     // TODO: Android/iOS/Web 平台，在 hover 激活期间 style.getPropertyValue 读取样式还是之前的样式
     if(isHarmony){
-        expect(getHoverStyle).toBe(isDom2 ? 'rgb(232, 245, 233)' : '#00aaff')
+        expect(getHoverStyle).toBe(isVapor ? 'rgb(0, 170, 255)' : '#00aaff')
     }
   })
 
@@ -56,7 +92,7 @@ describe('style-isolation', () => {
     const levelEl = await page.$('.level-child-class')
 		const levelElStyle = await levelEl.style('background-color')
     if(isApp){
-      expect(levelElStyle).toBe(isDom2? 'rgb(0, 170, 255)' : '#00aaff')
+      expect(levelElStyle).toBe(isVapor? 'rgb(0, 170, 255)' : '#00aaff')
     }else{
       expect(levelElStyle).toBe('rgb(0, 170, 255)')
     }
@@ -68,7 +104,7 @@ describe('style-isolation', () => {
     const comBoxEl = await compIsolatedEl.$('.com-box')
     const comBoxStyle = await comBoxEl.style('background-color')
     if(isApp){
-      expect(comBoxStyle).toBe(isDom2? 'rgb(217, 209, 255)' : '#d9d1ff')
+      expect(comBoxStyle).toBe(isVapor? 'rgb(217, 209, 255)' : '#d9d1ff')
     }else{
       expect(comBoxStyle).toBe('rgb(217, 209, 255)')
     }
@@ -88,7 +124,7 @@ describe('style-isolation', () => {
     const comBoxEl = await compAppEl.$('.com-box')
     const comBoxStyle = await comBoxEl.style('background-color')
     if(isApp){
-      expect(comBoxStyle).toBe(isDom2? 'rgb(217, 209, 255)' : '#d9d1ff')
+      expect(comBoxStyle).toBe(isVapor? 'rgb(217, 209, 255)' : '#d9d1ff')
     }else{
       expect(comBoxStyle).toBe('rgb(217, 209, 255)')
     }
@@ -118,7 +154,7 @@ describe('style-isolation', () => {
     const comBoxStyle = await comBoxEl.style('background-color')
     // app dom2  rgb(232, 245, 233)
     if(isApp){
-      expect(comBoxStyle).toBe(isDom2? 'rgb(232, 245, 233)' : '#e8f5e9')
+      expect(comBoxStyle).toBe(isVapor? 'rgb(232, 245, 233)' : '#e8f5e9')
     }else{
       expect(comBoxStyle).toBe('rgb(232, 245, 233)')
     }

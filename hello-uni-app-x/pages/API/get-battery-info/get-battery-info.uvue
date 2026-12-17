@@ -1,11 +1,9 @@
 <template>
-  <view>
     <text>当前电量：{{data.level}}%</text>
     <text>是否充电中：{{data.isCharging}}</text>
-  </view>
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
   type DataType = {
     level: number;
     isCharging: boolean;

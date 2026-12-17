@@ -1,8 +1,5 @@
 <template>
-  <!-- #ifdef APP -->
-  <scroll-view style="flex: 1;" enable-back-to-top="true">
-    <!-- #endif -->
-    <view class="uni-container" :class="isDarkMode ? 'theme-dark' : 'theme-light'">
+    <view class="uni-container">
       <view v-if="!hasLeftWin" class="uni-header-logo">
         <image class="uni-header-image" src="/static/componentIndex.png"></image>
       </view>
@@ -48,26 +45,21 @@
         </uni-collapse-item>
       </uni-collapse>
     </view>
-    <!-- #ifdef APP -->
-  </scroll-view>
-  <!-- #endif -->
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
   defineOptions({
     styleIsolation: 'app'
   })
 
   const activeIndex = inject<Ref<number>>('tabBarCurrentIndex', ref(0))
 
-  const instance = getCurrentInstance()!.proxy!
-
-  import { generateMenu, MenuItem } from './generateMenu.uts'
+  import { generateMenu, MenuItem } from './generateMenu.ts'
   const menuData = generateMenu('pages/component')
   // #ifdef APP
   import checkUpdate from '@/uni_modules/uni-upgrade-center-app/utils/check-update'
   // #endif
-  import { state } from '@/store/index.uts'
+  import { state } from '@/store/index.ts'
 
   // Template refs
   const categoryRef = ref<ComponentPublicInstance[] | null>(null)
@@ -75,16 +67,45 @@
   const menu = ref(menuData as MenuItem[])
   const pageHiden = ref(false)
 
+  // #ifdef APP && VUE3-VAPOR
+  type OnTabItemTapTestResult = {
+    count: number
+    index: number
+    text: string
+    pagePath: string
+  }
+
+  const onTabItemTapTestResult = reactive<OnTabItemTapTestResult>({
+    count: 0,
+    index: -1,
+    text: '',
+    pagePath: ''
+  })
+
+  onTabItemTap((options) => {
+    console.log(`component onTabItemTap: index=${options.index}, text=${options.text}, pagePath=${options.pagePath}`)
+    onTabItemTapTestResult.count++
+    onTabItemTapTestResult.index = options.index
+    onTabItemTapTestResult.text = options.text
+    onTabItemTapTestResult.pagePath = options.pagePath
+  })
+
+  function getOnTabItemTapTestResult() : OnTabItemTapTestResult {
+    return {
+      count: onTabItemTapTestResult.count,
+      index: onTabItemTapTestResult.index,
+      text: onTabItemTapTestResult.text,
+      pagePath: onTabItemTapTestResult.pagePath
+    }
+  }
+  // #endif
+
   const hasLeftWin = computed((): boolean => {
     return !state.noMatchLeftWindow
   })
 
   const leftWinActive = computed((): string => {
     return state.leftWinActive.slice(1)
-  })
-
-  const isDarkMode = computed((): boolean => {
-    return state.isDarkMode
   })
 
   const netless = computed((): boolean => {
@@ -142,7 +163,11 @@
   })
 
   // #ifdef WEB
-  watch(() => (instance as any).$route, (newRoute: any) => {
+  import { useRouter } from 'vue-router'
+  // Vapor 不支持实例 $route，VDOM/Vapor 统一通过 Router 获取路由。
+  // 直接监听 currentRoute ref，保留路由对象切换时的触发语义，无需深度监听。
+  const { currentRoute } = useRouter()
+  watch(currentRoute, (newRoute) => {
     if (newRoute && newRoute.matched.length) {
       const routePath = newRoute.path.slice(1)
       if (!routePath.startsWith('pages/component/')) {
@@ -174,6 +199,9 @@
   }
 
   defineExpose({
+    // #ifdef APP && VUE3-VAPOR
+    getOnTabItemTapTestResult,
+    // #endif
     openPreviewImageTest,
     closePreviewImageTest
   })
@@ -181,9 +209,16 @@
 </script>
 
 <style>
+  page {
+    background-color: var(--tabbar-background-color) !important;
+    /* #ifdef APP && VUE3-VAPOR */
+    padding-bottom: var(--uni-safe-area-inset-bottom);
+    /* #endif */
+  }
+
   /* web端适配暗黑主题 */
   /* #ifdef WEB */
-  .uni-container.theme-dark {
+  .uni-container {
     min-height: calc(100vh - var(--uni-safe-area-inset-top));
   }
 

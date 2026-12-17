@@ -15,13 +15,14 @@
       <button class="btnstyle" size="default" @click="registeronInterruptionBegin">注册onInterruptionBegin</button>
       <button class="btnstyle" size="default" @click="registeronInterruptionEnd">注册onInterruptionEnd</button>
       <view class="uni-list">
-        <text style="margin-bottom: 10px"> 请选择录音格式：</text>
-        <radio-group class="uni-row" @change="radioChange" style="flex-wrap: wrap">
-          <radio class="uni-list-cell" style="margin-right: 15px" v-for="(item, index) in items" :key="item.value"
-            :value="item.value" :checked="index === current">
-            {{ item.name }}
-          </radio>
-        </radio-group>
+        <text style="margin-bottom: 10px" > 请选择录音格式：</text>
+        <enum-data-checkbox
+          :model-value="items[current]?.value"
+          :items="items"
+          mode="default"
+          :show-toast="false"
+          @change="radioChange"
+        />
       </view>
       <button class="btnstyle" size="default" :disabled="disableStartBtn" id="btn-startRecord"
         @click="startRecord()">开始录制</button>
@@ -32,10 +33,10 @@
       <button class="btnstyle" size="default" id="btn-stopPlay" @click="stopVoice">停止播放</button>
     </view>
 
-    <bottom-safe-area />
+    <view class="scroll-view_bottom-fixed"></view>
   </scroll-view>
 </template>
-<script setup lang="uts">
+<script setup lang="ts">
   export type ItemType = { value : string, name : string }
 
 	type DataType = {
@@ -93,9 +94,9 @@
     // #endif
   ] as ItemType[])
 
-  const radioChange = (e: UniRadioGroupChangeEvent) => {
+  const radioChange = (value : string) => {
     for (let i = 0; i < items.value.length; i++) {
-      if (items.value[i].value === e.detail.value) {
+      if (items.value[i].value === value) {
         current.value = i;
         break;
       }
@@ -197,7 +198,7 @@
     uni.showToast({
       title: 'already registeronInterruptionEnd'
     })
-    recorderManager.value?.onInterruptionBegin(() => {
+    recorderManager.value?.onInterruptionEnd(() => {
       console.log('recorder registeronInterruptionEnd');
     })
   }
@@ -353,10 +354,10 @@
       disablePauseBtn.value = false
       disableResumeBtn.value = false
       disableStartBtn.value = false
-      music.value!.src = res.tempFilePath
       clearInterval(recordTimeInterval.value)
       hasRecord.value = true;
       data.recording = false;
+      music.value!.src = res.tempFilePath
     });
     recorderManager.value!.onError((res) => {
       console.log('recorder onError', JSON.stringify(res));
@@ -400,5 +401,18 @@
     margin-right: 30px;
     margin-top: 10px;
     margin-bottom: 10px;
+  }
+
+  .record-format-group {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .record-format-item {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    margin-right: 15px;
   }
 </style>

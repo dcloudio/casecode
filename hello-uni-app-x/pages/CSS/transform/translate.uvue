@@ -1,7 +1,4 @@
 <template>
-<!-- #ifdef APP && !VUE3-VAPOR -->
-  <scroll-view style="flex: 1;">
-  <!-- #endif -->
     <view class="page">
       <view class="trace">
         <view class="base reserve">
@@ -146,7 +143,7 @@
 
       <view class="uni-common-mt uni-common-mb">
         <text class="uni-tips">第一个枚举值，'' (空字符串) - 空值情况</text>
-        <enum-data :items="transformEnum" title="transform 枚举值" @change="radioChangeTransform" :compact="true"></enum-data>
+        <enum-data-checkbox :items="transformEnum" title="transform 枚举值" @change="radioChangeTransform" :compact="true"></enum-data-checkbox>
         <input-data :defaultValue="data.transformValueDynamic" title="transform 自定义值" type="text" @confirm="inputChangeTransform"></input-data>
       </view>
 
@@ -154,25 +151,24 @@
         <button type="primary">transform-origin</button>
       </navigator>
 
-      <text class="uni-title-text uni-common-mt uni-common-mb">native-view 组件</text>
-      <view class="demo-box">
-        <view class="scroll-view-item">
-          <test-native-view class="scroll-view-base transform-native" style="transform: translateX(50px);"></test-native-view>
+      <!-- #ifndef MP-ALIPAY -->
+        <text class="uni-title-text uni-common-mt uni-common-mb">native-view 组件</text>
+        <view class="demo-box">
+          <view class="scroll-view-item">
+            <test-native-view class="scroll-view-base transform-native" style="transform: translateX(50px);"></test-native-view>
+          </view>
+          <view class="scroll-view-item">
+            <test-native-view class="scroll-view-base transform-native" style="transform: translateY(30px);"></test-native-view>
+          </view>
         </view>
-        <view class="scroll-view-item">
-          <test-native-view class="scroll-view-base transform-native" style="transform: translateY(30px);"></test-native-view>
-        </view>
-      </view>
+      <!-- #endif -->
 
 
     </view>
-    <!-- #ifdef APP && !VUE3-VAPOR -->
-  </scroll-view>
-  <!-- #endif -->
 </template>
 
-<script setup lang="uts">
-  import { ItemType } from '@/components/enum-data/enum-data-types'
+<script setup lang="ts">
+  import { ItemType } from '@/components/enum-data-checkbox/enum-data-checkbox-types'
 
   const data = reactive({
     transformValueDynamic: 'translateX(0px)',

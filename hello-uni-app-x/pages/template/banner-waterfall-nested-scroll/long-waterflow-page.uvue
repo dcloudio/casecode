@@ -28,13 +28,13 @@
     </flow-item type="20">
     <flow-item slot="load-more" class="loading" type=6>
       <!-- <uni-loading :loading="loading" color="#999" :text="loadingText"></uni-loading> -->
-      <loading v-if="loadingRef" style="color: #999"></loading>
-      <text v-if="isEnded" style="color: #999">到底了</text>
+      <loading v-if="loadingRef" class="loading-text"></loading>
+      <text v-if="isEnded" class="loading-text">到底了</text>
     </flow-item>
   </waterflow>
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
   /**
    * @description: 作为瀑布流内容页，支持按分类加载卡片数据并在滚动到底部后继续追加内容。
    * @logic: 页面根据父级传入的分类参数请求瀑布流接口，首次显示时按需预加载，触底后继续请求下一页并更新瀑布流数据源。
@@ -143,13 +143,12 @@
 <style>
   .grid {
     flex: 1;
-    background-color: #f7f7f7;
   }
 
   .flow-item {
     flex-direction: column;
     border-radius: 5px;
-    background-color: #ffffff;
+    background-color: var(--list-background-color, #ffffff);
   }
 
   .flow-item-icon {
@@ -165,9 +164,14 @@
     padding: 5px;
   }
 
+  .title {
+    color: var(--text-color, #333333);
+  }
+
   .description-text {
     font-size: 13px;
-    color: #666;
+    color: var(--text-color, #666666);
+    opacity: 0.75;
     line-height: 19px;
   }
 
@@ -209,6 +213,27 @@
     padding: 30px;
     align-items: center;
     height: 80px;
+  }
+
+  .loading-text {
+    color: var(--active-color, #999999);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .tag-item {
+      background-color: #243a29;
+      color: #9bd3a3;
+    }
+
+    .update-date-text,
+    .update-date-value,
+    .loading-text {
+      color: #b8b8b8;
+    }
+
+    .author {
+      color: #72d572;
+    }
   }
 
   .flex-row {

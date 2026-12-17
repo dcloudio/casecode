@@ -7,7 +7,7 @@
   :refresher-triggered="refresherTriggered" refresher-enabled="true" @refresherrefresh="onRefresherrefresh"
     >
     <swiper ref="header" indicator-dots="true" circular="true">
-      <swiper-item  v-for="i in 3" :item-id="'' + i">
+      <swiper-item v-for="i in 3" :item-id="'' + i">
         <image src="/static/shuijiao.jpg" style="width:100% ;height: 240px;"></image>
       </swiper-item>
     </swiper>
@@ -31,7 +31,7 @@
   </scroll-view>
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
   /**
    * @description: 支持顶部 Banner、横滑分页标签栏和长列表内容联动的嵌套滚动页面。
    * @logic: 页面顶部先展示 Banner 轮播图，再通过横向标签切换不同信息流列表；父级 scroll-view 与子级长列表通过嵌套滚动衔接滚动手势。
@@ -59,6 +59,16 @@
     currentName : string,
     currentPreload : boolean,
     nestedScrollChildId : string,
+  }
+
+  type JestLongListState = {
+    type : string,
+    renderedCount : number,
+    currentPage : number,
+    loading : boolean,
+    isEnded : boolean,
+    firstTitle : string,
+    mockEnabled : boolean,
   }
 
   /**
@@ -133,25 +143,38 @@
           event.consumed(event.deltaX, deltaY)
         } else {
           const top : number = deltaY + difference
-          event.consumed(event.deltaX, top.toFloat())
-          pageScrollView.value!.scrollBy(event.deltaX, top.toFloat())
+          event.consumed(event.deltaX, top)
+          pageScrollView.value!.scrollBy(event.deltaX, top)
         }
       }
     }
   }
 
   function initSwiperItemData(index : number) {
-    if (!swiperList.value[index].preload) {
-      swiperList.value[index].preload = true;
-      (longPageRef.value! as ComponentPublicInstance[])[index].$callMethod('loadData', null)
+    if (!Number.isFinite(index) || index < 0 || index >= swiperList.value.length) {
+      return
+    }
+
+    const item = swiperList.value[index]
+    const pageRefs = longPageRef.value
+    if (!item || pageRefs == null || index >= pageRefs.length || pageRefs[index] == null) {
+      return
+    }
+
+    if (!item.preload) {
+      item.preload = true;
+      pageRefs[index].$callMethod('loadData', null)
     }
     //swiper页面切换需要重新赋值嵌套滚动子元素的id
-    nestedScrollChildId.value = swiperList.value[index].id
+    nestedScrollChildId.value = item.id
   }
 
   function updateTabIndicator(current_index : number, move_to_index : number, percentage : number) {
     const current_size = swiperTabsRect[current_index]
     const move_to_size = swiperTabsRect[move_to_index]
+    if (current_size == null || move_to_size == null) {
+      return
+    }
 
     // 计算指示线 左边距 和 宽度 在移动过程中的线性值
     const indicator_line_x = lerpNumber(current_size.x, move_to_size.x, percentage)
@@ -208,6 +231,11 @@
     // uni-app-x 和微信 webview 行为一致
 
     const offset_x = e.detail.dx
+
+    // 首次布局完成前宽度尚未测量，避免除以 0 生成 NaN/Infinity 索引。
+    if (!Number.isFinite(swiperWidth) || swiperWidth <= 0 || !Number.isFinite(offset_x)) {
+      return
+    }
 
     // 计算当前索引并重置差异
     const current_offset_x = offset_x % swiperWidth
@@ -323,11 +351,11 @@
     } as JestTabsPageState
   }
 
-  function jest_getListState(index : number) : UTSJSONObject | null {
+  function jest_getListState(index : number) : JestLongListState | null {
     if (index < 0 || index >= swiperList.value.length || longPageRef.value == null) {
       return null
     }
-    return longPageRef.value[index].$callMethod('jest_getState', null) as UTSJSONObject | null
+    return longPageRef.value[index].$callMethod('jest_getState', null) as JestLongListState | null
   }
 
   defineExpose({
@@ -354,18 +382,19 @@
 
   .swiper-list {
     height: 100%;
+    background-color: var(--background-color, #f8f8f8);
     /* #ifdef WEB */
     flex: 1;
     /* #endif */
   }
 
   .swiper-tabs {
-    background-color: #ffffff;
+    background-color: var(--list-background-color, #ffffff);
     flex-direction: column;
   }
 
   .swiper-tabs-item {
-    color: #555;
+    color: var(--text-color, #555555);
     font-size: 16px;
     padding: 12px 25px;
     white-space: nowrap;

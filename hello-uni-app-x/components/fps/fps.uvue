@@ -1,10 +1,10 @@
 <template>
-  <view style="position: fixed;right: 10px;top: 10px;z-index: 999;flex-direction: column;align-items: flex-end;pointer-events: none;">
+  <view style="position: fixed;right: 10px;top: var(--uni-safe-area-inset-top, 10);z-index: 999;flex-direction: column;align-items: flex-end;pointer-events: none;">
     <text style="font-size: 24px;color: green;">FPS: {{ fps }}</text>
   </view>
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
   const props = defineProps({
     interval: {
       type: Number,

@@ -1,0 +1,209 @@
+<template>
+  <!-- 圆形背景承载点击区域，箭头使用内置字体图标。 -->
+  <!-- #ifdef APP-IOS -->
+  <glass-effect-view v-if="props.iosGlass" class="back-circle back-circle-glass" glass-style="clear" tint-color="transparent" :interactive="true" @click="handleClick">
+    <text class="back-arrow" :class="props.arrowClass" flatten>{{ '\uE601' }}</text>
+  </glass-effect-view>
+  <!-- #endif -->
+  <view
+    <!-- #ifdef APP-IOS -->
+    v-else
+    <!-- #endif -->
+    class="back-circle"
+    <!-- #ifdef WEB || MP -->
+    :class="props.arrowClass"
+    <!-- #endif -->
+    hover-class="back-circle-hover" @click="handleClick">
+    <!-- #ifdef APP -->
+    <text class="back-arrow" :class="props.arrowClass" flatten>{{ '\uE601' }}</text>
+    <!-- #endif -->
+  </view>
+</template>
+
+<script lang="ts" setup>
+  /**
+   * uni-backarrow-circle 圆形返回按钮
+   * @description 带圆形背景的返回箭头组件，使用内置字体图标；默认只触发 click，开启 autoBack 后自动返回上一页。
+   * @uniPlatform {
+   *   "app": {
+   *     "android": {"unixVaporVer": "5.33"},
+   *     "ios": {"unixVaporVer": "5.33"},
+   *     "harmony": {"unixVaporVer": "5.33"}
+   *   },
+   *   "mp": {
+   *     "weixin": {"unixVer": "5.33"},
+   *     "alipay": {"unixVer": "5.33"}
+   *   },
+   *   "web": {"unixVer": "5.33"}
+   * }
+   * @property {Boolean} autoBack 点击后是否自动调用 uni.navigateBack({}) 返回上一页，默认值 false
+   * @property {Boolean} iosGlass 仅 iOS：使用 glass-effect-view 液态玻璃背景，默认值 false
+   * @event {Function} click 点击时触发，无参数；当 autoBack 为 true 时随后返回上一页
+   */
+
+  defineOptions({ externalClasses: ['arrow-class'] })
+
+  const props = withDefaults(defineProps<{
+    /**
+     * @description 箭头颜色的外部样式类，通过 color 自定义；默认白色
+     * @default ""
+     * @uniPlatform {
+     *   "app": {
+     *     "android": {"unixVaporVer": "5.33"},
+     *     "ios": {"unixVaporVer": "5.33"},
+     *     "harmony": {"unixVaporVer": "5.33"}
+     *   },
+     *   "mp": {
+     *     "weixin": {"unixVer": "5.33"},
+     *     "alipay": {"unixVer": "5.33"}
+     *   },
+     *   "web": {"unixVer": "5.33"}
+     * }
+     */
+    arrowClass?: string.ClassString
+    /**
+     * @description 点击后是否自动调用 uni.navigateBack({}) 返回上一页
+     * @default false
+     * @uniPlatform {
+     *   "app": {
+     *     "android": {"unixVaporVer": "5.33"},
+     *     "ios": {"unixVaporVer": "5.33"},
+     *     "harmony": {"unixVaporVer": "5.33"}
+     *   },
+     *   "mp": {
+     *     "weixin": {"unixVer": "5.33"},
+     *     "alipay": {"unixVer": "5.33"}
+     *   },
+     *   "web": {"unixVer": "5.33"}
+     * }
+     */
+    autoBack?: boolean
+    /**
+     * @description 仅 iOS 使用 glass-effect-view 液态玻璃背景，并启用按下交互效果
+     * @default false
+     * @uniPlatform {
+     *   "app": {
+     *     "android": {"unixVaporVer": "x"},
+     *     "ios": {"unixVaporVer": "5.33"},
+     *     "harmony": {"unixVaporVer": "x"}
+     *   },
+     *   "mp": {
+     *     "weixin": {"unixVer": "x"},
+     *     "alipay": {"unixVer": "x"}
+     *   },
+     *   "web": {"unixVer": "x"}
+     * }
+     */
+    iosGlass?: boolean
+  }>(), {
+    arrowClass: '',
+    autoBack: false,
+    iosGlass: false
+  })
+
+  const emit = defineEmits<{
+    /**
+     * @description 点击时触发，无参数；当 autoBack 为 true 时随后返回上一页
+     * @uniPlatform {
+     *   "app": {
+     *     "android": {"unixVaporVer": "5.33"},
+     *     "ios": {"unixVaporVer": "5.33"},
+     *     "harmony": {"unixVaporVer": "5.33"}
+     *   },
+     *   "mp": {
+     *     "weixin": {"unixVer": "5.33"},
+     *     "alipay": {"unixVer": "5.33"}
+     *   },
+     *   "web": {"unixVer": "5.33"}
+     * }
+     */
+    click: []
+  }>()
+  const handleClick = () => {
+    emit('click')
+    if (props.autoBack) {
+      uni.navigateBack({})
+    }
+  }
+</script>
+
+<style>
+  .back-circle {
+    width: 28px;
+    height: 28px;
+    border-radius: 14px;
+    background-color: rgba(206, 206, 206, 0.6);
+    justify-content: center;
+    align-items: center;
+    margin-left: calc(var(--uni-safe-area-inset-left, 0px) + 12px);
+    /* #ifdef MP */
+    margin-top: var(--status-bar-height);
+    /* #endif */
+    /* #ifndef MP */
+    margin-top: var(--uni-safe-area-inset-top);
+    /* #endif */
+  }
+
+  /* 按下时的点击态：整体降低不透明度，兼容自定义背景色，不覆盖外部样式。 */
+  .back-circle-hover {
+    opacity: 0.8;
+  }
+
+  /* #ifdef APP-IOS */
+  .back-circle-glass {
+    background-color: transparent;
+  }
+  /* #endif */
+
+  /* Web 端鼠标悬浮态：轻微阴影 */
+  /* #ifdef WEB */
+  .back-circle {
+    cursor: pointer;
+    transition: box-shadow 0.15s ease;
+  }
+
+  .back-circle:hover {
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  }
+  /* #endif */
+
+  /* #ifdef WEB || MP */
+  .back-circle::after,
+  /* #endif */
+  .back-arrow {
+    font-family: uni-icon;
+    font-size: 18px;
+    line-height: 18px;
+    text-align: center;
+    /* back 字形右侧笔画较重，向左微调以实现视觉居中。 */
+    transform: translateX(-1px);
+    /* #ifdef APP */
+    color: #ffffff;
+    /* #endif */
+  }
+
+  /* #ifdef WEB || MP */
+  /* 外部样式类的颜色由伪元素继承，不增加子节点。 */
+  .back-circle {
+    color: #ffffff;
+  }
+
+  .back-circle::after {
+    content: '\e601';
+    color: inherit;
+  }
+  /* #endif */
+
+  @media (prefers-color-scheme: dark) {
+    .back-circle {
+      background-color: rgba(80, 80, 80, 0.45);
+    }
+
+    /* #ifdef WEB */
+    .back-circle:hover {
+      box-shadow: 0 1px 3px rgba(255, 255, 255, 0.1);
+    }
+    /* #endif */
+
+  }
+</style>

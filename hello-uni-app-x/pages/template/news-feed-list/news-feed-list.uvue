@@ -1,5 +1,5 @@
 <template>
-  <view :class="['uni-container', { 'flex-row': isWideScreen }, isDarkMode ? 'theme-dark' : 'theme-light']" style="flex: 1;padding: 0px;">
+  <view :class="['uni-container', { 'flex-row': isWideScreen }]" style="flex: 1;padding: 0px;">
     <!-- 列表区域 ：宽屏时在左侧显示，窄屏时只显示列表 -->
     <list-view class="list-container" :class="{'list-narrow': isWideScreen}" refresher-enabled
       @refresherrefresh="onRefresherrefresh" :refresher-triggered="refresherTriggered" enable-back-to-top>
@@ -42,7 +42,7 @@
 
     <!-- 详情区域：宽屏时，右侧显示-->
     <view v-if="isWideScreen" class="detail-container">
-      <detail
+      <detail-content
         v-if="post_id != '' && title != '' && cover != ''"
         :key="post_id"
         :post_id="post_id"
@@ -55,15 +55,14 @@
   </view>
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
   /**
    * @description: 支持新闻列表与详情联动展示，宽屏下左右分栏，窄屏下点击列表项跳转详情页。
    * @logic: 页面顶部展示 Banner，列表区提供排序筛选表头；点击列表项时，窄屏进入详情页，宽屏直接在右侧详情面板展示内容。
    * @optimization: 宽屏模式下预加载首条详情内容，并在切换设备宽度时复用同一套列表和详情数据，减少首屏等待。
    */
-  import { state } from '@/store/index.uts'
   // 导入详情组件，宽屏时，右侧直接展示详情内容
-  import detail from './detail/detail.uvue'
+  import DetailContent from './detail/detail-content.uvue'
 
   type Item = {
     author_name : string,
@@ -184,7 +183,7 @@
                 success: (res) => {
                   if (res.statusCode == 200) {
                     const result = res.data as UTSJSONObject;
-                    firstDetailContent.value = result["content"] as string
+                    firstDetailContent.value = (result["content"] as string) ?? ''
                   }
                 }
               })
@@ -202,9 +201,20 @@
 
   function bannerClick(e:UTSJSONObject) {
     // const detail = e;
-    const post_id_val = e.post_id as string;
-    const cover_val = e.cover as string;
-    const title_val = e.title as string;
+    const post_id_val = e.post_id as string
+    const cover_val = e.cover as string
+    const title_val = e.title as string
+
+    // #ifdef MP-ALIPAY
+    if (isWideScreen.value) {
+      post_id.value = post_id_val
+      cover.value = cover_val
+      title.value = title_val
+      currentIndex.value = -1
+      return
+    }
+    // #endif
+
     uni.navigateTo({
       url: '/pages/template/news-feed-list/detail/detail?post_id=' + encodeURIComponent(post_id_val) + "&cover=" + encodeURIComponent(cover_val) + "&title=" + encodeURIComponent(title_val)
     });
@@ -236,7 +246,6 @@
     return ''
   })
 
-  const isDarkMode = computed(() => state.isDarkMode)
   // 自动化测试
   function jest_applyMockData() {
     jestMocked.value = true

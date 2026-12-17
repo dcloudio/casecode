@@ -1,11 +1,10 @@
 const platformInfo = process.env.uniTestPlatformInfo.toLocaleLowerCase()
 const isMP = platformInfo.startsWith('mp')
 const isWeb = platformInfo.startsWith('web')
-const isIOS = platformInfo.startsWith('ios')
 
 describe('/pages/API/element-request-fullscreen/element-request-fullscreen', () => {
 
-  if (isWeb || isMP || (isIOS && platformInfo.includes('15.5'))) {
+  if (isWeb || isMP) {
     it('pass', async () => {
       expect(1).toBe(1);
     });

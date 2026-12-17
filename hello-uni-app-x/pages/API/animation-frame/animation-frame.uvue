@@ -1,15 +1,13 @@
 <template>
-  <view class="page">
     <page-head :title="data.title"></page-head>
     <button @click="startRequestAnimationFrame">requestAnimationFrame</button>
     <button @click="stopRequestAnimationFrame">cancelAnimationFrame</button>
     <text class="frame-count">FPS: {{data.FPSString}}</text>
     <text class="frame-count">FrameCount: {{data.testFrameCount}}</text>
     <text class="tips">提示: 重复点击会忽略重复启动，避免创建多个并行的 requestAnimationFrame 循环</text>
-  </view>
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
   type DataType = {
     title: string;
     taskId: number;
@@ -89,7 +87,7 @@
 </script>
 
 <style>
-  .page {
+  page {
     padding: 15px;
   }
 

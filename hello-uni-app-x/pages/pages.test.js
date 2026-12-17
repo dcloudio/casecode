@@ -8,7 +8,6 @@ const isApp = isAndroid || isIos || isHarmony
 const isWeb = platformInfo.startsWith('web')
 const isMP = platformInfo.startsWith('mp')
 const isAppWebView = process.env.UNI_AUTOMATOR_APP_WEBVIEW == 'true'
-const isDom2 = process.env.UNI_APP_X_DOM2 === "true"
 // 【勿动】此项目，某些设备，在自动化测试系统中，不需要运行pages.test.js。其值由自动化测试系统动态控制。
 const skipPagesTestJs = process.env.UNI_ACTION_SKIP_PAGES_TEST_JS;
 // 【勿动】pages 由 const 改为 let，因为在其它任务会修改 pages 的值
@@ -367,6 +366,7 @@ if (!isMP) {
     '/pages/component/slider/slider-in-swiper',
     '/pages/component/switch/switch',
     '/pages/component/image/image-orientation',
+    '/pages/component/image/image-mode-svg',
     '/pages/component/navigator/navigator',
     '/pages/component/navigator/navigate',
     '/pages/component/navigator/redirect',

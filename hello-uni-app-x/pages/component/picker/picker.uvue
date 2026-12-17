@@ -1,7 +1,4 @@
 <template>
-  <!-- #ifdef APP && !VUE3-VAPOR -->
-  <scroll-view style="flex: 1">
-  <!-- #endif -->
     <page-head :title="data.title"></page-head>
     <view class="uni-picker-section-header">
       <text class="uni-title uni-picker-section-title">普通选择器</text>
@@ -11,13 +8,18 @@
         <text class="uni-list-cell-left">当前选择</text>
         <view class="uni-list-cell-db">
           <picker class="picker-selector--test uni-picker-container-wrap" @change="bindPickerChange" :value="data.index"
-            :range="data.selectorArray" range-key="name">
+            :range="data.selectorArray" range-key="name"
+            <!-- #ifndef MP-ALIPAY -->
+            @cancel="onPickerCancel"
+            <!-- #endif -->
+          >
             <text class="uni-input picker-selector--value uni-picker-text">{{data.selectorArray[data.index].name}}</text>
           </picker>
         </view>
       </view>
     </view>
 
+    <!-- #ifndef MP-ALIPAY -->
     <view class="uni-picker-section-header">
       <text class="uni-title uni-picker-section-title">多列选择器</text>
     </view>
@@ -34,6 +36,7 @@
         </view>
       </view>
     </view>
+    <!-- #endif -->
 
     <view class="uni-picker-section-header">
       <text class="uni-title uni-picker-section-title">time选择器</text>
@@ -99,6 +102,7 @@
       </view>
     </view>
 
+    <!-- #ifndef MP-ALIPAY -->
     <view class="uni-picker-section-header">
       <text class="uni-title uni-picker-section-title">省市地区选择器</text>
       <text class="uni-picker-description">省市地区数据并没有内置到uni-app x框架中，仅微信下由微信内置了，其他平台需单独加载地区数据</text>
@@ -116,7 +120,7 @@
           </picker>
           <!-- #endif -->
           <!-- #ifdef MP-WEIXIN -->
-          <picker class="picker-city--test uni-picker-container-wrap" mode="region" @change="bindRegionChange" :value="data.region">
+          <picker class="picker-city--test uni-picker-container-wrap" mode="region" @change="bindRegionChange" :value="data.region" custom-item="不限">
             <text class="uni-input picker-city--value uni-picker-text">
               {{data.region[0]}}{{data.region[1] ? '，' : ''}}{{data.region[1]}}{{data.region[2] ? '，' : ''}}{{data.region[2]}}
             </text>
@@ -125,6 +129,7 @@
         </view>
       </view>
     </view>
+    <!-- #endif -->
 
     <view class="uni-picker-section-header">
       <text class="uni-title uni-picker-section-title">已禁用的picker，点击无效</text>
@@ -142,13 +147,10 @@
       </view>
     </view>
 
-  <!-- #ifdef APP && !VUE3-VAPOR -->
-  </scroll-view>
-  <!-- #endif -->
 </template>
-<script setup lang="uts">
-  // #ifndef MP-WEIXIN
-  import { cityData } from './city.uts'
+<script setup lang="ts">
+  // #ifndef MP-WEIXIN || MP-ALIPAY
+  import { cityData } from './city.ts'
   // #endif
 
   type DataType = {
@@ -229,7 +231,7 @@
     time: '12:01'
   } as PageDataType)
 
-  // #ifndef MP-WEIXIN
+  // #ifndef MP-WEIXIN || MP-ALIPAY
   function getSafeCityValue(column : number, index : number) : string {
     if (column < 0 || column >= data.cityArray.length) {
       return ''
@@ -312,6 +314,12 @@
   }
   // #endif
 
+  // #ifndef MP-ALIPAY
+  const onPickerCancel = () => {
+    console.log('picker取消选择')
+  }
+  // #endif
+
   const bindPickerChange = (e : UniPickerChangeEvent) => {
     console.log('picker发送选择改变，携带值为：' + e.detail.value)
     data.index = e.detail.value as number
@@ -366,7 +374,7 @@
     })
   }
 
-  // #ifndef MP-WEIXIN
+  // #ifndef MP-WEIXIN || MP-ALIPAY
   const bindCityPickerChange = (e : UniPickerChangeEvent) => {
     console.log('picker发送选择改变，携带值为：' + e.detail.value)
     const cityIndex = e.detail.value as number[]
@@ -406,11 +414,11 @@
   // #endif
 
   const bindDayDateChange = (e : UniPickerChangeEvent) => {
-    data.dayDate = e.detail.value as string
+    data.dayDate = e.detail.value.split('/').join('-')
   }
 
   const bindMonthDateChange = (e : UniPickerChangeEvent) => {
-    data.monthDate = e.detail.value as string
+    data.monthDate = e.detail.value.split('/').join('-')
   }
 
   const bindYearDateChange = (e : UniPickerChangeEvent) => {
@@ -476,6 +484,7 @@
   }
 
   .uni-picker-text {
+    color: var(--text-color, #333333);
     line-height: 25px;
     height: 25px;
     padding: 8px 13px;

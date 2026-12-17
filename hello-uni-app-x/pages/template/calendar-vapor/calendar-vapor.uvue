@@ -1,5 +1,4 @@
 <template>
-	<view class="calendar-container">
 		<!-- 顶部选中日期展示 -->
 		<view class="header-selected">
 			<text class="header-year">{{ selectedYear }}年</text>
@@ -28,11 +27,10 @@
 			class="calendar-swiper"
 			:circular="true"
 			:current="swiperCurrent"
-			:style="calendarSizeStyle"
 			@change="onSwiperChange"
 		>
-			<swiper-item v-for="(item, index) in swiperItems" :key="`${item.year}-${item.month}`" :style="calendarSizeStyle">
-				<view class="calendar-grid" @click="onCalendarClick">
+			<swiper-item v-for="(item, index) in swiperItems" :key="`${item.year}-${item.month}`" class="calendar-swiper-item">
+				<view :id="'calendar-grid-' + index" class="calendar-grid" @click="onCalendarClick">
 					<text flatten
 						v-for="(day, dayIndex) in item.days"
 						:key="dayIndex"
@@ -47,10 +45,9 @@
 				</view>
 			</swiper-item>
 		</swiper>
-	</view>
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
 	/* var startTime = Date.now(); */
 	// #ifdef APP && VUE3-VAPOR
 	/* const insPage = getCurrentInstance().proxy.$page;
@@ -121,10 +118,6 @@
 	const calendarWidth = ref(uni.getWindowInfo().windowWidth)
 
 	let lastItemIndex = 1;  // 初始显示的是 index 1
-
-	const calendarSizeStyle = computed(() : string => {
-		return `width: ${calendarWidth.value}px; height: ${calendarHeight}px;`
-	})
 
 	function updateCalendarSize(width : number) {
 		const nextWidth = Math.floor(width)
@@ -365,10 +358,12 @@
 	}
 
 	// 日历点击事件（完全基于坐标计算，无需 data 属性）
-	function onCalendarClick(e : UniPointerEvent) {
+	async function onCalendarClick(e : UniPointerEvent) : Promise<void> {
 		const target = e.currentTarget as UniElement
+		const clientX = e.clientX
+		const clientY = e.clientY
 		// 获取容器宽度
-    const rect = target.getBoundingClientRect() // 由于点击事件绑定在 calendar-grid 上，e.currentTarget 就是该容器
+    const rect = await target.getBoundingClientRectAsync()! // 由于点击事件绑定在 calendar-grid 上，e.currentTarget 就是该容器
     // console.log(rect); //TODO 鸿蒙上连续滑动超过初始化的3个item后，这个事件不再触发@徐同印
 
     // const screenWidth = uni.getWindowInfo().screenWidth
@@ -379,13 +374,13 @@
 		const cellHeight = calendarCellHeight //高度60在css中有重复定义，如需修改请同步修改。在不需要显示农历、假日名称等更多信息时，可以减少高度
 
 		// 计算点击的列（0-6）
-    const col = Math.floor((e.clientX - rect.left) / cellWidth)
+    const col = Math.floor((clientX - rect.left) / cellWidth)
     // console.log(col2);
     // console.log(col);
 
 		// 获取日历容器（calendar-grid）的顶部位置
 		// 计算点击相对于容器顶部的位置
-		const clickY = e.clientY - rect.top
+		const clickY = clientY - rect.top
     // console.log('clickY: ',clickY);
 		// 计算点击的行（0-5）
 		const row = Math.floor(clickY / cellHeight)
@@ -420,12 +415,13 @@
 		}
 		const valueAsString = value as string
 		if (valueAsString.length > 2) {
-			const parts = valueAsString.split('-')
-			if (parts.length >= 2) {
+			const parts = valueAsString.split('/').join('-').split('-')
+			const date = new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, 1)
+			if (!isNaN(date.getTime())) {
 				// 先归位，后更新数据，因为需要保持当前月在中间
 				swiperCurrent.value = 1
 				nextTick(() => {
-					switchToMonth(parseInt(parts[0]), parseInt(parts[1]), 1)
+					switchToMonth(date.getFullYear(), date.getMonth() + 1, 1)
 				})
 			}
 		}
@@ -475,17 +471,8 @@
 	selectedDate.value = `${today.getFullYear()}-${(today.getMonth() + 1).toString().padStart(2, '0')}-${today.getDate().toString().padStart(2, '0')}`
 	initSwiperItems()
 
-	onReady(() => {
-		updateCalendarSize(uni.getWindowInfo().windowWidth)
-	})
-
-	onResize((options : OnResizeOptions) => {
-		updateCalendarSize(options.size.windowWidth)
-	})
-
   // 自动化测试
 	function jest_getState() : CalendarVaporState {
-		const currentItem = swiperItems.value[lastItemIndex]
 		let visibleDayCount = 0
 		let selectedDayCount = 0
 
@@ -554,7 +541,6 @@
 <style>
 	.calendar-container {
 		flex: 1;
-		background-color: #f5f5f5;
 	}
 
 	.header-selected {
@@ -585,12 +571,12 @@
 		align-items: center;
 		justify-content: space-between;
 		padding: 20px 30px;
-		background-color: #ffffff;
+		background-color: var(--list-background-color, #ffffff);
 	}
 
 	.arrow-btn {
 		font-size: 32px;
-		color: #333333;
+		color: var(--text-color, #333333);
 		width: 40px;
 		height: 40px;
 		text-align: center;
@@ -599,13 +585,13 @@
 
 	.month-text {
 		font-size: 18px;
-		color: #333333;
+		color: var(--text-color, #333333);
 		font-weight: 500;
 	}
 
 	.weekdays {
 		flex-direction: row;
-		background-color: #ffffff;
+		background-color: var(--list-background-color, #ffffff);
 		padding: 15px 0;
 		justify-content: center;
 	}
@@ -614,22 +600,18 @@
 		width: 14.28%;
 		text-align: center;
 		font-size: 14px;
-		color: #666666;
+		color: var(--text-color, #666666);
+		opacity: 0.75;
 	}
 
 	.calendar-swiper {
 		height: 420px;
-		background-color: #ffffff;
+		background-color: var(--list-background-color, #ffffff);
 	}
-
-	/* .calendar-swiper-item {
-		height: 420px;
-	} */
 
 	.calendar-grid {
 		flex-direction: row;
 		flex-wrap: wrap;
-		/* height: 420px; */
 	}
 
 	.day-text {
@@ -638,19 +620,22 @@
 		text-align: center;
 		line-height: 60px;
 		font-size: 16px;
-		color: #333333;
-    background-color: red;
+		color: var(--text-color, #333333);
 	}
 
-	.day-text.empty {
+	.empty {
 		color: transparent;
 	}
 
-	.day-text.today {
+	.today {
 		color: #1976D2;
 	}
 
-	.day-text.selected {
+	.holiday {
+		color: #ff5500;
+	}
+
+	.selected {
 		background-color: #1976D2;
 		color: #ffffff;
 		border-radius: 30px;
@@ -659,11 +644,13 @@
 		height: 40px;
 	}
 
-	.day-text.holiday {
-		color: #ff5500;
-	}
+	@media (prefers-color-scheme: dark) {
+		.today {
+			color: #64b5f6;
+		}
 
-	.day-text.selected.holiday {
-		color: #ffffff;
+		.selected {
+			color: #ffffff;
+		}
 	}
 </style>

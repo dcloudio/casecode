@@ -1,19 +1,17 @@
 <template>
-  <view class="page">
     <page-head :title="title"></page-head>
     <view class="page-body">
       <text class="title">使用浏览器内置的 a 标签</text>
-      <view>
+      <view class="page-body">
         <a class="browser-native-link" href="https://doc.dcloud.net.cn/uni-app-x/" target="uni-app-x">uni-app x，是下一代 uni-app，是一个跨平台应用开发引擎</a>
       </view>
 
       <text class="title">使用浏览器内置的 button 标签(浏览器内置标签和 uni-app 重名的情况)</text>
       <view class="html-element-area" ref="htmlElementAreaRef"></view>
     </view>
-  </view>
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
   /**
    * @description: 演示在 Web 平台中混合使用浏览器原生 HTML 元素与 uni-app x 页面内容。
    * @logic: 页面先展示原生 a 标签链接，再在 onReady 阶段动态创建浏览器原生 button 元素并挂载到占位容器中。
@@ -63,6 +61,10 @@
 </script>
 
 <style>
+page {
+  padding: 15px;
+}
+
   .page {
     padding: 15px;
   }

@@ -1,8 +1,4 @@
 <template>
-  <!-- #ifdef APP && !VUE3-VAPOR -->
-  <scroll-view style="flex:1;">
-  <!-- #endif -->
-    <view style="padding: 8px;">
       <!--type-->
       <button class="margin-10 btn" :disabled="disabled_boolean">
         type-default
@@ -34,11 +30,11 @@
         plain-false
       </button>
 
-      <button id="test-button-hover-class" class="margin-10" :disabled="disabled_boolean" hover-class="button-hover" :hover-stay-time="5000">hover-class button-hover</button>
-      <button class="margin-10 btn custom-btn" :disabled="disabled_boolean" hover-class="is-hover">
+      <button id="test-button-hover-class" class="margin-10 test-hover-class" :disabled="disabled_boolean" hover-class="button-hover" :hover-stay-time="5000">hover-class button-hover</button>
+      <button class="margin-10 btn custom-btn" :class="disabled_boolean ? '' : 'custom-btn-colors'" :disabled="disabled_boolean" hover-class="is-hover">
         custom-btn
       </button>
-      <button class="margin-10 btn custom-btn" :disabled="disabled_boolean" plain hover-class="is-hover">
+      <button class="margin-10 btn custom-btn" :class="disabled_boolean ? '' : 'custom-btn-colors'" :disabled="disabled_boolean" plain hover-class="is-hover">
         custom-btn
       </button>
       <button class="margin-10 btn" style="font-size: 15px;color: red;" type="warn" :plain="true" :disabled="disabled_boolean">
@@ -64,6 +60,10 @@
       <button class="margin-10 loading-class" :disabled="disabled_boolean" loading loading-class="custom-loading">
         自定义 loading 状态
       </button>
+
+      <button class="margin-10" :disabled="disabled_boolean" loading>
+        测试长文本换行测试长文本换行测试长文本换行测试长文本换行
+      </button>
       <!-- #endif -->
 
       <!-- #ifdef VUE3-VAPOR && APP-IOS -->
@@ -71,13 +71,9 @@
         iOS 雪花加载
       </button>
       <!-- #endif -->
-    </view>
-  <!-- #ifdef APP && !VUE3-VAPOR -->
-  </scroll-view>
-  <!-- #endif -->
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
   const disabled_boolean = ref(false)
 
   function change_disabled_boolean() {
@@ -145,13 +141,20 @@
 </script>
 
 <style>
+  page {
+    padding: 8px;
+  }
+
   .custom-btn {
-    color: #ffffff;
-    background-color: #1AAD19;
-    border-color: #1AAD19;
     border-radius: 5px;
     border-width: 0.5px;
     height: 53px;
+  }
+
+  .custom-btn-colors {
+    color: #ffffff;
+    background-color: #1AAD19;
+    border-color: #1AAD19;
   }
 
   .is-hover {
@@ -160,9 +163,17 @@
     border-color: rgba(26, 173, 25, 0.7);
   }
 
+  /* #ifndef APP */
+  .test-hover-class.button-hover {
+    color: rgba(26, 173, 25, 0.7);
+  }
+  /* #endif */
+
+  /* #ifdef APP */
   .button-hover {
     color: rgba(26, 173, 25, 0.7);
   }
+  /* #endif */
 
   /* #ifdef VUE3-VAPOR && !MP */
   .loading-class {

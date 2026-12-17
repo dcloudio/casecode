@@ -1,7 +1,7 @@
-const isDom2 = process.env.UNI_APP_X_DOM2 === "true"
+const isVapor = process.env.UNI_APP_X_DOM2 === "true"
 
 describe('recycle-long-list', () => {
-  if (isDom2) {
+  if (isVapor) {
     it('not support', () => {
       expect(1).toBe(1)
     })
