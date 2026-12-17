@@ -53,7 +53,6 @@
   } from '../common.ts'
 
   defineOptions({
-    name: 'UniCollapseItem',
     styleIsolation: 'app',
     externalClasses: ['title-wrap-class', 'title-class', 'title-open-class', 'title-disabled-class', 'content-wrap-class', 'arrow-class', 'arrow-open-class', 'arrow-disabled-class']
   })
@@ -510,7 +509,7 @@
     cursor: not-allowed;
   }
 
-  .uni-collapse-item__title:focus {
+  .uni-collapse-item__title:focus-visible {
     outline: 2px solid #2979ff;
     outline-offset: -2px;
   }
