@@ -1,0 +1,243 @@
+<template>
+	<view class="demo-section intro-section">
+		<text class="uni-info">uni-forms 不要求控件继承特定基类。只要控件通过 v-model 更新表单对象，就能参与提交校验；需要失焦即时校验时，再按需接入表单项上下文。</text>
+	</view>
+
+	<view class="demo-section">
+		<text class="uni-h4">多控件表单</text>
+		<uni-forms
+			ref="formRef"
+			v-model="formData"
+			:rules="rules"
+			err-show-type="undertext"
+			label-position="left"
+			label-width="120"
+			border
+		>
+			<uni-forms-item name="nativeInput" label="原生 input" required>
+				<input class="native-input" v-model="formData.nativeInput" placeholder="直接使用 v-model" />
+			</uni-forms-item>
+
+			<uni-forms-item name="nativeNote" label="原生 textarea">
+				<textarea class="native-textarea" v-model="formData.nativeNote" placeholder="多行文本不需要额外适配" />
+			</uni-forms-item>
+
+			<uni-forms-item name="agree" label="原生 switch" required>
+				<switch :checked="formData.agree" @change="onAgreeChange" />
+			</uni-forms-item>
+
+			<uni-forms-item name="nativeCity" label="原生 picker" required>
+				<picker class="picker-control" :range="cityOptions" :value="cityIndex" @change="onCityChange">
+					<view class="picker-value"><text>{{ formData.nativeCity || '请选择城市' }}</text></view>
+				</picker>
+			</uni-forms-item>
+
+			<uni-forms-item name="easyInput" label="uni-easyinput" required>
+				<uni-easyinput v-model="formData.easyInput" placeholder="uni-x 组件直接接入" />
+			</uni-forms-item>
+
+			<uni-forms-item name="combobox" label="uni-combobox" required>
+				<uni-combobox v-model="formData.combobox" :options="comboboxOptions" placeholder="uni-combobox 直接接入" />
+			</uni-forms-item>
+
+			<uni-forms-item name="thirdParty" label="三方组件" required>
+				<thirdPartyControl v-model="formData.thirdParty" :options="thirdPartyOptions" placeholder="只实现 update:modelValue" />
+			</uni-forms-item>
+		</uni-forms>
+
+		<view class="button-row">
+			<button class="action-button" size="mini" @click="validateForm">校验接入控件</button>
+			<button class="action-button secondary-button" size="mini" @click="resetForm">重置</button>
+		</view>
+		<text class="uni-log status-log">{{ statusText }}</text>
+	</view>
+
+	<view class="demo-section">
+		<text class="uni-h4">接入要点</text>
+		<text class="uni-info">1. 输入类控件：实现 modelValue 属性和 update:modelValue 事件。</text>
+		<text class="uni-info">2. 原生 picker/switch：用 change 事件把 detail.value 写回表单模型。</text>
+		<text class="uni-info">3. 只使用 v-model 的三方组件可以参与 submit 校验；失焦校验属于可选增强。</text>
+		<text class="uni-log">{{ dataText }}</text>
+	</view>
+</template>
+
+<script setup lang="ts">
+import thirdPartyControl from './third-party-control.uvue'
+
+type FormData = {
+	nativeInput : string,
+	nativeNote : string,
+	agree : boolean,
+	nativeCity : string,
+	easyInput : string,
+	combobox : string,
+	thirdParty : string
+}
+
+const formRef = ref<any>(null)
+const formData = ref<FormData>({
+	nativeInput: '',
+	nativeNote: '',
+	agree: false,
+	nativeCity: '',
+	easyInput: '',
+	combobox: '',
+	thirdParty: ''
+})
+
+const cityOptions : string[] = ['北京', '上海', '广州', '深圳']
+const comboboxOptions : string[] = ['Web', 'iOS', 'Android', 'HarmonyOS']
+const thirdPartyOptions : string[] = ['普通', '重要', '紧急']
+const cityIndex = ref<number>(0)
+const statusText = ref<string>('等待校验')
+const dataText = computed<string>(() : string => JSON.stringify(formData.value))
+
+const rules = {
+	nativeInput: { label: '原生 input', rules: [{ required: true, errorMessage: '请输入原生 input 内容' }] },
+	agree: {
+		label: '原生 switch',
+		rules: [{ validateFunction: (_rule : any, value : any) : string | void => value ? undefined : '请先打开开关并同意协议' }]
+	},
+	nativeCity: { label: '原生 picker', rules: [{ required: true, errorMessage: '请选择城市' }] },
+	easyInput: { label: 'uni-easyinput', rules: [{ required: true, errorMessage: '请输入 easyinput 内容' }] },
+	combobox: { label: 'uni-combobox', rules: [{ required: true, errorMessage: '请选择 combobox 选项' }] },
+	thirdParty: { label: '三方组件', rules: [{ required: true, errorMessage: '请点击三方组件选择一个值' }] }
+}
+
+function onAgreeChange(event : any) {
+	formData.value.agree = Boolean(event.detail.value)
+}
+
+function onCityChange(event : any) {
+	const index = Number(event.detail.value)
+	cityIndex.value = index
+	formData.value.nativeCity = cityOptions[index] || ''
+}
+
+async function validateForm() {
+	try {
+		await formRef.value.validate()
+		statusText.value = '所有控件均已通过校验'
+	} catch (errors) {
+		const list = errors as any[]
+		statusText.value = list != null && list.length > 0 ? list[0].errorMessage : '校验未通过'
+	}
+}
+
+function resetForm() {
+	formRef.value.resetFields()
+	cityIndex.value = 0
+	statusText.value = '已恢复初始值'
+}
+</script>
+
+<style>
+page {
+	padding: 12px 16px 24px;
+	box-sizing: border-box;
+}
+
+.intro-section {
+	margin-bottom: 12px;
+}
+
+.demo-section {
+	width: 100%;
+	margin-bottom: 20px;
+	box-sizing: border-box;
+}
+
+.uni-info {
+	line-height: 20px;
+}
+
+.uni-log {
+	width: 100%;
+	line-height: 18px;
+	box-sizing: border-box;
+}
+
+.native-input,
+.native-textarea,
+.picker-control {
+	width: 100%;
+	font-size: 14px;
+	color: var(--uni-text);
+	box-sizing: border-box;
+}
+
+.native-input,
+.native-textarea {
+	background-color: var(--uni-field-fill);
+}
+
+.picker-control {
+	flex: 1;
+}
+
+.native-input {
+	height: 38px;
+	min-height: 38px;
+	padding: 0 10px;
+	border-width: 1px;
+	border-style: solid;
+	border-color: var(--uni-border);
+	border-radius: 4px;
+}
+
+.native-textarea {
+	height: 76px;
+	min-height: 76px;
+	padding: 8px 10px;
+	border-width: 1px;
+	border-style: solid;
+	border-color: var(--uni-border);
+	border-radius: 4px;
+}
+
+.picker-value {
+	min-height: 38px;
+	padding: 0 10px;
+	border-width: 1px;
+	border-style: solid;
+	border-color: var(--uni-border);
+	border-radius: 4px;
+	justify-content: center;
+}
+
+.button-row {
+	flex-direction: row;
+	margin-top: 10px;
+}
+
+.action-button {
+	margin-right: 10px;
+	color: #ffffff;
+	background-color: var(--uni-primary-color);
+}
+
+.secondary-button {
+	color: var(--uni-text);
+	background-color: var(--uni-button-fill);
+}
+
+.status-log {
+	color: var(--uni-primary-color);
+	background-color: var(--uni-secondary-bg);
+}
+
+/* #ifdef WEB */
+.uni-log {
+	word-break: break-all;
+}
+
+@media (min-width: 768px) {
+	page {
+		max-width: 760px;
+		margin-left: auto;
+		margin-right: auto;
+	}
+}
+/* #endif */
+
+</style>

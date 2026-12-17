@@ -5,7 +5,7 @@
       <swiper ref="header" indicator-dots="true" circular="true">
         <swiper-item v-for="i in 3" :item-id="''+i">
           <image src="/static/shuijiao.jpg" style="width:100% ;height: 240px;"></image>
-          <text style="position: absolute;">{{i}}</text>
+          <text class="banner-index">{{i}}</text>
         </swiper-item>
       </swiper>
     </nested-scroll-header>
@@ -31,7 +31,7 @@
   </scroll-view>
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
   /**
    * @description: 支持顶部 Banner、横向标签栏和瀑布流内容联动切换的嵌套滚动页面。
    * @logic: 页面顶部先展示 Banner，下面通过标签切换不同瀑布流数据源，在嵌套滚动容器中完成头部与内容区的联动滚动。
@@ -242,12 +242,12 @@
   }
 
   .swiper-tabs {
-    background-color: #ffffff;
+    background-color: var(--list-background-color, #ffffff);
     flex-direction: column;
   }
 
   .swiper-tabs-item {
-    color: #555;
+    color: var(--text-color, #555555);
     font-size: 16px;
     padding: 12px 25px;
     white-space: nowrap;
@@ -269,5 +269,10 @@
 
   .swiper-item {
     flex: 1;
+  }
+
+  .banner-index {
+    position: absolute;
+    color: var(--text-color, #333333);
   }
 </style>

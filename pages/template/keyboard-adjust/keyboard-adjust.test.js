@@ -4,11 +4,12 @@ const isIos = platformInfo.startsWith('ios')
 const isHarmony = platformInfo.startsWith('harmony')
 const isApp = isAndroid || isIos || isHarmony
 const isAppWebView = process.env.UNI_AUTOMATOR_APP_WEBVIEW == 'true'
+const isMpAlipay = platformInfo === 'mp-alipay'
 
 const CURRENT_PAGE_PATH = "/pages/template/keyboard-adjust/keyboard-adjust";
 
 describe("setCustomNavigationBarColor", () => {
-  if (isAppWebView) {
+  if (isAppWebView || isMpAlipay) {
   	it('skip not support', () => {
   		expect(1).toBe(1)
   	})

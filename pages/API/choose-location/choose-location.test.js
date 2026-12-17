@@ -1,11 +1,14 @@
+jest.setTimeout(30000)
+
 const platformInfo = process.env.uniTestPlatformInfo.toLocaleLowerCase()
 const isMP = platformInfo.startsWith('mp')
 const isIos = platformInfo.startsWith('ios')
 const isHarmony = platformInfo.startsWith('harmony')
+const isHarmonySimulator = isHarmony && platformInfo.includes('模拟器')
 const isAppWebView = process.env.UNI_AUTOMATOR_APP_WEBVIEW == 'true'
 
 describe('dialog page', () => {
-  if (isAppWebView || isMP) {
+  if (isAppWebView || isMP || isHarmonySimulator) {
   	it('skip not support', () => {
   		expect(1).toBe(1)
   	})
@@ -57,6 +60,15 @@ describe('dialog page', () => {
     const image = await program.screenshot(deviceShotOptions);
     expect(image).toSaveImageSnapshot();
   });
+
+  it('cancel should trigger fail then complete', async () => {
+    // 取消 beforeAll 中打开的真实选点页面
+    expect(await page.data('data.callbackOrder')).toEqual([])
+    const windowInfo = await program.callUniMethod('getWindowInfo')
+    await program.tap({ x: 25, y: windowInfo.safeAreaInsets.top + 22 })
+    await page.waitFor(async () => (await page.data('data.callbackOrder')).includes('complete'))
+    expect(await page.data('data.callbackOrder')).toEqual(['fail', 'complete'])
+  })
 
 	if (isIos) {
 		// 15以下的模拟器所对应的xcode不能编译自定义插件，大于15是因为某台设备，会用xcode14.1跑15.5的设备

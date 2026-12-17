@@ -1,7 +1,7 @@
 const platformInfo = process.env.uniTestPlatformInfo.toLocaleLowerCase()
 const isAppWebView = process.env.UNI_AUTOMATOR_APP_WEBVIEW == 'true'
 const isAndroid = platformInfo.startsWith('android')
-const isDom2 = process.env.UNI_APP_X_DOM2 === "true"
+const isVapor = process.env.UNI_APP_X_DOM2 === "true"
 const PAGE_PATH = '/pages/template/vertical-video-feed/vertical-video-feed'
 
 jest.setTimeout(60000)
@@ -13,8 +13,8 @@ describe('vertical-video-feed', () => {
     })
     return
   }
-  if (isDom2) {
-    it('skip dom2', () => {
+  if (isVapor) {
+    it('skip vapor', () => {
       expect(1).toBe(1)
     })
     return

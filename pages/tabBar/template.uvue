@@ -1,8 +1,5 @@
 <template>
-  <!-- #ifdef APP -->
-  <scroll-view style="flex: 1;" enable-back-to-top="true">
-  <!-- #endif -->
-    <view class="uni-container" :class="isDarkMode ? 'theme-dark' : 'theme-light'">
+    <view class="uni-container">
       <view v-if="!hasLeftWin" class="uni-header-logo">
         <image class="uni-header-image" src="/static/templateIndex.png"></image>
       </view>
@@ -38,12 +35,9 @@
         </template>
       </uni-collapse>
     </view>
-  <!-- #ifdef APP -->
-  </scroll-view>
-  <!-- #endif -->
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
   // #ifdef VUE3-VAPOR && APP || WEB
   import { generateMockList as generateListViewMockList } from '../template/long-list-perf/mock-data'
   import { generateMockList as generateWaterflowMockList } from '../template/waterflow-perf/mock-data'
@@ -53,8 +47,6 @@
   })
 
   const activeIndex = inject<Ref<number>>('tabBarCurrentIndex', ref(0))
-
-  const instance = getCurrentInstance()?.proxy
 
   type Page = {
     name : string
@@ -70,7 +62,7 @@
     url ?: string
     enable ?: boolean
   }
-  import { state } from '@/store/index.uts'
+  import { state } from '@/store/index.ts'
 
   const list = ref<ListItem[]>([
     // #ifdef APP && VUE3-VAPOR
@@ -105,6 +97,15 @@
       pages: [] as Page[],
     },
     {
+      id: 'sticky-section-reverse',
+      url: 'sticky-section-reverse',
+      name: 'sticky-section倒序渲染测试',
+      open: false,
+      pages: [] as Page[],
+    },
+    // #endif
+    // #ifdef (APP || WEB) && VUE3-VAPOR
+    {
       id: 'long-list-perf',
       url: 'long-list-perf',
       name: '死亡长列表',
@@ -119,6 +120,7 @@
       pages: [] as Page[],
     },
     // #endif
+    // #ifndef MP-ALIPAY
     {
       id: 'long-list',
       url: 'long-list',
@@ -142,20 +144,71 @@
           url: 'banner-waterfall-nested-scroll'
         },
         // #endif
+        // #ifndef MP-ALIPAY
         {
           name: '带搜索框的分栏长列表',
           url: 'search-header-long-list'
         }
+        // #endif
       ] as Page[],
     },
+    // #endif
     {
       id: 'news-feed-list',
       url: 'news-feed-list',
-      name: '新闻资讯列表',
+      name: '新闻资讯列表（宽屏左右分栏）',
       open: false,
       pages: [] as Page[],
     },
-    // #ifdef APP || WEB
+    {
+      id: 'list-view-special-tests',
+      url: 'list-view-special-tests',
+      name: 'list-view 专项测试',
+      open: false,
+      pages: [
+        {
+          name: '作用域插槽列表',
+          url: 'list-view-special-tests/scoped-list-view'
+        },
+        {
+          name: '多列表并存',
+          url: 'list-view-special-tests/multi-list-view'
+        },
+        {
+          name: 'view+text 撑高 item',
+          url: 'list-view-special-tests/item-view-text'
+        },
+        {
+          name: '随机 text 撑高 item',
+          url: 'list-view-special-tests/item-text-random'
+        },
+        {
+          name: 'rich-text 撑高 item',
+          url: 'list-view-special-tests/item-rich-text'
+        },
+        {
+          name: 'item 高度变化',
+          url: 'list-view-special-tests/item-size-changes'
+        },
+        {
+          name: 'SVG 图片撑高 item',
+          url: 'list-view-special-tests/item-image-svg'
+        },
+        {
+          name: 'SVG 单图撑高 item',
+          url: 'list-view-special-tests/item-image-single'
+        },
+        {
+          name: 'PNG 图片撑高 item',
+          url: 'list-view-special-tests/item-image-png'
+        },
+        {
+          name: 'PNG 单图撑高 item',
+          url: 'list-view-special-tests/item-image-png-single'
+        }
+      ] as Page[],
+    },
+    // #ifdef APP && VUE3-VAPOR || WEB
     {
       id: 'list-delete-swipe-batch',
       url: 'list-delete-swipe-batch',
@@ -219,13 +272,15 @@
       pages: [] as Page[],
     },
     // #endif
-	    {
-	      id: 'keyboard-adjust',
-	      url: 'keyboard-adjust',
-	      name: '输入框上推示例',
-	      open: false,
-	      pages: [] as Page[],
-	    },
+    // #ifndef MP-ALIPAY
+    {
+      id: 'keyboard-adjust',
+      url: 'keyboard-adjust',
+      name: '输入框上推示例',
+      open: false,
+      pages: [] as Page[],
+    },
+    // #endif
     {
       id: 'scroll-fade-navbar',
       url: 'scroll-fade-navbar',
@@ -295,6 +350,15 @@
       pages: [] as Page[],
     },
     // #endif
+    // #ifdef WEB || MP || (APP && VUE3-VAPOR)
+    {
+      id: 'echarts-miniprogram',
+      url: 'echarts-miniprogram',
+      name: 'eCharts图表',
+      open: false,
+      pages: [] as Page[],
+    },
+    // #endif
     // #ifdef APP || WEB
     {
       id: 'external-link-launch',
@@ -315,16 +379,34 @@
     // #endif
     // #ifdef MP-WEIXIN
     {
+      id: 'mp-custom-components-weixin',
+      url: 'mp-custom-components-weixin',
+      name: '微信原生组件父子通信示例',
+      open: false,
+      pages: [] as Page[],
+    },
+    {
       id: 'mp-custom-components-vant',
       url: 'mp-custom-components-vant',
       name: '微信小程序自定义组件接入（Vant）',
       open: false,
       pages: [] as Page[],
     },
+    // #endif
+    // #ifdef MP-ALIPAY
+    {
+      id: 'mp-custom-components-alipay',
+      url: 'mp-custom-components-alipay',
+      name: '支付宝原生组件父子通信示例',
+      open: false,
+      pages: [] as Page[],
+    },
+    // #endif
+    // #ifdef MP
     {
       id: 'wxs-drag-interaction',
       url: 'wxs-drag-interaction',
-      name: 'WXS 交互与拖拽示例',
+      name: 'WXS/SJS 交互与拖拽示例',
       open: false,
       pages: [] as Page[],
     },
@@ -342,9 +424,6 @@
   })
   const leftWinActive = computed(() : string => {
     return state.leftWinActive.split('/')[3]
-  })
-  const isDarkMode = computed(() : boolean => {
-    return state.isDarkMode
   })
   const netless = computed(() : boolean => {
     return state.netless
@@ -426,7 +505,11 @@
   // #endif
 
   // #ifdef WEB
-  watch(() => (instance as any)?.$route, (newRoute) => {
+  import { useRouter } from 'vue-router'
+  // Vapor 不支持实例 $route，VDOM/Vapor 统一通过 Router 获取路由。
+  // 直接监听 currentRoute ref，保留路由对象切换时的触发语义，无需深度监听。
+  const { currentRoute } = useRouter()
+  watch(currentRoute, (newRoute) => {
     if (newRoute && newRoute.matched.length) {
       let path = newRoute.path.split('/')[3]
       for (const item of list.value) {
@@ -463,6 +546,13 @@
 </script>
 
 <style>
+  page {
+    background-color: var(--tabbar-background-color) !important;
+    /* #ifdef APP && VUE3-VAPOR */
+    padding-bottom: var(--uni-safe-area-inset-bottom);
+    /* #endif */
+  }
+
   .uni-panel-h {
     flex-direction: row;
     align-items: center;

@@ -1,8 +1,7 @@
 <template>
-  <view style="flex: 1;">
     <page-intro content="本页演示 scroll-view 自定义下拉刷新属性：refresher 插槽、pulling/refresh/restore/abort 事件、竖排暗黑样式。"></page-intro>
-    <scroll-view id="refreshing1"
-      style="flex: 1;"
+    <scroll-view style="flex: 1;" id="refreshing1"
+      
       :refresher-enabled="true"
       :refresher-triggered="data.refreshing1"
       refresher-default-style="none"
@@ -57,8 +56,8 @@
 			></uni-refresh-box> <!-- TODO web只认在组件外层使用slot="refresher"，不支持组件内根元素使用-->
 		</scroll-view>
 		<text style="margin: 5px;">slot自定义下拉图标</text>
-		<scroll-view id="refreshing3"
-		  style="flex: 1;"
+		<scroll-view style="flex: 1;" id="refreshing3"
+		  
 		  :refresher-enabled="true"
 		  :refresher-triggered="data.refreshing3"
 		  refresher-default-style="none"
@@ -96,8 +95,8 @@
 			</uni-refresh-box> <!-- TODO web只认在组件外层使用slot="refresher"，不支持组件内根元素使用-->
 		</scroll-view>
 		<text style="margin: 5px;">无文字，纯loading</text>
-		<scroll-view id="refreshing4"
-		  style="flex: 1;"
+		<scroll-view style="flex: 1;" id="refreshing4"
+		  
 		  :refresher-enabled="true"
 		  :refresher-triggered="data.refreshing4"
 		  refresher-default-style="none"
@@ -124,10 +123,9 @@
 				loading-class="loading-big-font"
 		  ></uni-refresh-box> <!-- TODO web只认在组件外层使用slot="refresher"，不支持组件内根元素使用-->
 		</scroll-view>
-  </view>
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
 
 type DataType = {
   listCount1: number,

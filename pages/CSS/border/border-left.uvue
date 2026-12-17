@@ -1,7 +1,4 @@
 <template>
-  <!-- #ifdef APP && !VUE3-VAPOR -->
-  <scroll-view style="flex: 1">
-  <!-- #endif -->
     <view style="flex-grow: 1;">
       <view>
         <text>border-left: 5px solid blue</text>
@@ -100,18 +97,15 @@
 
       <view class="uni-common-mt uni-common-mb">
         <text class="uni-tips">第一个枚举值，'' (空字符串) - 空值情况</text>
-        <enum-data :items="borderLeftEnum" title="border-left 枚举值" @change="radioChangeBorderLeft" :compact="true"></enum-data>
+        <enum-data-checkbox :items="borderLeftEnum" title="border-left 枚举值" @change="radioChangeBorderLeft" :compact="true"></enum-data-checkbox>
         <input-data :defaultValue="data.borderLeft" title="border-left 自定义值" type="text" @confirm="inputChangeBorderLeft"></input-data>
       </view>
 
     </view>
-  <!-- #ifdef APP && !VUE3-VAPOR -->
-  </scroll-view>
-  <!-- #endif -->
 </template>
 
-<script setup>
-  import { ItemType } from '@/components/enum-data/enum-data-types'
+<script setup lang="ts">
+  import { ItemType } from '@/components/enum-data-checkbox/enum-data-checkbox-types'
 
   const borderLeftEnum: ItemType[] = [
     { value: 0, name: '' },

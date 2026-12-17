@@ -1,9 +1,9 @@
 const platformInfo = process.env.uniTestPlatformInfo.toLocaleLowerCase()
-const isMP = platformInfo.startsWith('mp')
+const isMpWeixin = platformInfo === 'mp-weixin'
 
 describe('test WXS drag interaction', () => {
   let page,movable;
-  if (!isMP) {
+  if (!isMpWeixin) {
     it('not support', () => {
       expect(1).toBe(1)
     })

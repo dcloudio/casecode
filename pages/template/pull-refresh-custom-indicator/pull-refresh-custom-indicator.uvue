@@ -1,28 +1,21 @@
 <template>
-<!-- #ifdef WEB -->
-  <view>
-  <!-- #endif -->
-    <list-view class="list-view" :refresher-enabled="true" :refresher-triggered="data.refresherTriggered"
-      refresher-default-style="none" @refresherpulling="onRefresherpulling" @refresherrefresh="onRefresherrefresh"
-      @refresherrestore="onRefreshrestore" :refresher-threshold="data.refresherThreshold" refresher-max-drag-distance="200px">
-
-      <page-intro content="本页演示自定义下拉刷新：sticky header、列表项与自定义 refresher 插槽（refresh-box），下拉触发刷新。"></page-intro>
-      <sticky-header>
-        <view class="header">
-          <text>sticky header</text>
-        </view>
-      </sticky-header>
-      <list-item v-for="i in 20" :key="i" class="content-item">
-        <text class="content-item-text">item-{{i}}</text>
-      </list-item>
-      <refresh-box slot="refresher" :state="state" :pullingDistance="data.pullingDistance"></refresh-box>
-    </list-view>
-  <!-- #ifdef WEB -->
-  </view>
-  <!-- #endif -->
+  <list-view class="list-view" :refresher-enabled="true" :refresher-triggered="data.refresherTriggered"
+    refresher-default-style="none" @refresherpulling="onRefresherpulling" @refresherrefresh="onRefresherrefresh"
+    @refresherrestore="onRefreshrestore" :refresher-threshold="data.refresherThreshold" refresher-max-drag-distance="200px">
+    <page-intro content="本页演示自定义下拉刷新：sticky header、列表项与自定义 refresher 插槽（refresh-box），下拉触发刷新。"></page-intro>
+    <sticky-header>
+      <view class="header">
+        <text class="header-text">sticky header</text>
+      </view>
+    </sticky-header>
+    <list-item class="content-item" v-for="i in 20" :key="i">
+      <text class="content-item-text">item-{{i}}</text>
+    </list-item>
+    <refresh-box slot="refresher" :state="state" :pullingDistance="data.pullingDistance"></refresh-box>
+  </list-view>
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
 /**
  * @description: 支持为 list-view 提供自定义下拉刷新指示器，并同时演示 sticky header 与 refresher 插槽协同工作的页面。
  * @logic: 页面监听下拉刷新过程中的 pulling、refresh、restore 事件，驱动自定义刷新状态变化，并通过 refresher 插槽展示刷新盒子。
@@ -117,26 +110,42 @@ defineExpose({
 
 <style>
   .list-view {
+    --pull-refresh-page-background: #f5f5f5;
+    --pull-refresh-surface-background: #fff;
+    --pull-refresh-title-color: #000000;
+    --pull-refresh-secondary-color: #666;
     flex: 1;
-    background-color: #f5f5f5;
   }
 
   .header {
     justify-content: center;
     height: 50px;
-    background-color: #f5f5f5;
+    background-color: var(--pull-refresh-page-background, #f5f5f5);
     padding: 15px;
   }
 
   .content-item {
   }
 
+  .header-text {
+    color: var(--pull-refresh-title-color, #333333);
+  }
+
   .content-item-text {
     margin: 5px 0;
     padding: 15px;
-    background-color: #fff;
+    background-color: var(--pull-refresh-surface-background, #fff);
     font-size: 14px;
-    color: #666;
+    color: var(--pull-refresh-secondary-color, #666);
     line-height: 20px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .list-view {
+      --pull-refresh-page-background: #1a1a1a;
+      --pull-refresh-surface-background: #2d2d2d;
+      --pull-refresh-title-color: #ffffff;
+      --pull-refresh-secondary-color: #a0a0a0;
+    }
   }
 </style>

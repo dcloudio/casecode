@@ -7,7 +7,7 @@ describe('test element-get-attribute', () => {
   const isWeb = platformInfo.startsWith('web')
   const isMP = platformInfo.startsWith('mp')
   const isHarmony = platformInfo.startsWith('harmony')
-  const isDom2 = process.env.UNI_APP_X_DOM2 === "true"
+  const isVapor = process.env.UNI_APP_X_DOM2 === "true"
 
   beforeAll(async () => {
     page = await program.reLaunch('/pages/API/element-get-attribute/element-get-attribute')
@@ -20,9 +20,9 @@ describe('test element-get-attribute', () => {
   it('check setStyle getAttributeStyle', async () => {
     await page.callMethod('setStyle')
     await page.waitFor(500)
-    if(isWeb||isMP){
+    if (isWeb || isMP) {
       await page.callMethod('getAttributeStyle')
-      const attrStyle = isMP?'background-color:#FFF000;':'background-color: rgb(255, 240, 0);'
+      const attrStyle = isMP ? 'background-color:#FFF000;' : 'background-color: rgb(255, 240, 0);'
       expect(await page.data('data.attrStyle')).toEqual(attrStyle);
     }
   });
@@ -30,18 +30,18 @@ describe('test element-get-attribute', () => {
     await page.callMethod('getPropertyValue')
     await page.waitFor(1000)
     const propertyValueData = await page.data('data.propertyValue')
-    const value = isDom2 || isWeb ? 'rgb(255, 240, 0)' : '#FFF000'
+    const value = isVapor || isWeb ? 'rgb(255, 240, 0)' : '#FFF000'
     expect(propertyValueData).toBe(value)
   });
 
   //暂时仅处理android平台和鸿蒙平台
-  if(isAndroid || isHarmony) {
-		it('check getScrollViewStyleMarginTop', async () => {
-			await page.waitFor(1000)
-		  const marginTop = await page.callMethod('getScrollViewStyleMarginTop')
-		  expect(marginTop).toEqual(isDom2 ? "15px" : "15");
-		})
-	}
+  if (isAndroid || isHarmony) {
+    it('check getScrollViewStyleMarginTop', async () => {
+      await page.waitFor(1000)
+      const marginTop = await page.callMethod('getScrollViewStyleMarginTop')
+      expect(marginTop).toEqual(isVapor ? "15px" : "15");
+    })
+  }
 
   it('getBoundingClientRectSync', async () => {
     await page.callMethod("getBoundingClientRectAsyncChild");
@@ -58,24 +58,23 @@ describe('test element-get-attribute', () => {
     expect(width - 15 - Math.round(rectInfo.right) >= 0).toBe(true)
     expect(Math.round(rectInfo.bottom) >= 342).toBe(true)
   })
-  if(isApp||isMP){
+  if (isApp || isMP) {
     it('check scrollTo', async () => {
       await page.callMethod('scrollTo')
       await page.waitFor(100);
-      const scrollView =  await page.$('.scroll-view_H')
+      const scrollView = await page.$('.scroll-view_H')
       expect(await scrollView.property('scrollLeft')).toBe(200);
     });
   }
-  if (!isMP) {
-    it('getBoundingClientRect-scaledView', async () => {
-      await page.callMethod("handleGetScaledViewSize");
-      const scaledViewWidth = await page.data("data.scaledViewWidth")
-      const scaledViewHeight = await page.data("data.scaledViewHeight")
-      // Android 差异尺寸：99.809525
-      expect(scaledViewWidth).toBeGreaterThan(99.5);
-      expect(scaledViewHeight).toBeGreaterThan(99.5);
-    })
-  }
+
+  it('getBoundingClientRect-scaledView', async () => {
+    await page.callMethod("handleGetScaledViewSize");
+    const scaledViewWidth = await page.data("data.scaledViewWidth")
+    const scaledViewHeight = await page.data("data.scaledViewHeight")
+    // Android 差异尺寸：99.809525
+    expect(scaledViewWidth).toBeGreaterThan(99.5);
+    expect(scaledViewHeight).toBeGreaterThan(99.5);
+  })
 
   it('scroll offset', async () => {
     const scrollOffset = await page.data("scrollOffset")

@@ -1,5 +1,4 @@
 <template>
-  <view>
     <page-head :title="data.title"></page-head>
     <view class="uni-padding-wrap">
       <view class="uni-title">
@@ -20,21 +19,24 @@
         <view class="item" v-for="(item,index) in data.days" :key="index"><text class="text">{{item}}日</text></view>
       </picker-view-column>
     </picker-view>
-    <boolean-data :defaultValue="false" title="设置选择器中间选中框的样式" @change="setIndicatorStyle"></boolean-data>
-    <!-- #ifdef WEB || MP-WEIXIN -->
-    <boolean-data :defaultValue="false" title="设置选择器中间选中框的类名" @change="setIndicatorClass"></boolean-data>
-    <boolean-data :defaultValue="false" title="设置蒙层的样式" @change="setMaskStyle"></boolean-data>
-    <boolean-data :defaultValue="false" title="设置蒙层的类名" @change="setMaskClass"></boolean-data>
+    <!-- #ifndef MP-ALIPAY -->
+    <boolean-data :value="false" title="设置选择器中间选中框的样式" @change="setIndicatorStyle"></boolean-data>
     <!-- #endif -->
-    <!-- #ifdef APP -->
-    <boolean-data :defaultValue="false" title="设置蒙层上半部分的样式" @change="setMaskTopStyle"></boolean-data>
-    <boolean-data :defaultValue="false" title="设置蒙层下半部分的样式" @change="setMaskBottomStyle"></boolean-data>
+    <!-- #ifdef WEB || MP-WEIXIN || APP -->
+    <boolean-data :value="false" title="设置选择器中间选中框的类名" @change="setIndicatorClass"></boolean-data>
     <!-- #endif -->
-  </view>
+    <!-- #ifdef (WEB && !VUE3-VAPOR) || MP-WEIXIN -->
+    <boolean-data :value="false" title="设置蒙层的样式" @change="setMaskStyle"></boolean-data>
+    <boolean-data :value="false" title="设置蒙层的类名" @change="setMaskClass"></boolean-data>
+    <!-- #endif -->
+    <!-- #ifdef APP || WEB -->
+    <boolean-data :value="false" title="设置蒙层上半部分的样式" @change="setMaskTopStyle"></boolean-data>
+    <boolean-data :value="false" title="设置蒙层下半部分的样式" @change="setMaskBottomStyle"></boolean-data>
+    <!-- #endif -->
 </template>
 
-<script setup lang="uts">
-  import { state, setEventCallbackNum } from '@/store/index.uts'
+<script setup lang="ts">
+  import { state, setEventCallbackNum } from '@/store/index.ts'
 
   type DataType = {
     title: string;
@@ -152,8 +154,8 @@
 
   const bindChange = (e : UniPickerViewChangeEvent) => {
     // 自动化测试 触发事件元素、type 类型
-    // console.log(e.target?.tagName, e.type);
-    if ((e.target?.tagName ?? '').includes('PICKER-VIEW')) {
+    // console.log(e.target?.uniTagName, e.type);
+    if (e.target?.uniTagName == 'PICKER-VIEW') {
       setEventCallbackNumTest(state.eventCallbackNum + 1)
     }
     if (e.type === 'change') {

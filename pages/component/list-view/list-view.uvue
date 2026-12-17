@@ -1,4 +1,4 @@
-<script setup lang="uts">
+<script setup lang="ts">
   type ScrollEventTest = {
     type : string;
     target : UniElement | null;
@@ -6,7 +6,7 @@
     direction ?: string
   }
 
-  import { ItemType } from '@/components/enum-data/enum-data-types'
+  import { ItemType } from '@/components/enum-data-checkbox/enum-data-checkbox-types'
 
   type DataType = {
     refresher_triggered_boolean: boolean;
@@ -14,6 +14,7 @@
     scroll_with_animation_boolean: boolean;
     show_scrollbar_boolean: boolean;
     bounces_boolean: boolean;
+    android_overscroll_boolean: boolean;
     scroll_y_boolean: boolean;
     scroll_x_boolean: boolean;
     scroll_direction: string;
@@ -45,6 +46,7 @@
     scroll_with_animation_boolean: false,
     show_scrollbar_boolean: false,
     bounces_boolean: true,
+    android_overscroll_boolean: false,
     scroll_y_boolean: true,
     scroll_x_boolean: false,
     scroll_direction: "vertical",
@@ -187,7 +189,13 @@
   const change_refresher_enabled_boolean = (checked: boolean) => { data.refresher_enabled_boolean = checked }
   const change_scroll_with_animation_boolean = (checked: boolean) => { data.scroll_with_animation_boolean = checked }
   const change_show_scrollbar_boolean = (checked: boolean) => { data.show_scrollbar_boolean = checked }
-  const change_bounces_boolean = (checked: boolean) => { data.bounces_boolean = checked }
+  const change_bounces_boolean = (checked: boolean) => {
+    data.bounces_boolean = checked
+    if (!checked) {
+      data.android_overscroll_boolean = false
+    }
+  }
+  const change_android_overscroll_boolean = (checked: boolean) => { data.android_overscroll_boolean = checked }
 
   const change_scroll_direction = () => {
     if (data.scroll_y_boolean && data.scroll_x_boolean || data.scroll_y_boolean) {
@@ -239,6 +247,20 @@
     return false
   }
 
+  //自动化测试例专用
+  const get_scroll_top = (): number => {
+    const listElement = uni.getElementById("listview") as UniElement
+    console.log("get_scroll_top--" + listElement.scrollTop)
+    return listElement.scrollTop
+  }
+
+  //自动化测试例专用
+  const get_scroll_left = (): number => {
+    const listElement = uni.getElementById("listview") as UniElement
+    console.log("get_scroll_left--" + listElement.scrollLeft)
+    return listElement.scrollLeft
+  }
+
   const change_refresher_style_boolean = (checked: boolean) => {
     if (checked) {
       data.refresher_default_style_input = "none"
@@ -255,6 +277,8 @@
     confirm_scroll_left_input,
     check_scroll_height,
     check_scroll_width,
+    get_scroll_top,
+    get_scroll_left,
     item_change_size_enum,
     setScrollIntoView
   })
@@ -263,6 +287,9 @@
 <template>
   <view class="main">
     <list-view :direction="data.scroll_direction" :bounces="data.bounces_boolean" :upper-threshold="data.upper_threshold_input"
+      <!-- #ifdef APP-ANDROID && VUE3-VAPOR -->
+      :android-overscroll="data.android_overscroll_boolean"
+      <!-- #endif -->
       :lower-threshold="data.lower_threshold_input" :scroll-top="data.scroll_top_input" :scroll-left="data.scroll_left_input"
       :show-scrollbar="data.show_scrollbar_boolean" :scroll-into-view="data.scrollIntoView"
       :scroll-with-animation="data.scroll_with_animation_boolean" :refresher-enabled="data.refresher_enabled_boolean"
@@ -290,20 +317,24 @@
   <scroll-view style="flex:1" direction="vertical">
     <view class="content">
       <!-- #ifdef APP -->
-      <boolean-data :defaultValue="false" title="设置当前下拉刷新状态，true 表示下拉刷新已经被触发，false 表示下拉刷新未被触发"
+      <boolean-data :value="false" title="设置当前下拉刷新状态，true 表示下拉刷新已经被触发，false 表示下拉刷新未被触发"
         @change="change_refresher_triggered_boolean"></boolean-data>
-      <boolean-data :defaultValue="false" title="开启下拉刷新" @change="change_refresher_enabled_boolean"></boolean-data>
-      <boolean-data :defaultValue="false" title="开启自定义样式" @change="change_refresher_style_boolean"></boolean-data>
+      <boolean-data :value="false" title="开启下拉刷新" @change="change_refresher_enabled_boolean"></boolean-data>
+      <boolean-data :value="false" title="开启自定义样式" @change="change_refresher_style_boolean"></boolean-data>
       <!-- #endif -->
-      <boolean-data :defaultValue="false" title="是否在设置滚动条位置时使用滚动动画，设置false没有滚动动画"
+      <boolean-data :value="false" title="是否在设置滚动条位置时使用滚动动画，设置false没有滚动动画"
         @change="change_scroll_with_animation_boolean"></boolean-data>
-      <boolean-data :defaultValue="false" title="控制是否出现滚动条" @change="change_show_scrollbar_boolean"></boolean-data>
+      <boolean-data :value="false" title="控制是否出现滚动条" @change="change_show_scrollbar_boolean"></boolean-data>
       <!-- #ifdef APP -->
-      <boolean-data :defaultValue="true" title="控制是否回弹效果" @change="change_bounces_boolean"></boolean-data>
+      <boolean-data :value="true" title="控制是否回弹效果" @change="change_bounces_boolean"></boolean-data>
       <!-- #endif -->
-      <boolean-data :defaultValue="true" title="允许纵向滚动" @change="change_scroll_y_boolean"></boolean-data>
+      <!-- #ifdef APP-ANDROID && VUE3-VAPOR -->
+      <boolean-data :value="data.android_overscroll_boolean" :disabled="!data.bounces_boolean"
+        title="是否开启弹簧回弹效果（仅Android蒸汽模式）" @change="change_android_overscroll_boolean"></boolean-data>
+      <!-- #endif -->
+      <boolean-data :value="true" title="允许纵向滚动" @change="change_scroll_y_boolean"></boolean-data>
       <!-- #ifdef APP -->
-      <boolean-data :defaultValue="false" title="允许横向滚动" @change="change_scroll_x_boolean"></boolean-data>
+      <boolean-data :value="false" title="允许横向滚动" @change="change_scroll_x_boolean"></boolean-data>
       <!-- #endif -->
       <input-data defaultValue="50" title="距顶部/左边多远时（单位px），触发 scrolltoupper 事件" type="number"
         @confirm="confirm_upper_threshold_input"></input-data>
@@ -316,7 +347,7 @@
         @confirm="confirm_refresher_background_input"></input-data>
       <!-- 蒸汽模式下 list-view 暂不支持 scrollIntoView，因此隐藏通过 id 位置跳转示例 -->
       <!-- #ifndef VUE3-VAPOR -->
-      <enum-data :items="data.size_enum" title="通过id位置跳转" @change="item_change_size_enum"></enum-data>
+      <enum-data-checkbox :items="data.size_enum" title="通过id位置跳转" @change="item_change_size_enum"></enum-data-checkbox>
       <!-- #endif -->
       <navigator url="/pages/component/list-view/list-view-refresh">
         <button type="primary" class="button">
@@ -349,7 +380,7 @@
           list-item v-if v-show 组合增删
         </button>
       </navigator>
-      <navigator url="/pages/template/im/im">
+      <navigator url="/pages/template/chat-stream-reply/chat-stream-reply">
         <button type="primary" class="button">
           list-item 中设置长按事件测试
         </button>
@@ -364,6 +395,28 @@
           list-item 上使用 type 属性测试
         </button>
       </navigator>
+      <!-- #ifdef APP && VUE3-VAPOR -->
+      <navigator url="/pages/component/list-view/initial-scroll-bottom">
+        <button type="primary" class="button">
+          initial-scroll-bottom 属性测试
+        </button>
+      </navigator>
+      <navigator url="/pages/component/list-view/scroll-anchoring">
+        <button type="primary" class="button">
+          scroll-anchoring 属性测试
+        </button>
+      </navigator>
+      <navigator url="/pages/component/list-view/scroll-into-item">
+        <button type="primary" class="button">
+          scroll-into-view 滚动到 item
+        </button>
+      </navigator>
+      <navigator url="/pages/component/list-view/scroll-into-section">
+        <button type="primary" class="button">
+          scroll-into-view 滚动到 section
+        </button>
+      </navigator>
+      <!-- #endif -->
     </view>
   </scroll-view>
 </template>

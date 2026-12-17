@@ -5,7 +5,7 @@
   </view>
 </template>
 
-<script setup>
+<script setup lang="ts">
   type DataType = {
     isLongPressTrigger : boolean,
     eventDomRect : DOMRect | null

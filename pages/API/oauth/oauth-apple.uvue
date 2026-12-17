@@ -1,7 +1,4 @@
 <template>
-  <!-- #ifdef APP && !VUE3-VAPOR -->
-  <scroll-view style="flex:1">
-  <!-- #endif -->
     <view class="page-body">
       <view class="hero-card">
         <text class="hero-title">Sign in with Apple</text>
@@ -59,12 +56,9 @@
         <button class="action-secondary" @click="clear" :disabled="logging">清空显示</button>
       </view>
     </view>
-  <!-- #ifdef APP && !VUE3-VAPOR -->
-  </scroll-view>
-  <!-- #endif -->
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
   type AppleLoginState = 'idle' | 'authorizing' | 'success' | 'error'
 
   type AppleLoginViewData = {
@@ -224,6 +218,12 @@
 
 <style>
 .page-body {
+  --apple-surface-background: #ffffff;
+  --apple-page-background: #f5f7fa;
+  --apple-active-background: #f1f3f5;
+  --apple-text-color: #111111;
+  --apple-status-hint-color: #4c5258;
+  --apple-detail-label-color: #6b7280;
   display: flex;
   flex-direction: column;
   padding: 16px;
@@ -237,7 +237,7 @@
   flex-direction: column;
   padding: 14px;
   border-radius: 12px;
-  background-color: #ffffff;
+  background-color: var(--apple-surface-background, #ffffff);
 }
 
 .status-card,
@@ -265,7 +265,7 @@
 }
 
 .section-title {
-  color: #111111;
+  color: var(--apple-text-color, #111111);
   font-size: 18px;
   font-weight: 600;
 }
@@ -302,7 +302,7 @@
 
 .status-hint {
   margin-top: 10px;
-  color: #4c5258;
+  color: var(--apple-status-hint-color, #4c5258);
   font-size: 14px;
   line-height: 22px;
 }
@@ -318,18 +318,18 @@
   flex-direction: column;
   padding: 12px;
   border-radius: 10px;
-  background-color: #f5f7fa;
+  background-color: var(--apple-page-background, #f5f7fa);
   margin-top: 8px;
 }
 
 .detail-label {
-  color: #6b7280;
+  color: var(--apple-detail-label-color, #6b7280);
   font-size: 13px;
 }
 
 .detail-value {
   margin-top: 6px;
-  color: #111111;
+  color: var(--apple-text-color, #111111);
   font-size: 14px;
   line-height: 22px;
 }
@@ -352,7 +352,18 @@
 
 .action-secondary {
   margin-top: 8px;
-  color: #111111;
-  background-color: #f1f3f5;
+  color: var(--apple-text-color, #111111);
+  background-color: var(--apple-active-background, #f1f3f5);
+}
+
+@media (prefers-color-scheme: dark) {
+  .page-body {
+    --apple-surface-background: #2d2d2d;
+    --apple-page-background: #1a1a1a;
+    --apple-active-background: #3b3b3b;
+    --apple-text-color: #ffffff;
+    --apple-status-hint-color: #b8b8b8;
+    --apple-detail-label-color: #a0a0a0;
+  }
 }
 </style>

@@ -3,13 +3,6 @@ const isIOS = platformInfo.startsWith('ios')
 const isMP = platformInfo.startsWith('mp')
 
 describe('Api-uts-createWorker', () => {
-  if (isMP) {
-	  it('skip', () => {
-	    expect(1).toBe(1)
-	  })
-	  return
-	}
-
   if (
     isIOS && (
       platformInfo.indexOf('14.5') != -1 ||

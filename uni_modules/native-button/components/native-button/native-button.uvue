@@ -5,7 +5,7 @@
     <button style="width: 50%;margin: 10px 0px;align-self: center;">测试按钮</button>
   </view>
 </template>
-<script setup lang="uts">
+<script setup lang="ts">
   import { NativeButton } from "@/uni_modules/native-button";
   let button : NativeButton | null = null
 

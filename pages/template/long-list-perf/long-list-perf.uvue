@@ -6,7 +6,7 @@
     <view class="header">
       <text class="header-info">{{ listData.length }}行 | 每行40+元素 | 共近20万元素 | 10+层嵌套 | 圆角边框阴影 | 视频</text>
     </view>
-    <list-view ref="listViewRef" style="flex: 1;" :scroll-with-animation="true" @scrollend="onScrollEnd" android-fast-scroll>
+    <list-view ref="listViewRef" style="flex: 1;" :scroll-with-animation="true" @scrollend="onScrollEnd" android-scrollbar-draggable>
       <list-item v-for="(item, index) in listData" :key="item.id" :type="item.type">
 
         <!-- ========== Type 1: 单图配文 ========== -->
@@ -15,7 +15,7 @@
             <text class="item-title" @click.stop="onTitleClick(item.id + 1)">#{{ item.id + 1 }} Type1 单图配文</text>
             <view class="tag-row" flatten>
               <text class="tag-sm" flatten>置顶</text>
-              <text class="tag-sm hot" flatten>热搜</text>
+              <text class="tag-sm tag-sm-hot" flatten>热搜</text>
             </view>
           </view>
           <view class="type1-body b2" flatten>
@@ -275,8 +275,8 @@
   </view>
 </template>
 
-<script setup lang="uts">
-  import { generateMockList, type ListItemData } from './mock-data.uts'
+<script setup lang="ts">
+  import { generateMockList, type ListItemData } from './mock-data.ts'
 
   // 使用预生成的数据
   const listData = ref<ListItemData[]>([])
@@ -356,12 +356,23 @@
   function onScrollEnd() {
     startFpsCounter = false
   }
+
+  function jest_scrollTo(scrollTop : number) : boolean {
+    if (listViewRef.value == null) {
+      return false
+    }
+    listViewRef.value.scrollTop = scrollTop
+    return true
+  }
+
+  defineExpose({
+    jest_scrollTo,
+  })
 </script>
 
 <style>
   .page {
     flex: 1;
-    background-color: #e0e0e0;
   }
 
   .header {
@@ -464,7 +475,7 @@
   .item {
     margin: 4px 6px;
     padding: 6px;
-    background-color: #fff;
+    background-color: var(--list-background-color, #ffffff);
     border-radius: 6px;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
   }
@@ -474,13 +485,13 @@
     justify-content: space-between;
     align-items: center;
     margin-bottom: 4px;
-    background-color: #f9f9f9;
+    background-color: var(--active-background-color, #f9f9f9);
   }
 
   .item-title {
     font-size: 13px;
     font-weight: bold;
-    color: #333;
+    color: var(--text-color, #333333);
   }
 
   .tag-row {
@@ -499,22 +510,22 @@
 
   .tag-sm {
     font-size: 9px;
-    color: #666;
-    background-color: #eee;
+    color: var(--text-color, #666666);
+    background-color: var(--active-background-color, #eeeeee);
     padding: 1px 3px;
     border-radius: 2px;
     margin-right: 4px;
   }
 
-  .tag-sm.hot {
+  .tag-sm-hot {
     color: #e74c3c;
     background-color: #fadbd8;
   }
 
   .tag-pill {
     font-size: 9px;
-    color: #555;
-    background-color: #f0f0f0;
+    color: var(--text-color, #555555);
+    background-color: var(--active-background-color, #f0f0f0);
     padding: 1px 4px;
     border-radius: 8px;
     margin-right: 4px;
@@ -572,13 +583,14 @@
   .content-title {
     font-size: 13px;
     font-weight: bold;
-    color: #333;
+    color: var(--text-color, #333333);
     text-overflow: ellipsis;
   }
 
   .content-desc {
     font-size: 11px;
-    color: #666;
+    color: var(--text-color, #666666);
+    opacity: 0.75;
     text-overflow: ellipsis;
   }
 
@@ -596,13 +608,13 @@
 
   .split-line {
     font-size: 9px;
-    color: #ddd;
+    color: var(--border-color, #dddddd);
     margin: 0 4px;
   }
 
   .author-text {
     font-size: 9px;
-    color: #999;
+    color: var(--active-color, #999999);
   }
 
   .filler-area {
@@ -652,7 +664,7 @@
 
   .view-count {
     font-size: 9px;
-    color: #aaa;
+    color: var(--active-color, #aaaaaa);
     margin-left: 4px;
     margin-right: 4px;
   }
@@ -693,7 +705,7 @@
   }
 
   .type4-card {
-    background-color: #fff;
+    background-color: var(--list-background-color, #ffffff);
     border-radius: 8px;
     padding: 4px 8px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
@@ -727,13 +739,13 @@
 
   .card-title {
     font-size: 12px;
-    color: #333;
+    color: var(--text-color, #333333);
     font-weight: bold;
   }
 
   .card-sub {
     font-size: 9px;
-    color: #999;
+    color: var(--active-color, #999999);
   }
 
   .card-info-text {
@@ -778,7 +790,21 @@
 
   .info-text {
     font-size: 9px;
-    color: #666;
+    color: var(--text-color, #666666);
+    opacity: 0.75;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .tag-sm-hot {
+      color: #ff9a91;
+      background-color: #4a2220;
+    }
+
+    .author-text,
+    .view-count,
+    .card-sub {
+      color: #b8b8b8;
+    }
   }
 
   .scroll-top-top-btn {

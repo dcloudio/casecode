@@ -126,8 +126,8 @@
             <text class="toolbar-tooltip-text">{{ data.tooltipText }}</text>
           </view>
         </view>
-        <view v-if="!data.isFocused && data.activeSheet == ''" class="desktop-toolbar-mask"></view>
         <!-- #endif -->
+        <view v-if="!data.isFocused && data.activeSheet == ''" class="desktop-toolbar-mask"></view>
       </view>
     </view>
 
@@ -450,7 +450,7 @@
   </view>
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
 
 type Formats = {
   bold: boolean;
@@ -720,12 +720,7 @@ function getSheetWidth() : number {
 }
 
 function syncToolbarChipClasses() {
-  const panelWidth = getSheetWidth()
-  if (panelWidth <= 300) {
-    data.toolbarChipRowClass = 'toolbar-chip-row toolbar-chip-row-panel toolbar-chip-row-panel-compact'
-  } else {
-    data.toolbarChipRowClass = 'toolbar-chip-row toolbar-chip-row-panel'
-  }
+  data.toolbarChipRowClass = 'toolbar-chip-row toolbar-chip-row-panel'
 
   if (data.activeSheet == 'title' || data.activeSheet == 'align' || data.activeSheet == 'more' || data.activeSheet == 'line-height' || data.activeSheet == 'letter-spacing' || data.activeSheet == 'font-size' || data.activeSheet == 'font-family' || data.activeSheet == 'block-indent' || data.activeSheet == 'list') {
     data.toolbarChipCellClass = 'toolbar-chip-cell toolbar-chip-cell-full'
@@ -2207,7 +2202,6 @@ defineExpose({
 
 .page-shell {
   position: relative;
-  background-color: #edf1f4;
   padding-top: 16px;
   padding-right: 12px;
   padding-bottom: 12px;
@@ -2515,8 +2509,6 @@ defineExpose({
   flex-direction: row;
   align-items: center;
   justify-content: center;
-  border-width: 1px;
-  border-color: #d7dde5;
   border-radius: 4px;
   background-color: #ffffff;
   margin-left: 6px;
@@ -3201,4 +3193,184 @@ defineExpose({
   background-color: #ffffff;
   border-color: #cbd5e1;
 }
+
+@media (prefers-color-scheme: dark) {
+  .editor-stage,
+  .editor-field {
+    background-color: #222222;
+    border-color: #444444;
+    color: #f5f5f5;
+  }
+
+  .toolbar-frame,
+  .toolbar-shell {
+    background-color: #2d2d2d;
+    border-color: #444444;
+  }
+
+  .sheet-backdrop {
+    background-color: rgba(0, 0, 0, 0.38);
+  }
+
+  .toolbar-panel,
+  .toolbar-panel-floating,
+  .toolbar-panel-arrow {
+    background-color: #2d2d2d;
+    border-color: #4a4a4a;
+  }
+
+  .toolbar-divider {
+    background-color: #555555;
+  }
+
+  .toolbar-select-active,
+  .toolbar-icon-button-active,
+  .toolbar-color-button-active {
+    background-color: #414141;
+    border-color: #595959;
+  }
+
+  .toolbar-select-label,
+  .toolbar-color-symbol,
+  .toolbar-icon-text {
+    color: #d0d0d0;
+  }
+
+  .toolbar-select-label-active,
+  .toolbar-icon-text-active,
+  .toolbar-color-symbol-active {
+    color: #ffffff;
+  }
+
+  .toolbar-select-arrow,
+  .toolbar-color-arrow {
+    color: #a0a0a0;
+  }
+
+  .toolbar-select-arrow-active,
+  .toolbar-color-arrow-active {
+    color: #d8d8d8;
+  }
+
+  .toolbar-preview-button {
+    background-color: #3b3b3b;
+  }
+
+  .toolbar-preview-label {
+    color: #ffffff;
+  }
+
+  .link-modal-card,
+  .link-modal-card-app {
+    background-color: #2d2d2d;
+    border-color: #4a4a4a;
+  }
+
+  .link-modal-title,
+  .link-modal-title-app,
+  .link-modal-label,
+  .link-modal-label-app {
+    color: #ffffff;
+  }
+
+  .link-modal-subtitle,
+  .link-modal-subtitle-app {
+    color: #a0a0a0;
+  }
+
+  .link-modal-input,
+  .link-modal-input-app {
+    background-color: #222222;
+    border-color: #555555;
+    color: #ffffff;
+  }
+
+  .link-modal-selection-chip,
+  .link-modal-selection-chip-app {
+    background-color: #263653;
+    border-color: #48668f;
+  }
+
+  .link-modal-selection-text,
+  .link-modal-selection-text-app {
+    color: #9fc3ff;
+  }
+
+  .link-modal-danger-app {
+    background-color: #421f24;
+    border-color: #7a343d;
+  }
+
+  .link-modal-button-secondary,
+  .link-modal-button-secondary-app {
+    background-color: #3b3b3b;
+    border-color: #555555;
+  }
+
+  .link-modal-button-text-secondary,
+  .link-modal-button-text-secondary-app {
+    color: #f0f0f0;
+  }
+
+  .desktop-toolbar-mask {
+    background-color: rgba(26, 26, 26, 0.55);
+  }
+
+  .desktop-color-sheet-icon {
+    border-color: #a0a0a0;
+  }
+
+  .desktop-color-sheet-label-text,
+  .desktop-menu-text,
+  .toolbar-panel-title {
+    color: #f0f0f0;
+  }
+
+  .desktop-menu-item {
+    background-color: #2d2d2d;
+  }
+
+  .desktop-menu-item-active {
+    background-color: #3b4652;
+    border-color: #566677;
+  }
+
+  .desktop-menu-badge {
+    background-color: #3b3b3b;
+    color: #d0d0d0;
+  }
+
+  .desktop-menu-badge-active {
+    background-color: #4b5968;
+    color: #ffffff;
+  }
+
+  .desktop-menu-text-active {
+    color: #ffffff;
+  }
+
+  .toolbar-panel-subtitle,
+  .toolbar-color-title {
+    color: #a0a0a0;
+  }
+
+  .color-swatch {
+    border-color: rgba(255, 255, 255, 0.28);
+  }
+
+  .color-swatch-active {
+    border-color: #ffffff;
+  }
+}
+
+/* #ifdef WEB */
+@media (prefers-color-scheme: dark) {
+  .toolbar-select:hover,
+  .toolbar-icon-button:hover,
+  .toolbar-color-button:hover {
+    background-color: #3b3b3b;
+    border-color: #555555;
+  }
+}
+/* #endif */
 </style>

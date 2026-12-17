@@ -1,7 +1,6 @@
 <template>
-  <view style="flex: 1;">
     <button @click="testScroll">滚动测试</button>
-    <list-view style="flex: 1;" :scroll-top="scrollTop" :scroll-with-animation="true">
+    <list-view style="flex: 1;"  :scroll-top="scrollTop" :scroll-with-animation="true">
       <sticky-section :push-pinned-header="false">
         <sticky-header>
           <text class="header">A</text>
@@ -43,10 +42,9 @@
         </list-item>
       </sticky-section>
     </list-view>
-  </view>
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
   const scrollTop = ref(0)
   const sectionHeight = 30 * 20 + 40;
   const sectionCount = 5

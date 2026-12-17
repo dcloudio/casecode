@@ -1,16 +1,14 @@
 <template>
-  <view>
-    <page-head :title="title"></page-head>
-    <view class="uni-padding-wrap uni-common-mt">
-      <view class="uni-hello-text uni-center">请在下方输入电话号码</view>
-      <input class="input uni-common-mt" type="number" name="input" @input="bindInput" />
-      <view class="uni-btn-v uni-common-mt">
-        <button @tap="makePhoneCall" type="primary" :disabled="data.disabled">拨打</button>
-      </view>
+  <page-head :title="title"></page-head>
+  <view class="uni-padding-wrap uni-common-mt">
+    <view class="uni-hello-text uni-center">请在下方输入电话号码</view>
+    <input class="input uni-common-mt" type="number" name="input" @input="bindInput" />
+    <view class="uni-btn-v uni-common-mt">
+      <button @tap="makePhoneCall" type="primary" :disabled="data.disabled">拨打</button>
     </view>
   </view>
 </template>
-<script setup lang="uts">
+<script setup lang="ts">
   type DataType = {
     disabled: boolean;
     inputValue: string;
@@ -43,6 +41,9 @@
           title: '错误码：' + err.errCode.toString(),
           icon: "error"
         })
+      },
+      complete: (res) => {
+        console.log('makePhoneCall complete', res)
       }
     })
   }

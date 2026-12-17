@@ -1,5 +1,4 @@
 <template>
-  <view>
     <page-head :title="data.title"></page-head>
     <view class="uni-padding-wrap">
       <view class="uni-column uni-container align-center">
@@ -16,10 +15,10 @@
       </view>
       <view class="uni-btn-v">
         <text class="tips">注意：\n1. Web和App需要正确配置地图服务商的Key并且保证Key的权限和余额足够，才能正常选择位置\n2. 若没有关联uniCloud空间，则只能全屏地图选点，不能根据POI选择位置\n3. payload参数会原样透传给uni-map-co，可用于用户鉴权</text>
-        <boolean-data :defaultValue="false" title="是否指定位置为天安门" @change="changeLocationBoolean"></boolean-data>
-        <boolean-data :defaultValue="false" title="是否携带keyword参数" @change="changeKeywordBoolean"></boolean-data>
+        <boolean-data :value="false" title="是否指定位置为天安门" @change="changeLocationBoolean"></boolean-data>
+        <boolean-data :value="false" title="是否携带keyword参数" @change="changeKeywordBoolean"></boolean-data>
         <!-- #ifndef MP -->
-        <boolean-data :defaultValue="false" title="是否携带payload参数" @change="changePayloadBoolean"></boolean-data>
+        <boolean-data :value="false" title="是否携带payload参数" @change="changePayloadBoolean"></boolean-data>
         <!-- #endif -->
         <button class="uni-btn" type="primary" @tap="chooseLocation">选择位置</button>
         <button class="uni-btn" @tap="clear">清空</button>
@@ -28,13 +27,12 @@
         <!-- #endif -->
       </view>
     </view>
-  </view>
 </template>
-<script setup lang="uts">
+<script setup lang="ts">
   import {
     state,
     setLifeCycleNum
-  } from '@/store/index.uts'
+  } from '@/store/index.ts'
 
   type Location = {
     latitude: string[]
@@ -51,6 +49,7 @@
     hoverLocation: boolean
     hoverKeyword: boolean
     hoverPayload: boolean
+    callbackOrder: string[]
   }
 
   const data = reactive({
@@ -65,7 +64,8 @@
     dialogPagesNum: -1,
     hoverLocation: false,
     hoverKeyword: false,
-    hoverPayload: false
+    hoverPayload: false,
+    callbackOrder: [] as string[]
   } as DataType)
 
   const formatLocation = (longitude: number, latitude: number): Location => {
@@ -126,13 +126,20 @@
   }
 
   const chooseLocation = () => {
+    data.callbackOrder = []
     let chooseLocationOptions = {
       success: (res) => {
-        console.log('chooseLocation success', res)
+        data.callbackOrder.push('success')
         data.hasLocation = true
         data.location = formatLocation(res.longitude, res.latitude)
         data.locationName = res.name
         data.locationAddress = res.address
+      },
+      fail: (res) => {
+        data.callbackOrder.push('fail')
+      },
+      complete: (res) => {
+        data.callbackOrder.push('complete')
       }
     } as ChooseLocationOptions
     if (data.hoverLocation) {
@@ -185,6 +192,15 @@
 </script>
 
 <style>
+  .fs-12 {
+    font-size: 12px;
+  }
+
+  .color-text-333 {
+    color: var(--text-color, #333333);
+  }
+
+
   .page-body-info {
     padding-bottom: 0;
     height: 220px;

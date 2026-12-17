@@ -1,4 +1,5 @@
 const platformInfo = process.env.uniTestPlatformInfo.toLocaleLowerCase()
+const isMpAlipay = platformInfo === 'mp-alipay'
 const isAppWebView = process.env.UNI_AUTOMATOR_APP_WEBVIEW == 'true'
 const isIos = platformInfo.startsWith('ios')
 const isAndroid = platformInfo.startsWith('android')
@@ -35,10 +36,8 @@ describe('scroll-collapse-navbar', () => {
         } else if (platformInfo.startsWith('android 12')) {
           topSafeArea = 24
           windowInfo.safeArea.bottom = 716
-        } else if (platformInfo.startsWith('android 13') || platformInfo.startsWith('android 15')) {
+        } else if (platformInfo.startsWith('android 13') || platformInfo.startsWith('android 14') || platformInfo.startsWith('android 15')) {
           topSafeArea = 49
-          windowInfo.safeArea.bottom = 891
-        } else if (platformInfo.startsWith('android 14')) {
           windowInfo.safeArea.bottom = 891
         }
       } else if (isHarmony) {
@@ -50,10 +49,13 @@ describe('scroll-collapse-navbar', () => {
     }
     // navigationStyle is custom, so only exclude the system status bar.
     // The collapsing navbar itself is page content covered by this test.
-    const top = topSafeArea
-    const bottom = windowInfo.safeArea.bottom
-    const left = windowInfo.safeArea.left
-    const right = windowInfo.safeArea.right
+    // 支付宝透明导航页的 windowHeight 包含原生区域，页面下边界需扣除 screenTop。
+    const top = isMpAlipay ? windowInfo.statusBarHeight : topSafeArea
+    const bottom = isMpAlipay
+      ? windowInfo.screenHeight - windowInfo.screenTop
+      : windowInfo.safeArea.bottom
+    const left = isMpAlipay ? 0 : windowInfo.safeArea.left
+    const right = isMpAlipay ? windowInfo.windowWidth : windowInfo.safeArea.right
     screenShotOptions = {
       deviceShot: true,
       area: {

@@ -1,3 +1,5 @@
+jest.setTimeout(40000)
+
 const platformInfo = process.env.uniTestPlatformInfo.toLocaleLowerCase()
 const isMP = platformInfo.startsWith('mp')
 
@@ -61,10 +63,8 @@ describe('API-loading', () => {
         } else if (platformInfo.startsWith('android 12')) {
           topSafeArea = 24
           windowInfo.safeArea.bottom = 716
-        } else if (platformInfo.startsWith('android 13') || platformInfo.startsWith('android 15')) {
+        } else if (platformInfo.startsWith('android 13') || platformInfo.startsWith('android 14') || platformInfo.startsWith('android 15')) {
           topSafeArea = 49
-          windowInfo.safeArea.bottom = 891
-        } else if (platformInfo.startsWith('android 14')) {
           windowInfo.safeArea.bottom = 891
         }
       } else if (isHarmony) {

@@ -21,7 +21,7 @@
 
 </template>
 
-<script setup>
+<script setup lang="ts">
     const show = ref(false);
     let isBackPress = false;
     let startime = Date.now();

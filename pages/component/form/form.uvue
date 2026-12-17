@@ -1,21 +1,17 @@
 <template>
-  <!-- #ifdef APP && !VUE3-VAPOR -->
-  <scroll-view class="scroll-view">
-  <!-- #endif -->
-    <view class="page">
-      <form @submit="onFormSubmit" @reset="onFormReset">
+      <form :disabled="data.formDisabled" @submit="onFormSubmit" @reset="onFormReset">
         <view class="uni-form-item">
           <text class="title">姓名</text>
-          <input class="uni-input" name="nickname" :value="data.nickname" placeholder="请输入姓名" :maxlength="-1" />
+          <input class="uni-input form-input" name="nickname" :value="data.nickname" placeholder="请输入姓名" :maxlength="-1" />
         </view>
         <view class="uni-form-item">
           <text class="title">性别</text>
           <radio-group name="gender" class="flex-row">
             <view class="group-item">
-              <radio value="0" :checked="data.gender=='0'" /><text>男</text>
+              <radio value="0" :checked="data.gender=='0'" /><text class="form-text">男</text>
             </view>
             <view class="group-item">
-              <radio value="1" :checked="data.gender=='1'" /><text>女</text>
+              <radio value="1" :checked="data.gender=='1'" /><text class="form-text">女</text>
             </view>
           </radio-group>
         </view>
@@ -23,10 +19,10 @@
           <text class="title">爱好</text>
           <checkbox-group name="loves" class="flex-row">
             <view class="group-item">
-              <checkbox value="0" :checked="data.loves.indexOf('0')>-1" /><text>读书</text>
+              <checkbox value="0" :checked="data.loves.indexOf('0')>-1" /><text class="form-text">读书</text>
             </view>
             <view class="group-item">
-              <checkbox value="1" :checked="data.loves.indexOf('1')>-1" /><text>写字</text>
+              <checkbox value="1" :checked="data.loves.indexOf('1')>-1" /><text class="form-text">写字</text>
             </view>
           </checkbox-group>
         </view>
@@ -36,13 +32,13 @@
         </view>
         <view class="uni-form-item">
           <text class="title">保留选项</text>
-          <view>
+          <view style="display: flex;flex-direction: row;">
             <switch name="switch" :checked="data.switch" />
           </view>
         </view>
         <view class="uni-form-item">
           <text class="title">备注</text>
-          <textarea name="comment" :value="data.comment" placeholder="请输入备注" style="padding: 10px;background: #FFF;" />
+          <textarea class="comment-textarea" name="comment" :value="data.comment" placeholder="请输入备注" />
           <!-- <textarea class="uni-input" name="comment" :value="comment" placeholder="这个class的写法，导致iOS和Android产生了高度差异"/> -->
         </view>
         <!-- picker -->
@@ -52,6 +48,7 @@
             <view class="uni-picker-select-value pickerValue">{{data.timeZoneList[data.timeZoneIndex]}}</view>
           </picker>
         </view>
+        <!-- #ifndef MP-ALIPAY -->
         <view class="uni-form-item flex-row">
           <text class="picker-title">多列选择器</text>
           <picker class="picker pickerMulti" name="picker-mode-multiSelector" mode="multiSelector" @columnchange="onMultiPickerColumnChange"
@@ -61,6 +58,7 @@
             </view>
           </picker>
         </view>
+        <!-- #endif -->
         <view class="uni-form-item flex-row">
           <text class="picker-title">时间选择器</text>
           <picker class="picker pickerTime" name="picker-mode-time" mode="time" :value="data.timePickerValue" start="09:01" end="21:01" @change="onTimeChange">
@@ -96,13 +94,14 @@
       </form>
       <view class="result">提交的表单数据</view>
       <textarea class="textarea" :value="formDataText" :maxlength="-1" :auto-height="true"></textarea>
-    </view>
-  <!-- #ifdef APP && !VUE3-VAPOR -->
-  </scroll-view>
-  <!-- #endif -->
+      <view class="uni-form-item flex-row">
+        <text class="picker-title">禁用表单</text>
+        <switch class="form-switch" :checked="data.formDisabled" @change="onFormDisabledChange" />
+        <text class="form-switch-tip">开启后提交/重置失效</text>
+      </view>
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
   function getDate(type?: string): string {
     const date = new Date();
 
@@ -128,6 +127,7 @@
     age: number;
     loves: string[];
     switch: boolean;
+    formDisabled: boolean;
     timeZoneIndex: number;
     timeZoneList: string[];
     multiArray: string[][];
@@ -162,6 +162,7 @@
     age: 18,
     loves: ['0'],
     switch: true,
+    formDisabled: false,
     timeZoneIndex: 0,
     timeZoneList: ['中国', '美国', '巴西', '日本'],
     multiArray: [
@@ -240,7 +241,7 @@
   }
 
   const onDateChange = (e: UniPickerChangeEvent) => {
-    data.datePickerValue = e.detail.value as string
+    data.datePickerValue = e.detail.value.split('/').join('-')
   }
 
   const onTimeChange = (e: UniPickerChangeEvent) => {
@@ -251,7 +252,7 @@
     data.formData = e.detail.value
 
     // 仅测试
-    data.testVerifySubmit = (e.type == 'submit' && (e.target?.tagName ?? '') == "FORM")
+    data.testVerifySubmit = (e.type == 'submit' && e.target?.uniTagName == "FORM")
   }
 
   const onFormReset = (e: UniFormResetEvent) => {
@@ -259,7 +260,11 @@
     data.timeZoneIndex = 0
 
     // 仅测试
-    data.testVerifyReset = (e.type == 'reset' && (e.target?.tagName ?? '') == "FORM")
+    data.testVerifyReset = (e.type == 'reset' && e.target?.uniTagName == "FORM")
+  }
+
+  const onFormDisabledChange = (e: UniSwitchChangeEvent) => {
+    data.formDisabled = e.detail.value
   }
 
   defineExpose({
@@ -268,6 +273,10 @@
 </script>
 
 <style>
+  page {
+    padding: 15px;
+}
+
   .scroll-view {
     flex: 1;
   }
@@ -288,10 +297,12 @@
   .title {
     margin-bottom: 10px;
     opacity: 0.8;
+    color: var(--text-color, #333333);
   }
 
   .picker-title {
     opacity: 0.8;
+    color: var(--text-color, #333333);
   }
 
   .picker {
@@ -316,6 +327,7 @@
   .picker-view-text {
     line-height: 50px;
     text-align: center;
+    color: var(--text-color, #333333);
   }
 
   .btn {
@@ -332,19 +344,58 @@
 
   .result {
     margin-top: 30px;
+    color: var(--text-color, #333333);
+  }
+
+  .comment-textarea,
+  .textarea {
+    color: #333333;
+    background-color: #ffffff;
+  }
+
+  .comment-textarea {
+    padding: 10px;
   }
 
   .textarea {
     margin-top: 5px;
     padding: 5px;
-    background-color: #fff;
+  }
+
+  .form-input {
+    color: #333333;
+    background-color: #ffffff;
+  }
+
+  .form-text {
+    color: var(--text-color, #333333);
+  }
+
+  .form-switch {
+    margin-left: 15px;
+  }
+
+  .form-switch-tip {
+    margin-left: 10px;
+    font-size: 12px;
+    color: #8f8f94;
   }
 
   .uni-picker-select-value {
     height: 41px;
     padding: 0 13px;
     font-size: 14px;
-    background: var(--list-background-color,#ffffff);
+    color: var(--text-color, #333333);
+    background-color: var(--list-background-color,#ffffff);
     justify-content: center;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .comment-textarea,
+    .textarea,
+    .form-input {
+      color: #ffffff;
+      background-color: #2d2d2d;
+    }
   }
 </style>

@@ -1,11 +1,8 @@
 <template>
-  <!-- #ifdef APP && !VUE3-VAPOR -->
-  <scroll-view style="flex: 1;">
-  <!-- #endif -->
     <page-head title="rich-text-highlight"></page-head>
     <page-intro content="本页用于测试 rich-text 手动选择文本时，高亮背景色、操作手柄色与文字颜色、文字背景色相同或交叉组合时的显示效果。"></page-intro>
     <!-- #ifdef APP-ANDROID || (APP-HARMONY && VUE3-VAPOR) || (APP-IOS && VUE3-VAPOR) -->
-    <enum-data title="设置mode（iOS和鸿蒙平台仅蒸汽模式支持，默认值为web）" :items="modeItemTypes" @change="onModeChange"></enum-data>
+    <enum-data-checkbox title="设置mode（app平台 蒸汽模式支持）" :items="modeItemTypes" @change="onModeChange"></enum-data-checkbox>
     <!-- #endif -->
     <view class="uni-padding-wrap uni-common-mt">
       <view class="toolbar">
@@ -35,13 +32,10 @@
         <text class="legend-text">4. 切换 web/native mode 后重复手动划选，比较不同渲染模式的覆盖效果。</text>
       </view>
     </view>
-  <!-- #ifdef APP && !VUE3-VAPOR -->
-  </scroll-view>
-  <!-- #endif -->
 </template>
 
-<script setup lang="uts">
-  import { ItemType } from '@/components/enum-data/enum-data-types';
+<script setup lang="ts">
+  import { ItemType } from '@/components/enum-data-checkbox/enum-data-checkbox-types';
 
   type DataType = {
     mode : string,
@@ -195,7 +189,7 @@
 <style>
   .toolbar {
     padding: 12px;
-    background-color: #ffffff;
+    background-color: var(--list-background-color, #ffffff);
     border-radius: 8px;
   }
 
@@ -208,7 +202,7 @@
 
   .toolbar-label {
     font-size: 14px;
-    color: #333333;
+    color: var(--text-color, #333333);
   }
 
   .color-reference {
@@ -221,7 +215,7 @@
     margin-right: 12px;
     margin-bottom: 4px;
     font-size: 13px;
-    color: #555555;
+    color: var(--text-color, #555555);
     line-height: 20px;
   }
 
@@ -245,7 +239,7 @@
 
   .tip-text {
     font-size: 13px;
-    color: #666666;
+    color: var(--active-color, #666666);
     line-height: 20px;
   }
 
@@ -262,18 +256,19 @@
   .rich-text-content {
     width: 100%;
     min-height: 240px;
+    color: #202124;
   }
 
   .legend {
     margin-top: 12px;
     padding: 12px;
-    background-color: #ffffff;
+    background-color: var(--list-background-color, #ffffff);
     border-radius: 8px;
   }
 
   .legend-text {
     font-size: 13px;
-    color: #555555;
+    color: var(--text-color, #555555);
     line-height: 22px;
   }
 </style>

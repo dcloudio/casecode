@@ -1,10 +1,8 @@
 <template>
-  <view style="flex: 1;">
-    <text style="text-align: center;">测试页面 2</text>
-  </view>
+  <text style="text-align: center;" >测试页面 2</text>
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
 
   type DataType = {
     page : number;
@@ -17,7 +15,3 @@
   defineExpose({data})
 
 </script>
-
-<style>
-
-</style>

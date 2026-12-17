@@ -1,15 +1,15 @@
 <template>
 	<uni-tab style="flex: 1" :active-index="activeIndex" :tab-content-height-full="tabContentHeightFull" @change="handleChange">
-		<uni-tab-content>
+		<uni-tab-content :style="tabContentStyle">
 			<tabContent1 />
 		</uni-tab-content>
-		<uni-tab-content>
+		<uni-tab-content :style="tabContentStyle">
 			<tabContent2 />
 		</uni-tab-content>
-		<uni-tab-content>
+		<uni-tab-content :style="tabContentStyle">
 			<tabContent3 />
 		</uni-tab-content>
-		<uni-tab-content>
+		<uni-tab-content :style="tabContentStyle">
 			<tabContent4 />
 		</uni-tab-content>
 
@@ -25,7 +25,12 @@
 			<uni-tab-midbutton :width="60" :height="60">
 				<view class="mid-button-shell">
 					<view class="mid-button-core" hover-class="mid-button-core-hover" :hover-stop-propagation="true"
-						@click="handleMidButtonClick">
+						@click="handleMidButtonClick"
+						<!-- #ifdef WEB -->
+						:tabindex="'0'"
+						@keydown="onMidButtonKeydown"
+						<!-- #endif -->
+					>
 						<text class="mid-button-plus">+</text>
 						<text class="mid-button-label">发布</text>
 					</view>
@@ -43,7 +48,7 @@
 	</uni-tab>
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
 	import tabContent1 from './tab-content1.uvue'
 	import tabContent2 from './tab-content2.uvue'
 	import tabContent3 from './tab-content3.uvue'
@@ -52,8 +57,12 @@
 	const activeIndex = ref<number>(0)
 	const midButtonClickCount = ref<number>(0)
 	let tabContentHeightFull = false
-	// #ifdef MP
+	// #ifdef MP-WEIXIN
 	tabContentHeightFull = true
+	// #endif
+	let tabContentStyle = ''
+	// #ifdef MP-ALIPAY
+	tabContentStyle = 'flex: 1; min-height: 0px;'
 	// #endif
 
 	function handleChange(index : number) : void {
@@ -81,9 +90,22 @@
 			icon: 'none'
 		})
 	}
+
+	// #ifdef WEB
+	function onMidButtonKeydown(event : KeyboardEvent) : void {
+		const key = event.key as string
+		if (key == 'Enter' || key == ' ') {
+			event.preventDefault()
+			handleMidButtonClick()
+		}
+	}
+	// #endif
 </script>
 
 <style>
+	page{
+		padding: 0px;
+	}
 	.tab-icon-image {
 		width: 24px;
 		height: 24px;
@@ -116,6 +138,9 @@
 		justify-content: center;
 		align-items: center;
 		/* box-shadow: 0px 6px 16px rgba(255, 122, 24, 0.22); */
+		/* #ifdef WEB */
+		cursor: pointer;
+		/* #endif */
 	}
 
 	.mid-button-core-hover {

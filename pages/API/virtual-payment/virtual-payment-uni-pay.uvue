@@ -1,12 +1,12 @@
 <template>
-  <view class="content">
     <view class="uni-list">
-      <radio-group @change="applePriceChange">
-        <view class="uni-list-cell" v-for="(item, index) in productList" :key="index">
-          <radio :value="item['product_id']" :checked="product_id == item['product_id']" />
-          <view class="price" @click="applePriceClick(item)">{{item['title']}} {{item['goods_price']}}元</view>
-        </view>
-      </radio-group>
+      <enum-data-checkbox
+        :model-value="product_id"
+        :items="productOptions"
+        mode="list"
+        :show-toast="false"
+        @change="applePriceChange"
+      />
     </view>
     <view class="uni-padding-wrap">
       <button class="button btn-pay" @click="createOrder" :loading="loading" :disabled="disabled">立即支付</button>
@@ -16,10 +16,14 @@
     <uni-pay ref="payRef" :debug="true" :adpid="adpid"
       return-url="/pages/API/request-payment/request-payment/order-detail" @mounted="onMounted" @success="onSuccess"
       @fail="onFail" @cancel="onCancel"></uni-pay>
-  </view>
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
+  const productOptions = computed(() => productList.value.map((item : UTSJSONObject) => ({
+    value: item['product_id'] as string,
+    text: `${item['title']} ${item['goods_price']}元`
+  })))
+
 
   const order_no = ref("") // 业务系统订单号（即你自己业务系统的订单表的订单号）
   const out_trade_no = ref("") // 插件支付单号
@@ -131,8 +135,8 @@
     let productInfo : UTSJSONObject = productList.value.find((item : UTSJSONObject) : boolean => {
       return item['product_id'] == product_id.value;
     }) || {};
-    let buy_quantity = productInfo.getNumber('buy_quantity') || 1;
-    let goods_price = productInfo.getNumber('goods_price') || 1;
+    let buy_quantity = (productInfo.buy_quantity as number) || 1;
+    let goods_price = (productInfo.goods_price as number) || 1;
     let product_type = productInfo['product_type'];
     // 发起支付
     if (payRef.value != null) {
@@ -183,31 +187,16 @@
     });
   }
 
-  // 监听-多选框选中的值改变
-  function applePriceChange(e: any) {
-    product_id.value = e.detail.value;
+  // 选择虚拟商品
+  function applePriceChange(value : string) {
+    product_id.value = value;
   }
-
-  function applePriceClick(item : any) {
-    product_id.value = item['product_id'] as string;
-  }
-
-  onLoad(() => {
-
-  })
-
-  onPageShow(() => {
-
-  })
-
-  onUnload(() => { })
 </script>
 
 <style>
-  .content {
+  page {
     padding: 15px;
   }
-
   .button {
     background-color: #007aff;
     color: #ffffff;

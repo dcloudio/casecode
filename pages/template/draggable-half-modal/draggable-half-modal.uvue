@@ -3,9 +3,13 @@
     <text class="tip">半屏弹窗，演示了弹出层内scroll-view滚动到顶时由滚变拖。本效果是通过监听TouchEvent实现，当半屏窗口移动时禁用scroll-view的滚动，避免两者的冲突。</text>
     <button class="bottomButton" @click="switchHalfScreen(true)">打开弹窗</button>
     <view ref="halfScreenRef" class="halfScreen" @touchstart="onHalfTouchStart" @touchmove="onHalfTouchMove"
-      @touchend="onHalfTouchEnd">
+      @touchend="onHalfTouchEnd" @touchcancel="onHalfTouchEnd">
       <view class="halfTitle">半屏弹窗标题</view>
-      <scroll-view ref="halfScrollRef" class="halfScroll" bounces="true" :direction="scrollDirection">
+      <scroll-view ref="halfScrollRef" class="halfScroll" bounces="true" :direction="scrollDirection"
+       <!-- #ifdef MP-ALIPAY -->
+       @touchmove.stop
+       <!-- #endif -->
+      >
         <view v-for="(item,index) in list" :key="index" class="item">
           half screen content-{{item}}
         </view>
@@ -14,7 +18,7 @@
   </view>
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
 /**
  * @description: 支持从底部弹出、可拖拽下滑关闭的半屏弹窗，并处理弹窗拖拽与内部滚动的手势协调。
  * @logic: 点击按钮后弹出半屏窗口；当内部 scroll-view 滚动到顶部时，继续下滑会切换为拖拽半屏窗口，松手后根据位移和速度决定回弹或关闭。
@@ -35,6 +39,16 @@ const halfScreenRef = ref<UniElement | null>(null)
 const halfScrollRef = ref<UniScrollViewElement | null>(null)
 const scrollDirection = ref('vertical')
 
+function getTouchY(touch : Touch) : number {
+  if (touch.screenY > 0) {
+    return touch.screenY
+  }
+  if (touch.clientY > 0) {
+    return touch.clientY
+  }
+  return touch.pageY
+}
+
 function onHalfTouchStart(event : TouchEvent) {
   halfScreenRef.value?.style?.setProperty('transition-duration', 0);
 }
@@ -45,13 +59,14 @@ function onHalfTouchMove(e : TouchEvent) {
   }
   let top : number = halfScrollRef.value?.scrollTop ?? 0;
   let p = e.touches[0];
+  let touchY = getTouchY(p);
   lastY2 = lastY;
-  lastY = p.screenY;
+  lastY = touchY;
   if (top <= 0.01 || halfMove) {
     if (halfScreenY == 0) {
-      halfScreenY = p.screenY;
+      halfScreenY = touchY;
     }
-    let offset = p.screenY - halfScreenY;
+    let offset = touchY - halfScreenY;
     if (offset > 0) {//向下滚动
       halfMove = true;
       // #ifdef APP
@@ -64,7 +79,7 @@ function onHalfTouchMove(e : TouchEvent) {
       halfScreenRef.value?.style?.setProperty('transform', 'translateY(' + offset.toFixed(2) + 'px)');
       halfOffset = offset;
     } else if (halfOffset > 0) {//向上滚动
-      offset = halfScreenY - p.screenY;
+      offset = halfScreenY - touchY;
       if (offset > halfOffset) {
         offset = 0;
         halfMove = false;
@@ -207,11 +222,11 @@ onBackPress((): boolean => {
 
   .page {
     flex: 1;
-    background-color: darkgrey;
   }
 
   .tip {
-    margin: 10px
+    margin: 10px;
+    color: var(--text-color, #333333);
   }
 
   .bottomButton {
@@ -233,22 +248,25 @@ onBackPress((): boolean => {
     transition-property: top;
     transition-duration: 0ms;
     visibility: hidden;
+    background-color: var(--list-background-color, #ffffff);
+    border-radius: 10px 10px 0 0;
   }
 
   .halfTitle {
     align-items: center;
     justify-content: center;
     height: 48px;
-    background-color: ghostwhite;
-    border-radius: 10px 10px 0 0;
+    background-color: var(--active-background-color, ghostwhite);
+    color: var(--text-color, #333333);
   }
 
   .halfScroll {
-    background-color: white;
+    background-color: var(--list-background-color, #ffffff);
     flex: 1;
   }
 
   .item {
     height: 100px;
+    color: var(--text-color, #333333);
   }
 </style>

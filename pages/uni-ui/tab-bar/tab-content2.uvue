@@ -6,7 +6,7 @@
 	</view>
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
 import { inject, ref } from 'vue'
 import { Ref } from 'vue'
 
@@ -22,19 +22,17 @@ const activeIndex = inject<Ref<number>>('uniTabBarCurrentIndex', ref(0))
 	width: 100%;
 	height: 100%;
 	padding: 20px;
-	background-color: #fff5f5;
 }
 
 .page-title {
 	font-size: 28px;
 	font-weight: bold;
-	color: #333;
 	margin-bottom: 20px;
 }
 
 .page-text {
-	font-size: 16px;
-	color: #666;
+	color: #888;
 	margin-bottom: 10px;
 }
+
 </style>

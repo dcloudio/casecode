@@ -1,10 +1,10 @@
 const platformInfo = process.env.uniTestPlatformInfo.toLocaleLowerCase()
 const isMP = platformInfo.startsWith('mp')
 const isAppWebView = process.env.UNI_AUTOMATOR_APP_WEBVIEW == 'true'
-const isDom2 = process.env.UNI_APP_X_DOM2 === "true"
+const isVapor = process.env.UNI_APP_X_DOM2 === "true"
 
 describe('input-performance', () => {
-  if (isAppWebView || !isDom2 || isMP) {
+  if (isAppWebView || !isVapor || isMP) {
   	it('skip', () => {
       expect(1).toBe(1)
     })
@@ -15,6 +15,7 @@ describe('input-performance', () => {
   beforeAll(async () => {
     page = await program.reLaunch('/pages/component/input/input-performance')
     await page.waitFor('view');
+    await page.setData({ autoData: { showFps: false } });
   });
 
   // 测试页面加载速度及 placeholder 字体大小是否正常 issue/26417

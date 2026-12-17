@@ -1,5 +1,5 @@
 <template>
-  <view>
+  <view class="external-link-page">
     <!-- #ifdef APP -->
     <button class="button" @click="openSchema('https://uniapp.dcloud.io/uni-app-x')">使用外部浏览器打开指定URL</button>
     <!-- #endif -->
@@ -30,16 +30,22 @@
   </view>
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
   /**
    * @description: 演示通过统一入口唤起浏览器、应用商店、地图应用和自定义协议链接。
    * @logic: 根据不同平台展示对应按钮，点击后调用 `openSchema` 打开目标链接、应用商店页面或地图坐标。
    * @optimization: 把不同平台的跳转入口收敛到同一个 `openSchema` 调用，减少平台分支下的重复跳转逻辑。
    */
+// #ifndef MP
 import { openSchema } from '@/uni_modules/uts-openSchema'
+// #endif
 </script>
 
 <style>
+  .external-link-page {
+    --external-link-text-color: #7A7E83;
+  }
+
   .button {
     margin: 15px;
   }
@@ -47,8 +53,14 @@ import { openSchema } from '@/uni_modules/uts-openSchema'
     padding: 8px;
   }
   .link {
-    color: #7A7E83;
+    color: var(--external-link-text-color, #7A7E83);
     font-size: 14px;
     line-height: 20px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .external-link-page {
+      --external-link-text-color: #a0a0a0;
+    }
   }
 </style>

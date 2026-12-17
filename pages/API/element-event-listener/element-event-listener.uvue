@@ -21,7 +21,7 @@
 	</view>
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
 	type EventListenerData = {
 		supportText: string;
 		listenerStatusText: string;
@@ -119,12 +119,12 @@
 	.title {
 		font-size: 18px;
 		font-weight: bold;
-		color: #222222;
+		color: var(--event-title-color, #222222);
 	}
 
 	.desc {
 		margin-top: 10px;
-		color: #666666;
+		color: var(--event-desc-color, #666666);
 		line-height: 22px;
 	}
 
@@ -149,12 +149,12 @@
 		margin-top: 16px;
 		padding: 12px;
 		border-radius: 10px;
-		background-color: #f5f7fa;
+		background-color: var(--event-panel-background, #f5f7fa);
 	}
 
 	.panel-text {
 		margin-top: 6px;
-		color: #333333;
+		color: var(--event-panel-text-color, #333333);
 	}
 
 	.button {
@@ -169,5 +169,14 @@
 		color: #ffffff;
 		padding: 10px 5px;
 		margin-top: 15px;
+	}
+
+	@media (prefers-color-scheme: dark) {
+		.page {
+			--event-title-color: #ffffff;
+			--event-desc-color: #a0a0a0;
+			--event-panel-background: #2d2d2d;
+			--event-panel-text-color: #ffffff;
+		}
 	}
 </style>

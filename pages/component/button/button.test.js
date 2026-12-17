@@ -1,7 +1,9 @@
+jest.setTimeout(30000)
+
 const platformInfo = process.env.uniTestPlatformInfo.toLocaleLowerCase()
 const isWeb = platformInfo.startsWith('web')
 const isMP = platformInfo.startsWith('mp')
-const isDom2 = process.env.UNI_APP_X_DOM2 === "true"
+const isVapor = process.env.UNI_APP_X_DOM2 === "true"
 const isAndroid = platformInfo.startsWith('android')
 const isIos = platformInfo.startsWith('ios')
 const isHarmony = platformInfo.startsWith('harmony')
@@ -65,6 +67,7 @@ describe('Button.uvue', () => {
     const textBtn = await page.$('.btn')
     expect(await textBtn.text()).toEqual('uni-app-x')
     await setPageData({text: 'uni-app-x button'})
+    await page.waitFor(100)
     expect(await textBtn.text()).toEqual('uni-app-x button')
   })
 
@@ -107,7 +110,14 @@ describe('Button.uvue', () => {
   it("setbuttonEmpty", async () => {
     const textBtn = await page.$('.btn')
     await setPageData({text: ''})
+    await page.waitFor(100)
     expect(await textBtn.text()).toEqual('')
+  })
+
+  it('hover attributes', async () => {
+    const el = await page.$('#testButton')
+    expect(await el.attribute('hover-stop-propagation')).toBeTruthy()
+    expect(await el.attribute('hover-start-time')).toBe('100')
   })
 
   // 自定义button和默认button来回切换截图对比
@@ -192,7 +202,7 @@ describe('Buttonstatus.uvue', () => {
   })
 
   test('loading-class', async () => {
-    if (!isDom2 || isMP) {
+    if (!isVapor || isMP) {
       expect(1).toBe(1)
       return
     }
@@ -221,7 +231,7 @@ describe('Buttonstatus.uvue', () => {
       const rect = await page.callMethod('getHoverButtonRect')
       const tapPoint = {
         x: Math.round(rect.left + rect.width / 2.0),
-        y: Math.round(rect.y + rect.height - (isDom2 ? 20 : 10))
+        y: Math.round(rect.y + rect.height - (isVapor ? 20 : 10))
       }
       console.log('button rect', rect)
       console.log('button tap point', tapPoint)
@@ -231,12 +241,24 @@ describe('Buttonstatus.uvue', () => {
         duration: 300
       })
     } else {
+      if (isWeb) {
+        // web vapor 因为调整页面滚动容器的原因，导致截长图时需要调整页面布局，此时会丢失hover状态
+        // 所以改为调整滚动位置把hover按钮露出，只截当前屏内容
+        screenShotOptions.fullPage = false
+        await program.pageScrollTo(100)
+        await page.waitFor(1000)
+      }
       await btn.longpress()
     }
     await page.waitFor(400)
     const image = await program.screenshot(screenShotOptions);
     expect(image).toSaveImageSnapshot({customSnapshotIdentifier() {
       return 'buttonstatus-button-hover-class-default-value'
-    }});
+    }
+    });
+    if (isWeb) {
+        // reset screenShotOptions
+        screenShotOptions.fullPage = true
+      }
   })
 })

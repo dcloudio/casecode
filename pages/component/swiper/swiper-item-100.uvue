@@ -1,7 +1,11 @@
 <template>
   <view class="swiper-list">
     <scroll-view ref="tabScroll" class="swiper-tabs" direction="horizontal" :show-scrollbar="false">
-      <view class="flex-row">
+      <view class="flex-dir-row self-flex-start
+      <!-- #ifdef (WEB && VUE3-VAPOR) -->
+      swiper-tabs-content
+      <!-- #endif -->
+       ">
         <text ref="swipertab" class="swiper-tabs-item"
           :class="swiperIndex==index ? 'swiper-tabs-item-active' : ''" v-for="(item, index) in swiperList" :key="index"
           @click="onTabClick(index)">
@@ -187,21 +191,30 @@ insPage.onRenderChange(({ duration }) => {
 </script>
 
 <style>
+  .flex-dir-row {
+    flex-direction: row;
+  }
+
+  .self-flex-start {
+    align-self: flex-start;
+  }
+
   .flex-row {
     flex-direction: row;
     align-self: flex-start;
   }
 
   .swiper-list {
+    --swiper-tab-text-color: #555;
     flex: 1;
   }
 
   .swiper-tabs {
-    background-color: #ffffff;
+    background-color: var(--list-background-color, #ffffff);
   }
 
   .swiper-tabs-item {
-    color: #555;
+    color: var(--swiper-tab-text-color, #555);
     font-size: 16px;
     padding: 12px 25px;
     /* white-space: nowrap; */
@@ -230,5 +243,19 @@ insPage.onRenderChange(({ duration }) => {
   .swiper-item-text {
     font-size: 72px;
     font-weight: bold;
+    color: var(--text-color, #333333);
   }
+
+  @media (prefers-color-scheme: dark) {
+    .swiper-list {
+      --swiper-tab-text-color: #ffffff;
+    }
+  }
+
+  /* #ifdef WEB && VUE3-VAPOR */
+  /* Flex 兼容性算法: https://github.com/w3c/csswg-drafts/issues/8884 */
+  .swiper-tabs-content {
+    overflow: visible;
+  }
+  /* #endif */
 </style>

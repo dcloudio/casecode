@@ -1,3 +1,5 @@
+jest.setTimeout(30000)
+
 const platformInfo = process.env.uniTestPlatformInfo.toLocaleLowerCase()
 const isAndroid = platformInfo.startsWith('android')
 const isMP = platformInfo.startsWith('mp')
@@ -5,7 +7,7 @@ const isWeb = platformInfo.startsWith('web')
 const isHarmony = platformInfo.startsWith('harmony')
 const isIOS = platformInfo.startsWith('ios')
 const isAppWebView = process.env.UNI_AUTOMATOR_APP_WEBVIEW == 'true'
-const isDom2 = process.env.UNI_APP_X_DOM2 === "true"
+const isVapor = process.env.UNI_APP_X_DOM2 === "true"
 
 const PAGE_PATH = '/pages/component/rich-text/rich-text-complex'
 
@@ -111,7 +113,7 @@ describe('rich-text-complex', () => {
     await testItemClickEvent()
   })
 
-  if ((isAndroid || (isHarmony && isDom2)) && !isAppWebView) {
+  if ((isAndroid || (isHarmony && isVapor)) && !isAppWebView) {
     it("rich-text-native", async () => {
       await setPageData({
         mode: 'native'
@@ -134,7 +136,7 @@ describe('rich-text-complex', () => {
   }
 
   // TODO: dom1 仅iOS支持rich-text组件响应自身click和父链的click事件，dom2 目前通道有问题，暂时屏蔽
-  if (isDom2) {
+  if (isVapor) {
     return
   }
 

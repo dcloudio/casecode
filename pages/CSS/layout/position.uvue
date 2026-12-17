@@ -1,7 +1,4 @@
 <template>
-  <!-- #ifdef APP && !VUE3-VAPOR -->
-  <scroll-view style="flex: 1">
-  <!-- #endif -->
     <view style="flex-grow: 1">
       <view class="common-box">
         <view>
@@ -143,7 +140,7 @@
         <text class="uni-subtitle-text">position: relative 和 position: absolute</text>
         <view class="position-test-box">
           <scroll-view class="scroll-view-common" style="position: relative; top: 20px; left: 20px; background-color: cyan;">
-            <text>relative</text>
+            <text class="cyan-text">relative</text>
           </scroll-view>
           <scroll-view class="scroll-view-common" style="position: absolute; top: 65px; left: 65px; background-color: green;">
             <text>absolute</text>
@@ -194,10 +191,11 @@
 
       <view class="uni-common-mt uni-common-mb">
         <text class="uni-tips">第一个枚举值，'' (空字符串) - 空值情况</text>
-        <enum-data :items="positionEnum" title="position 枚举值" @change="radioChangePosition" :compact="true"></enum-data>
+        <enum-data-checkbox :items="positionEnum" title="position 枚举值" @change="radioChangePosition" :compact="true"></enum-data-checkbox>
         <input-data :defaultValue="data.position" title="position 自定义值" type="text" @confirm="inputChangePosition"></input-data>
       </view>
 
+      <!-- #ifndef MP-ALIPAY -->
       <view class="uni-common-mb">
         <text>native-view组件: position: relative 和 position: absolute</text>
         <view class="position-test-box">
@@ -205,15 +203,12 @@
           <test-native-view class="scroll-view-common" style="position: absolute; top: 65px; left: 65px; background-color: green;"></test-native-view>
         </view>
       </view>
+      <!-- #endif -->
     </view>
-  <!-- #ifdef APP && !VUE3-VAPOR -->
-  </scroll-view>
-  <!-- #endif -->
-
 </template>
 
-<script setup lang="uts">
-  import { ItemType } from '@/components/enum-data/enum-data-types'
+<script setup lang="ts">
+  import { ItemType } from '@/components/enum-data-checkbox/enum-data-checkbox-types'
 
   const positionEnum : ItemType[] = [
     { value: 0, name: '' },
@@ -410,5 +405,9 @@
   .scroll-view-common {
     width: 80px;
     height: 60px;
+  }
+
+  .cyan-text {
+    color: #1a1a1a;
   }
 </style>

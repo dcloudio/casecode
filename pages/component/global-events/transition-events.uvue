@@ -2,7 +2,14 @@
   <!-- #ifdef APP -->
   <scroll-view style="flex:1;" v-if="isShow">
   <!-- #endif -->
+    <!-- #ifdef MP-ALIPAY -->
+    <view class="transition-transform" id="transition-transform" @transitionend="onEnd">
+      <image style="width: 100%; height: 100%" src="/static/test-image/logo.png"></image>
+    </view>
+    <!-- #endif -->
+    <!-- #ifndef MP-ALIPAY -->
     <image class="transition-transform" id="transition-transform" @transitionend="onEnd" src="/static/test-image/logo.png"></image>
+    <!-- #endif -->
     <text class="adjust">对图片设置transform进行旋转，在旋转完成的transitionend事件后，继续旋转</text>
     <button class="adjust" @click="switchBtn">{{buttonValue}}</button>
   <!-- #ifdef APP -->
@@ -10,7 +17,7 @@
   <!-- #endif -->
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
 
 type DataType = {
   onTransitionEndTriggr: boolean,

@@ -5,7 +5,7 @@
     </list-item>
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
   /**
    * @description: 作为自定义下拉刷新页面的刷新指示器子组件，负责展示不同刷新状态下的图标与文案。
    * @logic: 组件根据父页面传入的刷新状态，切换对应的提示文本和刷新动画展示。
@@ -24,6 +24,7 @@
 
 <style>
   .refresh-box {
+    --refresh-box-text-color: #888;
     justify-content: center;
     align-items: center;
     flex-direction: row;
@@ -37,7 +38,13 @@
   }
 
   .tip-text {
-    color: #888;
+    color: var(--refresh-box-text-color, #888);
     font-size: 12px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .refresh-box {
+      --refresh-box-text-color: #a0a0a0;
+    }
   }
 </style>

@@ -1,7 +1,4 @@
 <template>
-  <!-- #ifdef APP && !VUE3-VAPOR -->
-  <scroll-view style="flex: 1">
-  <!-- #endif -->
     <view style="flex-grow: 1;">
       <view style="padding: 0 10px; background-color: gray;justify-content: center;">
         <view class="margin-bottom-10">
@@ -52,7 +49,21 @@
           <text class="font-size-20" style="text-overflow: ellipsis; width: 100px;" :max-lines="2">{{data.multiLineText}}</text>
           <!-- #endif -->
         </view>
-
+        <view class="margin-bottom-10">
+          <text class="font-weight-bold">定宽半字边界测试（宽200px）</text>
+          <view class="margin-bottom-10">
+            <text class="font-weight-bold">单行</text>
+            <text class="font-size-20" style="width: 200px;text-overflow: clip;white-space: nowrap;">{{data.multiLineText}}</text>
+            <text style="color:#dbd9d9;">拍平版本</text>
+            <text class="font-size-20" style="width: 200px;text-overflow: clip;white-space: nowrap;" flatten>{{data.multiLineText}}</text>
+          </view>
+          <view class="margin-bottom-10">
+            <text class="font-weight-bold">多行</text>
+            <text class="font-size-20" style="width: 200px;text-overflow: clip;">{{data.multiLineText}}</text>
+            <text style="color:#dbd9d9;">拍平版本</text>
+            <text class="font-size-20" style="width: 200px;text-overflow: clip;" flatten>{{data.multiLineText}}</text>
+          </view>
+        </view>
 
         <view class="margin-bottom-10 uni-common-mt">
           <text class="uni-title-text">setProperty 设置与 getPropertyValue 获取</text>
@@ -82,18 +93,15 @@
 
         <view class="uni-common-mt uni-common-mb">
             <text class="uni-tips">第一个枚举值，'' (空字符串) - 空值情况</text>
-            <enum-data :items="textOverflowEnum" title="text-overflow 枚举值" @change="radioChangeTextOverflow" :compact="true"></enum-data>
+            <enum-data-checkbox :items="textOverflowEnum" title="text-overflow 枚举值" @change="radioChangeTextOverflow" :compact="true"></enum-data-checkbox>
             <input-data :defaultValue="data.textOverflow" title="text-overflow 自定义值" type="text" @confirm="inputChangeTextOverflow"></input-data>
         </view>
       </view>
     </view>
-  <!-- #ifdef APP && !VUE3-VAPOR -->
-  </scroll-view>
-  <!-- #endif -->
 </template>
 
-<script setup lang="uts">
-  import { ItemType } from '@/components/enum-data/enum-data-types'
+<script setup lang="ts">
+  import { ItemType } from '@/components/enum-data-checkbox/enum-data-checkbox-types'
 
   const data = reactive({
     multiLineText: 'HBuilderX，轻巧、极速，极客编辑器；uni-app x，终极跨平台方案；uts，大一统语言',

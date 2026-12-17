@@ -1,5 +1,4 @@
 <template>
-  <view class="swiper-list">
     <scroll-view ref="tabScroll" class="swiper-tabs" direction="horizontal" :show-scrollbar="false">
       <view class="flex-row">
         <text :ref="setSwiperTabRef" class="swiper-tabs-item"
@@ -32,10 +31,9 @@
           :foreColor="sliderBlockColor" :block-size="sliderBlockSize" track-active-class="track-active-class" track-class="track-class" thumb-class="thumb-class"/>
       </swiper-item>
     </swiper>
-  </view>
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
   type SwiperTabsItem = {
     x : number,
     w : number
@@ -256,11 +254,11 @@
   }
 
   .swiper-tabs {
-    background-color: #ffffff;
+    background-color: var(--list-background-color, #ffffff);
   }
 
   .swiper-tabs-item {
-    color: #555;
+    color: var(--text-color, #555);
     font-size: 16px;
     padding: 12px 25px;
     white-space: nowrap;

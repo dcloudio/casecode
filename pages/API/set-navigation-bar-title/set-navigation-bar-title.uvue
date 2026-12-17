@@ -7,8 +7,7 @@
     <button @tap="setNavigationBarLongTitle" class="uni-btn">
       设置超长标题
     </button>
-    <!-- #ifndef VUE3-VAPOR -->
-    <!-- #ifdef APP-HARMONY -->
+    <!-- #ifdef (APP-HARMONY && !VUE3-VAPOR) || WEB || MP -->
     <button @tap="showNavigationBarLoading" class="uni-btn">
       设置标题 loading
     </button>
@@ -16,15 +15,20 @@
       隐藏标题 loading
     </button>
     <!-- #endif -->
-    <!-- #endif -->
   </view>
 </template>
 
-<script setup lang="uts">
-  import { state, setLifeCycleNum } from '@/store/index.uts'
+<script setup lang="ts">
+  import { state, setLifeCycleNum } from '@/store/index.ts'
 
   const newTitle = ref('new title')
   const longTitle = ref('long title long title long title long title long title long title long title long title long title long title')
+  const navigationBarLoadingCallback = reactive({
+    showSuccess: false,
+    showComplete: false,
+    hideSuccess: false,
+    hideComplete: false
+  })
 
   // 自动化测试
   const getLifeCycleNum = () : number => {
@@ -36,17 +40,17 @@
     setLifeCycleNum(num)
   }
 
-  // #ifdef APP-HARMONY
+  // #ifdef (APP-HARMONY && !VUE3-VAPOR) || WEB || MP
   const showNavigationBarLoading = () => {
     uni.showNavigationBarLoading({
       success: () => {
-        console.log('showNavigationBarLoading success')
+        navigationBarLoadingCallback.showSuccess = true
       },
       fail: () => {
-        console.log('showNavigationBarLoading fail')
+        navigationBarLoadingCallback.showSuccess = false
       },
       complete: () => {
-        console.log('showNavigationBarLoading complete')
+        navigationBarLoadingCallback.showComplete = true
       }
     })
   }
@@ -54,13 +58,13 @@
   const hideNavigationBarLoading = () => {
     uni.hideNavigationBarLoading({
       success: () => {
-        console.log('hideNavigationBarLoading success')
+        navigationBarLoadingCallback.hideSuccess = true
       },
       fail: () => {
-        console.log('hideNavigationBarLoading fail')
+        navigationBarLoadingCallback.hideSuccess = false
       },
       complete: () => {
-        console.log('hideNavigationBarLoading complete')
+        navigationBarLoadingCallback.hideComplete = true
       }
     })
   }
@@ -103,6 +107,11 @@
     getLifeCycleNum,
     setLifeCycleNum: setLifeCycleNumFunc,
     setNavigationBarNewTitle,
-    setNavigationBarLongTitle
+    setNavigationBarLongTitle,
+    navigationBarLoadingCallback,
+    // #ifdef (APP-HARMONY && !VUE3-VAPOR) || WEB || MP
+    showNavigationBarLoading,
+    hideNavigationBarLoading
+    // #endif
   })
 </script>

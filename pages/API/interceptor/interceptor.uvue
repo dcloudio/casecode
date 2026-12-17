@@ -1,5 +1,4 @@
 <template>
-  <view style="flex: 1">
     <button @click="addInterceptor">添加路由拦截器</button>
     <button @click="removeInterceptor">移除路由拦截器</button>
     <text>点击下方按钮{{ msg }}</text>
@@ -13,10 +12,9 @@
     <button @click="addSwitchTabInterceptor">添加switchTab拦截器</button>
     <button @click="removeSwitchTabInterceptor">移除switchTab拦截器</button>
     <button @click="switchTab">switchTab API</button>
-  </view>
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
   const navigateToInterceptor = {
     invoke: function (options : NavigateToOptions) {
       console.log('拦截 navigateTo 接口传入参数为：', options)
@@ -127,8 +125,8 @@
 
   onUnload(() => {
     // 移除 navigateTo 所有拦截器
-    uni.removeInterceptor('navigateTo')
-    uni.removeInterceptor('switchTab')
+    uni.removeInterceptor('navigateTo', navigateToInterceptor)
+    uni.removeInterceptor('switchTab', switchTabInterceptor)
   })
 
   defineExpose({

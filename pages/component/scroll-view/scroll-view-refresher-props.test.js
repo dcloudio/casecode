@@ -69,6 +69,16 @@ describe('scroll-view-refresher-props', () => {
       expect(await page.callMethod('getAndroidOverscrollForTest')).toBe(true)
       expect(await page.callMethod('getRefresherRefreshCountForTest')).toBe(0)
     })
+
+    it('check_android_refresher_color', async () => {
+      await page.callMethod('setAndroidRefresherColorForTest', '#0000ff')
+      await page.waitFor(100)
+
+      expect(await page.callMethod('getAndroidRefresherColorForTest')).toBe('#0000ff')
+
+      const image = await program.screenshot({ fullPage: true })
+      expect(image).toSaveImageSnapshot()
+    })
   }
 
 })

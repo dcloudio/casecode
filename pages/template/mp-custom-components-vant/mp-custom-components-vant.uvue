@@ -14,7 +14,7 @@
     <vant-loading color="#00aaff"></vant-loading>
   </view>
 </template>
-<script setup lang="uts">
+<script setup lang="ts">
   /**
    * @description: 演示 uni-app x 在微信小程序端接入 Vant 自定义组件，并完成基础交互验证。
    * @logic: 页面依次渲染 vant-button、vant-icon、vant-info 和 vant-loading 组件，点击按钮后更新页面状态并弹出提示。

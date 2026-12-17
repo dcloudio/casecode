@@ -6,7 +6,7 @@
 	</view>
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
 	import { createNativeButtonContext } from "@/uni_modules/native-button";
 	const title = ref('组件能力封装示例');
 	const ontap = (e : UniNativeViewEvent) => {

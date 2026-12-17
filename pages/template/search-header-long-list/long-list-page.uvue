@@ -31,7 +31,7 @@
   </list-view>
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
 /**
  * @description: 作为长列表容器页，支持按分类加载插件列表并在触底时继续追加数据。
  * @logic: 页面根据父级传入的分类参数请求列表接口，首次进入按需预加载，滚动到底部后继续分页拉取并更新列表内容。
@@ -94,6 +94,34 @@ function createMockItems(page : number) : ListItem[] {
   return items
 }
 
+/**
+ * 仅简单的按照最后一项进行相邻页去重，此逻辑并不完美，无法处理极端情况（比如新加载的一页都是重复项且还未加载到当前的最后一项）
+ */
+function appendPageItems(items : ListItem[]) {
+  if (items.length == 0) {
+    return
+  }
+
+  if (dataList.value.length == 0) {
+    dataList.value.push(...items)
+    return
+  }
+
+  const lastItem = dataList.value[dataList.value.length - 1]
+  let duplicateIndex = -1
+  for (let i = 0; i < items.length; i++) {
+    if (items[i].plugin_id == lastItem.plugin_id) {
+      duplicateIndex = i
+      break
+    }
+  }
+
+  const appendStartIndex = duplicateIndex >= 0 ? duplicateIndex + 1 : 0
+  if (appendStartIndex < items.length) {
+    dataList.value.push(...items.slice(appendStartIndex))
+  }
+}
+
 function loadMockData(loadComplete : (() => void) | null) {
   if (loadingRef.value || isEnded.value) {
     return
@@ -101,7 +129,7 @@ function loadMockData(loadComplete : (() => void) | null) {
 
   loadingRef.value = true
   const items = createMockItems(currentPage.value)
-  dataList.value.push(...items)
+  appendPageItems(items)
   if (items.length == 0) {
     isEnded.value = true
   } else {
@@ -150,7 +178,7 @@ function loadData(loadComplete : (() => void) | null) {
       if (responseData == null) {
         return
       }
-      dataList.value.push(...responseData.data)
+      appendPageItems(responseData.data)
       if (responseData.data.length == 0) {
         isEnded.value = true
       } else {
@@ -220,13 +248,12 @@ defineExpose({
 <style>
   .list {
     flex: 1;
-    background-color: #ffffff;
   }
 
   .list-item {
     flex-direction: row;
-    margin-top: 10px;
     padding: 10px;
+    background-color: var(--list-background-color, #ffffff);
   }
 
   .list-item-icon {
@@ -243,9 +270,14 @@ defineExpose({
     margin-left: 15px;
   }
 
+  .title {
+    color: var(--text-color, #333333);
+  }
+
   .description-text {
     font-size: 13px;
-    color: #666;
+    color: var(--text-color, #666666);
+    opacity: 0.75;
     line-height: 19px;
   }
 
@@ -287,6 +319,22 @@ defineExpose({
   .loading {
     padding: 30px;
     align-items: center;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .tag-item {
+      background-color: #243a29;
+      color: #9bd3a3;
+    }
+
+    .update-date-text,
+    .update-date-value {
+      color: #b8b8b8;
+    }
+
+    .author {
+      color: #72d572;
+    }
   }
 
   .flex-row {

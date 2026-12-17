@@ -1,5 +1,4 @@
 <template>
-  <view>
     <page-head title="cover-view用于覆盖map、video等原生组件"></page-head>
     <view class="uni-padding-wrap uni-common-mb">
       <text class="uni-subtitle-text">注意：Web和App需正确配置地图SDK的Key才能正常显示地图组件</text>
@@ -9,10 +8,9 @@
       <cover-view class="cover-view"><text>简单的cover-view</text></cover-view>
       <cover-image class="cover-image" src="/static/test-image/logo.png"></cover-image>
     </view>
-  </view>
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
   const showMap = ref(false)
   const latitude = ref(39.909)
   const longitude = ref(116.39742)

@@ -11,10 +11,8 @@
         <text class="hint-item">· 在下方输入框输入 @ 唤起联系人列表</text>
         <text class="hint-item">· 点击联系人即可插入 @提及</text>
         <text class="hint-item">· 删除 @ 后列表会自动收起</text>
-        <view class="animation-switch-row">
-          <text class="animation-switch-text">foot-box 动画</text>
-          <switch :checked="enableFootBoxAnimation" color="#faad14" @change="onAnimationSwitchChange" />
-        </view>
+        <boolean-data :value="enableFootBoxAnimation" title="foot-box 动画"
+          @change="onAnimationSwitchChange"></boolean-data>
       </view>
       <view class="preview-label">
         <text class="preview-label-text"></text>
@@ -75,7 +73,7 @@
 	</view>
 </template>
 
-<script setup>
+<script setup lang="ts">
   import EmojiIcon from './emoji-icon.uvue'
   import KeyboardIcon from './keyboard-icon.uvue'
 
@@ -189,8 +187,8 @@
     }
   }
 
-  function onAnimationSwitchChange(event: UniSwitchChangeEvent) {
-    enableFootBoxAnimation.value = event.detail.value
+  function onAnimationSwitchChange(value : boolean) {
+    enableFootBoxAnimation.value = value
   }
 
   function toggleEmojiList() {
@@ -297,42 +295,52 @@
 
 <style>
 .chat-textarea-box {
+  --chat-page-background: #ededed;
+  --chat-surface-background: #ffffff;
+  --chat-border-color: #ebebeb;
+  --chat-divider-color: #f0f0f0;
+  --chat-item-divider-color: #f5f5f5;
+  --chat-title-color: #1a1a1a;
+  --chat-text-color: #333333;
+  --chat-subtitle-color: #999999;
+  --chat-secondary-color: #666666;
+  --chat-muted-color: #bbbbbb;
+  --chat-foot-background: #f6f6f6;
   flex: 1;
   flex-direction: column;
-  background-color: #ededed;
 }
 
 .chat-header {
   padding: 16px 16px 12px;
-  background-color: #ffffff;
+  background-color: var(--chat-surface-background, #ffffff);
   border-bottom-width: 1px;
   border-bottom-style: solid;
-  border-bottom-color: #ebebeb;
+  border-bottom-color: var(--chat-border-color, #ebebeb);
 }
 
 .chat-title {
   font-size: 17px;
   font-weight: 700;
-  color: #1a1a1a;
+  color: var(--chat-title-color, #1a1a1a);
   line-height: 24px;
 }
 
 .chat-subtitle {
   margin-top: 4px;
   font-size: 13px;
-  color: #999999;
+  color: var(--chat-subtitle-color, #999999);
   line-height: 18px;
 }
 
 .message-area {
   flex: 1;
   padding: 12px 16px;
-  background-color: #ededed;
+  background-color: var(--chat-page-background, #ededed);
 }
 
 .hint-card {
   padding: 14px 16px;
-  background-color: #ffffff;
+  background-color: var(--chat-surface-background, #ffffff);
   border-radius: 10px;
   flex-direction: column;
 }
@@ -340,13 +348,13 @@
 .hint-title {
   font-size: 14px;
   font-weight: 700;
-  color: #333333;
+  color: var(--chat-text-color, #333333);
   margin-bottom: 8px;
 }
 
 .hint-item {
   font-size: 13px;
-  color: #666666;
+  color: var(--chat-secondary-color, #666666);
   line-height: 22px;
 }
 
@@ -355,7 +363,7 @@
   padding-top: 10px;
   border-top-width: 1px;
   border-top-style: solid;
-  border-top-color: #f0f0f0;
+  border-top-color: var(--chat-divider-color, #f0f0f0);
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
@@ -363,7 +371,7 @@
 
 .animation-switch-text {
   font-size: 13px;
-  color: #333333;
+  color: var(--chat-text-color, #333333);
 }
 
 .preview-label {
@@ -373,7 +381,7 @@
 
 .preview-label-text {
   font-size: 12px;
-  color: #bbbbbb;
+  color: var(--chat-muted-color, #bbbbbb);
 }
 
 .user-list-mask {
@@ -392,7 +400,7 @@
   right: 0;
   bottom: 0;
   max-height: 280px;
-  background-color: #ffffff;
+  background-color: var(--chat-surface-background, #ffffff);
   border-top-left-radius: 16px;
   border-top-right-radius: 16px;
   flex-direction: column;
@@ -414,18 +422,18 @@
   padding: 14px 16px 10px;
   border-bottom-width: 1px;
   border-bottom-style: solid;
-  border-bottom-color: #f0f0f0;
+  border-bottom-color: var(--chat-divider-color, #f0f0f0);
 }
 
 .user-list-title {
   font-size: 15px;
   font-weight: 700;
-  color: #333333;
+  color: var(--chat-text-color, #333333);
 }
 
 .user-list-count {
   font-size: 12px;
-  color: #bbbbbb;
+  color: var(--chat-muted-color, #bbbbbb);
 }
 
 .user-list-scroll {
@@ -439,7 +447,7 @@
   padding: 10px 16px;
   border-bottom-width: 1px;
   border-bottom-style: solid;
-  border-bottom-color: #f5f5f5;
+  border-bottom-color: var(--chat-item-divider-color, #f5f5f5);
 }
 
 .user-avatar {
@@ -460,11 +468,11 @@
   flex: 1;
   margin-left: 12px;
   font-size: 15px;
-  color: #333333;
+  color: var(--chat-text-color, #333333);
 }
 
 .foot-box {
-  background-color: #f6f6f6;
+  background-color: var(--chat-foot-background, #f6f6f6);
 }
 
 .foot-box-main {
@@ -479,7 +487,7 @@
   min-height: 44px;
   max-height: 120px;
   padding: 8px 14px;
-  background-color: #ffffff;
+  background-color: var(--chat-surface-background, #ffffff);
   border-radius: 8px;
   flex-direction: row;
   align-items: center;
@@ -489,7 +497,7 @@
   flex: 1;
   min-height: 28px;
   font-size: 15px;
-  color: #333333;
+  color: var(--chat-text-color, #333333);
 }
 
 .emoji-toggle {
@@ -520,7 +528,7 @@
 .emoji-scroll {
   border-top-width: 1px;
   border-top-style: solid;
-  border-top-color: #ebebeb;
+  border-top-color: var(--chat-border-color, #ebebeb);
 }
 
 .emoji-grid {
@@ -555,5 +563,21 @@
   transition-property: height;
   transition-duration: 0.24s;
   transition-timing-function: ease-out;
+}
+
+@media (prefers-color-scheme: dark) {
+  .chat-textarea-box {
+    --chat-page-background: #1a1a1a;
+    --chat-surface-background: #2d2d2d;
+    --chat-border-color: rgba(255, 255, 255, 0.1);
+    --chat-divider-color: rgba(255, 255, 255, 0.1);
+    --chat-item-divider-color: rgba(255, 255, 255, 0.1);
+    --chat-title-color: #ffffff;
+    --chat-text-color: #ffffff;
+    --chat-subtitle-color: #a0a0a0;
+    --chat-secondary-color: #b8b8b8;
+    --chat-muted-color: #a0a0a0;
+    --chat-foot-background: #1f1f1f;
+  }
 }
 </style>

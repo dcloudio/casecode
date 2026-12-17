@@ -1,12 +1,12 @@
+jest.setTimeout(30000)
+
 const platformInfo = process.env.uniTestPlatformInfo.toLocaleLowerCase()
 const isAndroid = platformInfo.startsWith('android')
 const isHarmony = platformInfo.startsWith('harmony')
 const isIOS = platformInfo.startsWith('ios')
 const isMP = platformInfo.startsWith('mp')
 const isWeb = platformInfo.startsWith('web')
-const isDev = process.env.HX_Version.endsWith('-dev')
 const isAppWebView = process.env.UNI_AUTOMATOR_APP_WEBVIEW == 'true'
-const isDom2 = process.env.UNI_APP_X_DOM2 === "true"
 const platformInfos = platformInfo.split(' ');
 const version = parseInt(platformInfos[platformInfos.length - 1]);
 const isApp = isAndroid || isIOS || isHarmony
@@ -162,6 +162,7 @@ describe('component-native-video', () => {
     if (!isIOS) {
       expect(await page.data('data.eventPlay')).toEqual({
         tagName: 'VIDEO',
+        uniTagName: 'VIDEO',
         type: 'play'
       });
     }
@@ -177,6 +178,7 @@ describe('component-native-video', () => {
     if (!isIOS) {
       expect(await page.data('data.eventPause')).toEqual({
         tagName: 'VIDEO',
+        uniTagName: 'VIDEO',
         type: 'pause'
       });
     }
@@ -208,17 +210,23 @@ describe('component-native-video', () => {
     await page.waitFor(500);
     expect(await page.data('data.eventParentTouchstart')).toEqual({
       tagName: 'VIEW',
+      uniTagName: 'VIEW',
       currentTargetTagName: 'VIEW',
+      currentTargetUniTagName: 'VIEW',
       type: 'touchstart'
     });
     expect(await page.data('data.eventParentTouchmove')).toEqual({
       tagName: 'VIEW',
+      uniTagName: 'VIEW',
       currentTargetTagName: 'VIEW',
+      currentTargetUniTagName: 'VIEW',
       type: 'touchmove'
     });
     expect(await page.data('data.eventParentTouchend')).toEqual({
       tagName: 'VIEW',
+      uniTagName: 'VIEW',
       currentTargetTagName: 'VIEW',
+      currentTargetUniTagName: 'VIEW',
       type: 'touchend'
     });
   });
@@ -234,10 +242,12 @@ describe('component-native-video', () => {
         });
         expect(await page.data('data.eventWaiting')).toEqual({
           tagName: 'VIDEO',
+          uniTagName: 'VIDEO',
           type: 'waiting'
         });
         expect(await page.data('data.eventProgress')).toEqual({
           tagName: 'VIDEO',
+          uniTagName: 'VIDEO',
           type: 'progress',
           isBufferedValid: true
         });
@@ -255,6 +265,7 @@ describe('component-native-video', () => {
       });
       expect(await page.data('data.eventFullscreenchange')).toEqual({
         tagName: 'VIDEO',
+        uniTagName: 'VIDEO',
         type: 'fullscreenchange',
         fullScreen: true,
         direction: 'horizontal'
@@ -273,6 +284,7 @@ describe('component-native-video', () => {
         const scale = res2.data.split(' ').at(-1) / 160;
         expect(await page.data('data.eventFullscreenclick')).toEqual({
           tagName: 'VIDEO',
+          uniTagName: 'VIDEO',
           type: 'fullscreenclick',
           screenX: parseInt(height / 2 / scale),
           screenY: parseInt(width / 2 / scale),
@@ -285,6 +297,7 @@ describe('component-native-video', () => {
         });
         expect(await page.data('data.eventControlstoggle')).toEqual({
           tagName: 'VIDEO',
+          uniTagName: 'VIDEO',
           type: 'controlstoggle',
           show: true
         });
@@ -295,6 +308,7 @@ describe('component-native-video', () => {
       await page.waitFor(1000);
       expect(await page.data('data.eventFullscreenchange')).toEqual({
         tagName: 'VIDEO',
+        uniTagName: 'VIDEO',
         type: 'fullscreenchange',
         fullScreen: true,
         direction: 'vertical'
@@ -311,6 +325,7 @@ describe('component-native-video', () => {
         });
         expect(await page.data('data.eventEnded')).toEqual({
           tagName: 'VIDEO',
+          uniTagName: 'VIDEO',
           type: 'ended'
         });
       }
@@ -324,6 +339,7 @@ describe('component-native-video', () => {
         });
         expect(await page.data('data.eventTimeupdate')).toEqual({
           tagName: 'VIDEO',
+          uniTagName: 'VIDEO',
           type: 'timeupdate',
           currentTime,
           duration: 121
@@ -342,6 +358,7 @@ describe('component-native-video', () => {
       });
       const eventError = await page.data('data.eventError')
       expect(eventError.tagName).toEqual('VIDEO')
+      expect(eventError.uniTagName).toEqual('VIDEO')
       expect(eventError.type).toEqual('error')
       if (!isHarmony) {
         expect(eventError.errCode).toEqual(300001)
@@ -440,3 +457,23 @@ describe('component-native-video', () => {
     });
   }
 });
+
+if (isWeb || platformInfo.startsWith('mp-weixin')) {
+  describe('video loadedmetadata', () => {
+    it('test event loadedmetadata', async () => {
+      const page = await program.reLaunch('/pages/component/video/video');
+      await page.$('.video');
+      const deadline = Date.now() + 10000;
+      await page.waitFor(async () => {
+        return (await page.data('data.eventLoadedmetadata')) != null || Date.now() >= deadline;
+      });
+      const event = await page.data('data.eventLoadedmetadata');
+      expect(event).not.toBeNull();
+      expect(event.type).toBe('loadedmetadata');
+      expect(event.width).toBeGreaterThan(0);
+      expect(event.height).toBeGreaterThan(0);
+      expect(event.duration).toBeGreaterThan(0);
+      expect(Number.isFinite(event.duration)).toBe(true);
+    });
+  });
+}

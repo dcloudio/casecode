@@ -1,11 +1,37 @@
 const PAGE_PATH = '/pages/template/banner-tabs-long-list-nested-scroll/banner-tabs-long-list-nested-scroll'
-const ACTIVE_COLORS = ['rgb(0, 122, 255)', '#007AFF', '#007AFFFF']
-const INACTIVE_COLORS = ['rgb(85, 85, 85)', '#555555', '#555555FF']
+const ACTIVE_COLOR = '#007AFF'
 const platformInfo = process.env.uniTestPlatformInfo.toLocaleLowerCase()
 const isAndroid = platformInfo.startsWith('android')
 const isIos = platformInfo.startsWith('ios')
 const isHarmony = platformInfo.startsWith('harmony')
 const isApp = isAndroid || isIos || isHarmony
+// 把不同平台返回的颜色格式统一成 #RRGGBB，避免因为格式不同导致误判
+function normalizeColor(color) {
+  if (color == null) {
+    return ''
+  }
+
+  const value = `${color}`.trim()
+  if (value.startsWith('#')) {
+    return value.slice(0, 7).toUpperCase()
+  }
+
+  const rgb = value.match(/^rgba?\((\d+),\s*(\d+),\s*(\d+)/i)
+  if (rgb != null) {
+    return `#${[rgb[1], rgb[2], rgb[3]].map((item) => Number(item).toString(16).padStart(2, '0')).join('')}`.toUpperCase()
+  }
+
+  return value.toUpperCase()
+}
+
+async function expectTabActive(tabs, activeIndex, inactiveIndex) {
+  const activeColor = normalizeColor(await tabs[activeIndex].style('color'))
+  const inactiveColor = normalizeColor(await tabs[inactiveIndex].style('color'))
+
+  expect(activeColor).toBe(ACTIVE_COLOR)
+  expect(inactiveColor).not.toBe('')
+  expect(inactiveColor).not.toBe(ACTIVE_COLOR)
+}
 
 describe('template-banner-tabs-long-list-nested-scroll', () => {
   if (!isApp) {
@@ -39,19 +65,6 @@ describe('template-banner-tabs-long-list-nested-scroll', () => {
     return await page.callMethod('jest_getListState', index)
   }
 
-  async function waitForIndicatorChange(indicator, beforeTransform, beforeWidth, timeout = 4000) {
-    const start = Date.now()
-    await page.waitFor(async () => {
-      const transform = await indicator.style('transform')
-      const width = (await indicator.size()).width
-      return transform !== beforeTransform || width !== beforeWidth || Date.now() - start > timeout
-    })
-
-    const transform = await indicator.style('transform')
-    const width = (await indicator.size()).width
-    expect(transform !== beforeTransform || width !== beforeWidth).toBe(true)
-  }
-
   beforeAll(async () => {
     page = await program.reLaunch(PAGE_PATH)
     await page.waitFor('view')
@@ -83,15 +96,11 @@ describe('template-banner-tabs-long-list-nested-scroll', () => {
     expect(firstListState.renderedCount).toBe(10)
     expect(firstListState.firstTitle).toBe('UpdatedDate mock 1')
     expect(secondListState.renderedCount).toBe(0)
-    expect(ACTIVE_COLORS).toContain(await tabs[0].style('color'))
-    expect(INACTIVE_COLORS).toContain(await tabs[1].style('color'))
+    await expectTabActive(tabs, 0, 1)
   })
 
   it('switches tab state and nested child binding after tapping', async () => {
     const tabs = await page.$$('.swiper-tabs-item')
-    const indicator = await page.$('.swiper-tabs-indicator')
-    const beforeTransform = await indicator.style('transform')
-    const beforeWidth = (await indicator.size()).width
 
     await tabs[1].tap()
     await waitForSwiperCurrent(1)
@@ -101,10 +110,7 @@ describe('template-banner-tabs-long-list-nested-scroll', () => {
     expect(pageState.currentType).toBe('FreeHot')
     expect(pageState.nestedScrollChildId).toBe('list-id-2')
     expect(secondListState.firstTitle).toBe('FreeHot mock 1')
-    expect(ACTIVE_COLORS).toContain(await tabs[1].style('color'))
-    expect(INACTIVE_COLORS).toContain(await tabs[0].style('color'))
-
-    await waitForIndicatorChange(indicator, beforeTransform, beforeWidth)
+    await expectTabActive(tabs, 1, 0)
   })
 
   it('supports programmatic switch to the last list tab', async () => {

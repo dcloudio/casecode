@@ -1,7 +1,5 @@
 <template>
-  <!-- #ifdef APP && !VUE3-VAPOR -->
-  <scroll-view style="flex: 1">
-  <!-- #endif -->
+  <view class="transition-page">
     <view class="container">
       <text class="text">点击修改宽度</text>
       <view class="base-style transition-width" id="widthOrHeight" @click="changeWidthOrHeight"></view>
@@ -132,7 +130,7 @@
     </view>
 
     <view style="margin-top: 20px; margin-left: 7px;">
-      <text style="font-size: 18px; font-weight: bold;">text 组件 transition </text>
+      <text class="transition-heading">text 组件 transition </text>
     </view>
 
     <view class="container">
@@ -151,7 +149,7 @@
     </view>
 
     <view style="margin-top: 20px; margin-left: 7px;">
-      <text style="font-size: 18px; font-weight: bold;">image 组件 transition </text>
+      <text class="transition-heading">image 组件 transition </text>
     </view>
 
     <view class="container">
@@ -174,17 +172,19 @@
       <view class="base-style transition-border-background" id="borderAndBackgroundColor" @click="changeBorderAndBackgroundColor"></view>
     </view>
 
+    <!-- #ifndef MP-ALIPAY -->
     <text class="uni-title-text uni-common-mt">scroll-view 组件</text>
     <text class="text">点击 scroll-view 查看 transition 效果</text>
 
     <view class="demo-box">
       <scroll-view ref="scrollView1" class="base-style" style="transition: width 1s;" @click="changeScrollViewWidth1">
-        <text>transition: width 1s</text>
+        <text class="colored-box-text">transition: width 1s</text>
       </scroll-view>
       <scroll-view ref="scrollView2" class="base-style" style="transition: width 2s ease-in-out;" @click="changeScrollViewWidth2">
-        <text>transition: width 2s ease-in-out</text>
+        <text class="colored-box-text">transition: width 2s ease-in-out</text>
       </scroll-view>
     </view>
+    <!-- #endif -->
 
     <view class="uni-common-mt">
       <text class="uni-title-text">setProperty 设置与 getPropertyValue 获取</text>
@@ -197,7 +197,7 @@
         <text class="uni-info">获取值: {{data.transitionActual}}</text>
         <view class="test-box">
           <view ref="viewRefTransition" class="common-image" :style="{ transition: data.transitionValue }" @click="triggerTransitionView">
-            <text style="font-size: 12px;">点击view</text>
+            <text class="colored-box-text" style="font-size: 12px;">点击view</text>
           </view>
         </view>
       </view>
@@ -228,7 +228,7 @@
         <text class="uni-info">获取值: {{data.transitionActualFlat}}</text>
         <view class="test-box">
           <view ref="viewRefTransitionFlat" class="common-image" :style="{ transition: data.transitionValue }" @click="triggerTransitionView" flatten>
-            <text style="font-size: 12px;">点击view</text>
+            <text class="colored-box-text" style="font-size: 12px;">点击view</text>
           </view>
         </view>
       </view>
@@ -254,16 +254,18 @@
 
     <view class="uni-common-mt uni-common-mb">
       <text class="uni-tips">第一个枚举值，'' (空字符串) - 空值情况</text>
-      <enum-data :items="transitionEnum" title="transition 枚举值" @change="radioChangeTransition" :compact="true"></enum-data>
+      <enum-data-checkbox :items="transitionEnum" title="transition 枚举值" @change="radioChangeTransition" :compact="true"></enum-data-checkbox>
       <input-data :defaultValue="data.transitionValue" title="transition 自定义值" type="text" @confirm="inputChangeTransition"></input-data>
     </view>
 
-    <text class="uni-title-text uni-common-mt uni-common-mb">native-view 组件</text>
-    <text class="text">点击 native-view 查看 transition 效果</text>
-    <view class="demo-box">
-      <test-native-view ref="nativeView1" class="base-style" style="transition: width 1s;" @click="changeNativeViewWidth1"></test-native-view>
-      <test-native-view ref="nativeView2" class="base-style" style="transition: width 2s ease-in-out;" @click="changeNativeViewWidth2"></test-native-view>
-    </view>
+    <!-- #ifndef MP-ALIPAY -->
+      <text class="uni-title-text uni-common-mt uni-common-mb">native-view 组件</text>
+      <text class="text">点击 native-view 查看 transition 效果</text>
+      <view class="demo-box">
+        <test-native-view ref="nativeView1" class="base-style" style="transition: width 1s;" @click="changeNativeViewWidth1"></test-native-view>
+        <test-native-view ref="nativeView2" class="base-style" style="transition: width 2s ease-in-out;" @click="changeNativeViewWidth2"></test-native-view>
+      </view>
+    <!-- #endif -->
 
 		<view style="margin: 7px; height: 60px;">
 			<navigator url="/pages/CSS/transition/transition-transform" hover-class="none">
@@ -272,13 +274,11 @@
 				</button>
 			</navigator>
 		</view>
-  <!-- #ifdef APP && !VUE3-VAPOR -->
-  </scroll-view>
-  <!-- #endif -->
+  </view>
 </template>
 
-<script setup lang="uts">
-  import { ItemType } from '@/components/enum-data/enum-data-types'
+<script setup lang="ts">
+  import { ItemType } from '@/components/enum-data-checkbox/enum-data-checkbox-types'
 
   let isTranstionWidthOrHeight = false
   let isTranstionWidthAuto = false
@@ -888,12 +888,23 @@
 <style>
   .container {
     margin: 7px;
-    background-color: white;
+    background-color: var(--list-background-color, #ffffff);
   }
 
   .text {
     margin-top: 10px;
     margin-bottom: 16px;
+    color: var(--text-color, #333333);
+  }
+
+  .transition-heading {
+    font-size: 18px;
+    font-weight: bold;
+    color: var(--text-color, #333333);
+  }
+
+  .colored-box-text {
+    color: #ffffff;
   }
 
   .base-style {
@@ -1003,6 +1014,7 @@
     font-size: 16px;
     text-align: center;
     background-color: lightblue;
+    color: #1a1a1a;
   }
 
   .image-base-style {

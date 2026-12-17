@@ -5,7 +5,7 @@
     <nested-scroll-header>
       <swiper ref="header" indicator-dots="true" circular="true" style="height: 150px;">
         <swiper-item v-for="i in 3" :item-id="''+i" style="height: 100%;align-items: center;justify-content: center;">
-          <text>{{i}}</text>
+          <text class="banner-index">{{i}}</text>
           <!-- 可以将上述text组件替换为image组件，实现轮播图效果 -->
         </swiper-item>
       </swiper>
@@ -32,7 +32,7 @@
   </scroll-view>
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
   /**
    * @description: 支持顶部 Banner、横向标签栏和长列表内容联动的嵌套滚动页面。
    * @logic: 顶部 Banner 先占据滚动头部区域，下方通过标签和 swiper 切换不同长列表，父子滚动容器共同完成嵌套滚动体验。
@@ -140,6 +140,9 @@
   function updateTabIndicator(current_index : number, move_to_index : number, percentage : number) {
     const current_size = swiperTabsRect[current_index]
     const move_to_size = swiperTabsRect[move_to_index]
+    if (current_size == null || move_to_size == null) {
+      return
+    }
 
     // 计算指示线 左边距 和 宽度 在移动过程中的线性值
     const indicator_line_x = lerpNumber(current_size.x, move_to_size.x, percentage)
@@ -323,12 +326,12 @@
   }
 
   .swiper-tabs {
-    background-color: #ffffff;
+    background-color: var(--list-background-color, #ffffff);
     flex-direction: column;
   }
 
   .swiper-tabs-item {
-    color: #555;
+    color: var(--text-color, #555555);
     font-size: 16px;
     padding: 12px 25px;
     white-space: nowrap;
@@ -351,5 +354,9 @@
   .swiper-item {
     /* flex: 1; harmony 高度异常 */
     height: 100%;
+  }
+
+  .banner-index {
+    color: var(--text-color, #333333);
   }
 </style>

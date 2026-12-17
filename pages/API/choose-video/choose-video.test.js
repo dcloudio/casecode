@@ -1,7 +1,6 @@
 const platformInfo = process.env.uniTestPlatformInfo.toLocaleLowerCase()
 const isAppWebView = process.env.UNI_AUTOMATOR_APP_WEBVIEW == 'true'
 const isWeb = platformInfo.startsWith('web')
-const isIos = platformInfo.startsWith('ios')
 const isMP = platformInfo.startsWith('mp')
 
 describe('choose-video', () => {

@@ -1,11 +1,12 @@
 const platformInfo = process.env.uniTestPlatformInfo.toLocaleLowerCase()
 const isWeb = platformInfo.startsWith('web')
 const isHarmony = platformInfo.startsWith('harmony')
-const isDom2 = process.env.UNI_APP_X_DOM2 == 'true'
+const isApp = isHarmony || platformInfo.startsWith('android') || platformInfo.startsWith('ios')
+const isVapor = process.env.UNI_APP_X_DOM2 == 'true'
 
 let page;
 describe('label.uvue', () => {
-  if (!isWeb && !isHarmony) {
+  if (!isWeb && !isHarmony && !isVapor) {
     it('app', () => {
       expect(1).toBe(1)
     })
@@ -36,10 +37,6 @@ describe('label.uvue', () => {
     expect(await getData('checkboxValue')).toEqual(['USA', 'CHN'])
   })
   it('label用for标识表单组件', async () => {
-    if (isDom2 && isHarmony) {
-      expect(1).toBe(1)
-      return
-    }
     const radioItems = await page.$$('.label-2-text')
     await radioItems[0].tap()
     expect(await getData('radioValue')).toEqual('USA')
@@ -51,4 +48,22 @@ describe('label.uvue', () => {
     await labelText.tap()
     expect(await getData('checkboxForValue')).toEqual(['for1'])
   })
+  if (isApp || isWeb) {
+    it('disabled：禁用文字联动不影响复选框直接操作', async () => {
+      const checkbox = await page.$('#label-disabled-checkbox')
+      const labelText = await page.$('#label-disabled-example')
+      await labelText.tap()
+      await page.waitFor(100)
+      expect(await getData('checkboxDisabledValue')).toEqual([])
+      await checkbox.tap()
+      await page.waitFor(100)
+      expect(await getData('checkboxDisabledValue')).toEqual(['disabled-example'])
+      await page.setData({ data: { labelDisabledExample: false } })
+      await page.waitFor(100)
+      await labelText.tap()
+      await page.waitFor(100)
+      expect(await getData('checkboxDisabledValue')).toEqual([])
+    })
+  }
+
 })

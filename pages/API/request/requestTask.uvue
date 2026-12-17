@@ -19,26 +19,40 @@
         <text>添加或者移除流式监听</text>
         <view class="uni-common-pb"></view>
         <view style="flex-direction: row;flex-wrap: wrap;">
-          <button style="padding: 5px;" type="primary" size="mini" @tap="onHeadersReceived_observe_1"
+          <button
+            style="padding: 5px;"
+            type="primary" size="mini" @tap="onHeadersReceived_observe_1"
             id="onHeadersReceived_observe_1">onHeadersReceived监听1</button>
-          <button style="padding: 5px;" type="primary" size="mini" @tap="onHeadersReceived_observe_2"
+          <button
+            style="padding: 5px;"
+            type="primary" size="mini" @tap="onHeadersReceived_observe_2"
             id="onHeadersReceived_observe_2">onHeadersReceived监听2</button>
-          <button style="padding: 5px;" type="primary" size="mini" @tap="onChunkReceived_observe_1"
+          <button
+            style="padding: 5px;"
+            type="primary" size="mini" @tap="onChunkReceived_observe_1"
             id="onChunkReceived_observe_1">onChunkReceived监听1</button>
-          <button style="padding: 5px;" type="primary" size="mini" @tap="onChunkReceived_observe_2"
+          <button
+            style="padding: 5px;"
+            type="primary" size="mini" @tap="onChunkReceived_observe_2"
             id="onChunkReceived_observe_2">onChunkReceived监听2</button>
-          <button style="padding: 5px;" type="primary" size="mini" @tap="offHeadersReceived_id"
+          <button
+            style="padding: 5px;"
+            type="primary" size="mini" @tap="offHeadersReceived_id"
             id="offHeadersReceived_id">offHeadersReceived(id)</button>
-          <button style="padding: 5px;" type="primary" size="mini" @tap="offHeadersReceived_observe"
+          <button
+            style="padding: 5px;"
+            type="primary" size="mini" @tap="offHeadersReceived_observe"
             id="offHeadersReceived_observe">offHeadersReceived移除所有</button>
-          <button style="padding: 5px;" type="primary" size="mini" @tap="offChunkReceived_observe"
+          <button
+            style="padding: 5px;"
+            type="primary" size="mini" @tap="offChunkReceived_observe"
             id="offChunkReceived_observe">offChunkReceived移除所有</button>
         </view>
       </view>
     </scroll-view>
   </view>
 </template>
-<script setup lang="uts">
+<script setup lang="ts">
 
   const res = ref('')
   const task = ref<RequestTask | null>(null)
@@ -144,14 +158,20 @@
     }
 
     const onChunkReceivedCallback1 = (response : RequestTaskOnChunkReceivedListenerResult) => {
-      const chunkText : string = new TextDecoder().decode(response.data)
-      console.log("-------onChunkReceived监听1------", chunkText)
-      res.value += `onChunkReceived监听1：\n ${chunkText}`
+      // harmony jsvm 暂不支持 TextDecoder，需要做判空处理
+      if(typeof TextDecoder !== 'undefined'){
+        const chunkText : string = new TextDecoder().decode(response.data)
+        console.log("-------onChunkReceived监听1------", chunkText)
+        res.value += `onChunkReceived监听1：\n ${chunkText}`
+      }
     }
     const onChunkReceivedCallback2 = (response : RequestTaskOnChunkReceivedListenerResult) => {
-      const chunkText : string = new TextDecoder().decode(response.data)
-      console.log("-------onChunkReceived监听2------", chunkText)
-      res.value += `onChunkReceived监听2：\n ${chunkText}`
+      // harmony jsvm 暂不支持 TextDecoder，需要做判空处理
+      if(typeof TextDecoder !== 'undefined'){
+        const chunkText : string = new TextDecoder().decode(response.data)
+        console.log("-------onChunkReceived监听2------", chunkText)
+        res.value += `onChunkReceived监听2：\n ${chunkText}`
+      }
     }
 
     if (onHeadersReceivedObseves.value.includes(2)) {

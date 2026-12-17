@@ -1,13 +1,11 @@
 <template>
 	<view>
-		<view>
-			<button class="btnstyle" type="primary" @tap="arrayBufferToBase64"> arrayBufferToBase64 </button>
-			<button class="btnstyle" type="primary" @tap="base64ToArrayBuffer"> base64ToArrayBuffer </button>
-		</view>
+		<button class="btnstyle" type="primary" @tap="arrayBufferToBase64"> arrayBufferToBase64 </button>
+		<button class="btnstyle" type="primary" @tap="base64ToArrayBuffer"> base64ToArrayBuffer </button>
 	</view>
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
 	type DataType = {
 		arrayBufferToBase64Res: string;
 		base64ToArrayBufferRes: string;

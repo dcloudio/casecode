@@ -1,5 +1,4 @@
 <template>
-  <view style="flex:1;">
     <view id="statusBar" class="statusBar" v-if="statusBarArea.width > 0 && statusBarArea.height > 0"
       :style="{'width': statusBarArea.width,'height': statusBarArea.height}">
     </view>
@@ -10,19 +9,19 @@
     <view id="bottomNavigationIndicator" class="bottomNavigationIndicator"
       v-if="bottomNavigationIndicatorArea.width > 0 && bottomNavigationIndicatorArea.height > 0"
       :style="{'width': bottomNavigationIndicatorArea.width,'height': bottomNavigationIndicatorArea.height}"></view>
-    <view style="flex: 1;justify-content: center;align-items: center;">
-      <view v-if="statusBarArea.width > 0 && statusBarArea.height > 0" style="margin: 5px 0;">
+    <view style="flex: 1; justify-content: center; align-items: center;" >
+      <view style="margin: 5px 0;" v-if="statusBarArea.width > 0 && statusBarArea.height > 0" >
         <text style="color: red;">系统状态栏区域</text>
       </view>
-      <view v-if="cutoutArea.length > 0" style="margin: 5px 0;">
+      <view style="margin: 5px 0;" v-if="cutoutArea.length > 0" >
         <text style="color: orange;">摄像头区域</text>
       </view>
-      <view style="margin: 5px 0;">
-        <text style="color: green;">安全区域</text>
+      <view style="margin: 5px 0;" >
+        <text style="color: green;" >安全区域</text>
       </view>
-      <view v-if="bottomNavigationIndicatorArea.width > 0 && bottomNavigationIndicatorArea.height > 0"
-        style="margin: 5px 0;">
-        <text style="color: blue;">系统导航栏区域</text>
+      <view style="margin: 5px 0;" v-if="bottomNavigationIndicatorArea.width > 0 && bottomNavigationIndicatorArea.height > 0"
+        >
+        <text style="color: blue;" >系统导航栏区域</text>
       </view>
       <!-- <view style="flex-direction: row;align-items: center;margin: 5px 0">
         <text>显示系统状态栏</text>
@@ -33,10 +32,9 @@
         <switch :checked="isBottomNavigationIndicatorShow" @change="bottomNavigationIndicatorChange"></switch>
       </view> -->
     </view>
-  </view>
 </template>
 
-<script setup>
+<script setup lang="ts">
   type StatusBarArea = {
     width : number,
     height : number

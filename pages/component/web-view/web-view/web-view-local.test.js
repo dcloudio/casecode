@@ -1,3 +1,5 @@
+jest.setTimeout(30000)
+
 const platformInfo = process.env.uniTestPlatformInfo.toLocaleLowerCase()
 const isWeb = platformInfo.startsWith('web')
 const isMP = platformInfo.startsWith('mp')
@@ -51,6 +53,7 @@ describe('component-native-web-view', () => {
         
         expect(await page.data('data.eventDownload')).toEqual({
           tagName: 'WEB-VIEW',
+          uniTagName: 'WEB-VIEW',
           type: 'download',
           url: 'https://web-ext-storage.dcloud.net.cn/uni-app-x/pkg/hello-uniapp-x.apk',
           userAgent: 'Mobile',
@@ -63,6 +66,7 @@ describe('component-native-web-view', () => {
       if (isIOS) {
         // expect(await page.data('eventDownload')).toEqual({
         //   tagName: 'WEB-VIEW',
+        //   uniTagName: 'WEB-VIEW',
         //   type: 'download',
         //   url: 'https://web-ext-storage.dcloud.net.cn/uni-app-x/pkg/hello-uniapp-x.apk',
         //   userAgent: `uni-app-x/${process.env.HX_Version.split('-')[0].split('.').slice(0, 2).join('.')}`,
@@ -78,6 +82,7 @@ describe('component-native-web-view', () => {
       if (version >= 9) {
         expect(await page.data('data.eventDownload')).toEqual({
           tagName: 'WEB-VIEW',
+          uniTagName: 'WEB-VIEW',
           type: 'download',
           url: 'https://web-ext-storage.dcloud.net.cn/uni-app-x/pkg/hello-uniapp-x.apk',
           userAgent: `uni-app-x/${process.env.HX_Version.split('-')[0].split('.').slice(0, 2).join('.')}`,
@@ -88,6 +93,7 @@ describe('component-native-web-view', () => {
       } else if (version >= 7) { // 低版本webview内核，部分属性无有效值
         expect(await page.data('data.eventDownload')).toEqual({
           tagName: 'WEB-VIEW',
+          uniTagName: 'WEB-VIEW',
           type: 'download',
           url: 'https://web-ext-storage.dcloud.net.cn/uni-app-x/pkg/hello-uniapp-x.apk',
           userAgent: '',
@@ -109,6 +115,7 @@ describe('component-native-web-view', () => {
         });
         expect(await page.data('data.eventMessage')).toEqual({
           tagName: 'WEB-VIEW',
+          uniTagName: 'WEB-VIEW',
           type: 'message',
           data: [{
             action: 'message'

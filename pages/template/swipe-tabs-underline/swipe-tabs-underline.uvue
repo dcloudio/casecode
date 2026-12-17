@@ -1,6 +1,10 @@
 <template>
-  <view class="swiper-list">
-    <scroll-view ref="tabScroll" class="swiper-tabs" direction="horizontal" :show-scrollbar="false">
+    <scroll-view ref="tabScroll" class="swiper-tabs"
+      <!-- #ifdef MP-ALIPAY -->
+      :scroll-left="scrollLeft" 
+      <!-- #endif -->
+      direction="horizontal" 
+      :show-scrollbar="false">
       <view class="flex-row">
         <text ref="swipertab" class="swiper-tabs-item" :style="textSpace"
           :class="swiperIndex==index ? 'swiper-tabs-item-active' : ''" v-for="(item, index) in swiperList" :key="index"
@@ -17,10 +21,9 @@
         <!-- 可以将上述text组件替换为list组件，实现可左右滑动的长列表 -->
       </swiper-item>
     </swiper>
-  </view>
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
   /**
    * @description: 支持点击标签和左右滑动内容页切换的横向分页标签栏，并用下划线指示当前标签。
    * @logic: 页面顶部渲染可横向滚动的标签栏，底部使用 swiper 切换内容页；在切换过程中实时计算下划线位置和宽度。
@@ -63,6 +66,7 @@ const swiperTargetIndex = ref(-1)
 const isTestFinishGuardEnabled = ref(false)
 const swiperWidth = ref(0)
 const swiperTabsRect = ref<SwiperTabsItem[]>([])
+const scrollLeft = ref(0)
 
 function updateTabIndicator(current_index : number, move_to_index : number, percentage : number) {
   const current_size = swiperTabsRect.value[current_index]
@@ -81,10 +85,11 @@ function updateTabIndicator(current_index : number, move_to_index : number, perc
   // #endif
   const scroll_x = x - swiperWidth.value / 2
   // app 平台后续支持 scrollTo()
-  // #ifndef MP-WEIXIN
+  // #ifndef MP
   tabScroll.value!.scrollLeft = scroll_x > 0 ? scroll_x : 0
+  scrollLeft.value = scroll_x > 0 ? scroll_x : 0
   // #endif
-  // #ifdef MP-WEIXIN
+  // #ifdef MP
   tabScroll.value!.scrollTo({
     left: scroll_x
   })
@@ -200,11 +205,17 @@ defineExpose({
   }
 
   .swiper-tabs {
-    background-color: #ffffff;
+    background-color: var(--list-background-color, #ffffff);
   }
+  
+  /* #ifdef MP-ALIPAY */
+  .swiper-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  /* #endif */
 
   .swiper-tabs-item {
-    color: #555;
+    color: var(--text-color, #555555);
     font-size: 16px;
     padding: 12px 25px;
     white-space: nowrap;
@@ -233,5 +244,6 @@ defineExpose({
   .swiper-item-text {
     font-size: 72px;
     font-weight: bold;
+    color: var(--text-color, #333333);
   }
 </style>

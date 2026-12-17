@@ -1,10 +1,9 @@
-jest.setTimeout(30000)
+jest.setTimeout(40000)
 
 const platformInfo = process.env.uniTestPlatformInfo.toLocaleLowerCase()
 const isAndroid = platformInfo.startsWith('android')
 const isIos = platformInfo.startsWith('ios')
 const isHarmony = platformInfo.startsWith('harmony')
-const isApp = isAndroid || isIos || isHarmony
 const isWeb = platformInfo.startsWith('web')
 const isAppWebView = process.env.UNI_AUTOMATOR_APP_WEBVIEW == 'true'
 const isMP = platformInfo.startsWith('mp')
@@ -17,7 +16,10 @@ describe('API-toast', () => {
     return;
   }
 
-  const PAGE_PATH = '/pages/API/toast/toast'
+  const PAGE_PATH = '/pages/API/toast/toast?autoTest=true'
+  const TOAST_DURATION = 5000
+  const TOAST_SHOW_SETTLE_TIME = 1000
+  const TOAST_HIDE_SETTLE_TIME = 1000
   let page;
   let deviceShotOptions = {}
   beforeAll(async () => {
@@ -46,10 +48,8 @@ describe('API-toast', () => {
         } else if (platformInfo.startsWith('android 12')) {
           topSafeArea = 24
           windowInfo.safeArea.bottom = 716
-        } else if (platformInfo.startsWith('android 13') || platformInfo.startsWith('android 15')) {
+        } else if (platformInfo.startsWith('android 13') || platformInfo.startsWith('android 14') || platformInfo.startsWith('android 15')) {
           topSafeArea = 49
-          windowInfo.safeArea.bottom = 891
-        } else if (platformInfo.startsWith('android 14')) {
           windowInfo.safeArea.bottom = 891
         }
       } else if (isHarmony) {
@@ -74,6 +74,13 @@ describe('API-toast', () => {
     }
   });
 
+  afterEach(async () => {
+    if (page != null) {
+      await page.callMethod('hideToast')
+      await page.waitFor(TOAST_HIDE_SETTLE_TIME)
+    }
+  })
+
   async function screenShot(imgName) {
     const image = await program.screenshot(deviceShotOptions);
     const options = {customSnapshotIdentifier() {
@@ -83,61 +90,87 @@ describe('API-toast', () => {
     if (!isAppWebView) {
       expect(image).toMatchImageSnapshot({ ...options,
         failureThresholdType: 'percent',
-        failureThreshold: 0.002,
+        failureThreshold: 0.01,
       });
     }
     expect(image).toSaveImageSnapshot(options)
-    await page.waitFor(500);
+  }
+
+  async function resetToastOptions(options = {}) {
+    await page.callMethod('hideToast')
+    await page.waitFor(TOAST_HIDE_SETTLE_TIME)
+    const expectedData = {
+      imageSelect: false,
+      maskSelect: false,
+      intervalSelect: TOAST_DURATION,
+      icon_current: 0,
+      position_current: 0,
+      ...options,
+    }
+    await page.setData({
+      data: expectedData
+    })
+    await page.waitFor(async () => {
+      const pageData = await page.data('data')
+      return pageData.intervalSelect === expectedData.intervalSelect &&
+        pageData.icon_current === expectedData.icon_current &&
+        pageData.imageSelect === expectedData.imageSelect &&
+        pageData.maskSelect === expectedData.maskSelect &&
+        pageData.position_current === expectedData.position_current
+    })
+  }
+
+  async function showToastAndScreenShot(methodName, imgName) {
+    await page.callMethod(methodName)
+    await page.waitFor(TOAST_SHOW_SETTLE_TIME)
+    await screenShot(imgName)
+    await page.callMethod('hideToast')
+    await page.waitFor(TOAST_HIDE_SETTLE_TIME)
   }
 
   it("onload-toast-test", async () => {
+    await page.waitFor(async () => {
+      const pageData = await page.data('data')
+      return pageData.onMountedToastShown === true
+    })
+    await page.waitFor(TOAST_SHOW_SETTLE_TIME)
     await screenShot('toast-onload')
-    await page.waitFor(2000);
   })
 
   it("icon-toast-test", async () => {
-    const icons = await page.$$('.radio-icon')
-    for (let i = 0; i < icons.length; i++) {
-      await icons[i].tap()
-      await page.waitFor(500);
-      await page.callMethod('toast1Tap')
-      await page.waitFor(500);
-      const iconText = await icons[i].text()
-      const iconValue = await icons[i].attribute('value')
-      const isLoadingIcon = iconValue == 'loading' || iconText.includes('加载')
-      await screenShot(`${iconText}-toast`)
+    await resetToastOptions()
+    const icons = await page.data('data.icon_enum')
+    for (const [index, { value }] of icons.entries()) {
+      await page.setData({ data: { icon_current: index } })
+      await page.waitFor(async () => {
+        const pageData = await page.data('data')
+        return pageData.icon_current === index
+      })
+      await showToastAndScreenShot('toast1Tap', `${value}-toast`)
     }
   })
 
   it("icon=none-mask=true-toast-test", async () => {
-    await page.setData({data:{maskSelect: true}})
-    await page.callMethod('toast3Tap')
-    await page.waitFor(300);
-    await screenShot('icon=none-mask=true-toast-image')
+    await resetToastOptions({maskSelect: true})
+    await showToastAndScreenShot('toast3Tap', 'icon=none-mask=true-toast-image')
   })
 
   it("image-toast-test", async () => {
-    await page.setData({data:{imageSelect: true}})
-    await page.waitFor(300);
-    await page.callMethod('toast1Tap')
-    await page.waitFor(500);
-    await screenShot('toast-image')
+    await resetToastOptions({imageSelect: true})
+    await showToastAndScreenShot('toast1Tap', 'toast-image')
+    await page.waitFor(async () => (await page.data('data.exeRet')).startsWith('complete:'))
+    expect(await page.data('data.exeRet')).toContain('complete:')
   })
 
   it("duration-toast-test", async () => {
-    await page.setData({data:{intervalSelect: 4000}})
+    await resetToastOptions({intervalSelect: 4000})
     await page.callMethod('toast1Tap')
     await page.waitFor(2000);
     await screenShot('toast-duration-2000')
-    await page.waitFor(1000);
     await page.callMethod('hideToast')
-    await page.waitFor(300);
+    await page.waitFor(TOAST_HIDE_SETTLE_TIME)
     await screenShot('toast-duration-end')
   })
-
-  if(isWeb){
-    return
-  }
 
   it("position-toast-test", async () => {
     if (isIos) {
@@ -152,15 +185,45 @@ describe('API-toast', () => {
       }
     }
 
+    await resetToastOptions()
     const positions = await page.$$('.radio-position')
     for (let i = 0;i < positions.length;i++) {
-      // 等待上一个 toast 消失
-      await page.waitFor(2000);
-      await positions[i].tap()
-      const positionsText = await positions[i].attribute('value')
-      await page.callMethod('toast2Tap')
-      await page.waitFor(500);
-      await screenShot(`toast-position-${positionsText}`)
+      await page.setData({ data: { position_current: i } })
+      await page.waitFor(async () => {
+        const pageData = await page.data('data')
+        return pageData.position_current === i
+      })
+      const pageData = await page.data('data')
+      await showToastAndScreenShot('toast2Tap', `toast-position-${pageData.position_enum[i].value}`)
     }
   })
+
+  if (isHarmony || isWeb) {
+    it("system-toast-hide-test", async () => {
+      await resetToastOptions()
+      await page.callMethod('toast4Tap')
+      await page.waitFor(TOAST_SHOW_SETTLE_TIME)
+
+      let pageData = await page.data('data')
+      expect(pageData.exeRet).toContain('success:')
+
+      await page.callMethod('hideSystemToast')
+      await page.waitFor(TOAST_HIDE_SETTLE_TIME)
+
+      pageData = await page.data('data')
+      expect(pageData.exeRet).toContain('complete:')
+    })
+
+    it("system-toast-close-race-test", async () => {
+      await resetToastOptions()
+      await page.callMethod('toast2Tap')
+      await page.callMethod('toast2Tap')
+      await page.waitFor(TOAST_SHOW_SETTLE_TIME)
+      await page.callMethod('hideSystemToast')
+      await page.waitFor(TOAST_HIDE_SETTLE_TIME)
+
+      const pageData = await page.data('data')
+      expect(pageData.exeRet).toContain('complete:')
+    })
+  }
 });

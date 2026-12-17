@@ -1,45 +1,30 @@
 <template>
-	<view>
-		<page-head :title="data.title"></page-head>
-		<view class="uni-list">
-			<view class="uni-padding-wrap">
-				<view class="uni-title uni-common-mt">
-					<text class="uni-title-text"> 设置标题 </text>
-				</view>
-			</view>
-			<view class="uni-list uni-common-pl">
-				<radio-group @change="radioChange">
-					<radio class="uni-list-cell uni-list-cell-pd radio" v-for="(item, index) in data.items"
-						:key="item.value" :class="index < data.items.length - 1 ? 'uni-list-cell-line' : ''"
-						:value="item.value" :checked="index === data.current">
-						{{ item.name }}
-					</radio>
-				</radio-group>
-			</view>
-		</view>
+	<page-head :title="data.title"></page-head>
+	<enum-data-checkbox :items="titleOptions" title="设置标题" @change="radioChange"></enum-data-checkbox>
 
 <!-- 		<view class="uni-padding-wrap uni-common-mt" style="flex-direction: row; justify-content: space-between; align-items: center;">
-			<text class="uni-title-text"> iOS 雪花样式 </text>
-			<switch :checked="data.iosSpinner" @change="iosSpinnerChange" />
-		</view> -->
+		<text class="uni-title-text"> iOS 雪花样式 </text>
+		<switch :checked="data.iosSpinner" @change="iosSpinnerChange" />
+	</view> -->
 
-		<view class="uni-padding-wrap">
-			<view class="uni-btn-v">
-				<button type="primary" @click="showLoading">显示 loading 提示框</button>
-				<button @click="hideLoading">隐藏 loading 提示框</button>
-				<text>为方便演示，loading弹出3秒后自动关闭</text>
-			</view>
+	<view class="uni-padding-wrap">
+		<view class="uni-btn-v">
+			<button type="primary" @click="showLoading">显示 loading 提示框</button>
+			<button @click="hideLoading">隐藏 loading 提示框</button>
+			<text>为方便演示，loading弹出3秒后自动关闭</text>
 		</view>
-		<view class="uni-padding-wrap">
-			<text>{{data.callbackText}}</text>
-			<view class="uni-btn-v">
-				<button type="primary" @click="closeSomeLoading">关闭指定loading</button>
-				<button type="primary" @click="noParamLoading">无参数测试</button>
-			</view>
+	</view>
+	<view class="uni-padding-wrap">
+		<text>{{data.callbackText}}</text>
+		<view class="uni-btn-v">
+			<button type="primary" @click="closeSomeLoading">关闭指定loading</button>
+			<button type="primary" @click="noParamLoading">无参数测试</button>
 		</view>
 	</view>
 </template>
-<script setup lang="uts">
+<script setup lang="ts">
+	import { ItemType as EnumItemType } from '@/components/enum-data-checkbox/enum-data-checkbox-types'
+
 	type ItemType = {
 		value : string
 		name : string
@@ -77,6 +62,16 @@
 		iosSpinner: true
 	} as DataType)
 
+	const titleOptions = computed(() : EnumItemType[] => {
+		return data.items.map((item, index) : EnumItemType => {
+			return {
+				value: index,
+				name: item.name,
+				checked: index == data.current
+			}
+		})
+	})
+
 	const jest_getWindowInfo = () : GetWindowInfoResult => {
 		return uni.getWindowInfo();
 	}
@@ -89,11 +84,8 @@
 		data.titleSelect = data.items[index].value
 	}
 
-	const radioChange = (e : UniRadioGroupChangeEvent) => {
-		const selectedIndex = data.items.findIndex((item) : boolean => {
-			return item.value == e.detail.value
-		})
-		selectTitle(selectedIndex)
+	const radioChange = (value : number) => {
+		selectTitle(value)
 	}
 
 	const iosSpinnerChange = (e : UniSwitchChangeEvent) => {

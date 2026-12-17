@@ -1,8 +1,5 @@
 <template>
-  <!-- #ifdef APP && !VUE3-VAPOR -->
-  <scroll-view style="flex: 1;">
-  <!-- #endif -->
-		<view class="uni-padding-wrap uni-common-mt">
+		<view class="rich-text-page uni-padding-wrap uni-common-mt">
       <navigator url="/pages/component/rich-text/rich-text-tags" class="uni-btn-v">
         <button>rich-text渲染单个HTML标签示例</button>
       </navigator>
@@ -12,9 +9,11 @@
       <navigator url="/pages/component/rich-text/rich-text-highlight" class="uni-btn-v">
         <button>rich-text高亮覆盖测试</button>
       </navigator>
-      <navigator url="/pages/template/long-rich-text/long-rich-text" class="uni-btn-v">
-        <button class="uni-btn">组件性能测试</button>
-      </navigator>
+      <!-- #ifndef MP-ALIPAY -->
+        <navigator url="/pages/template/long-rich-text/long-rich-text" class="uni-btn-v">
+          <button class="uni-btn">组件性能测试</button>
+        </navigator>
+      <!-- #endif -->
 			<view class="uni-title">
 				<button type="default" @click="changeText">修改文本内容</button>
 			</view>
@@ -31,26 +30,44 @@
 				<button type="default" @click="changeFontFamily">切换 font-family ({{ data.currentFontFamily }})</button>
 			</view>
 			<view class="text-box" id="rich-text-parent" @click="richTextParentClick">
-				<rich-text id='rich-text' :style="data.richTextStyle" :nodes="data.text" mode="native">
+				<rich-text class="rich-text-content" id='rich-text' :style="data.richTextStyle" :nodes="data.text" mode="native">
 				</rich-text>
 				<view>
-					<text>rich-text-parent</text>
-					<text id='rich-text-str'>{{ data.richTextStr }}</text>
+					<text class="rich-text-label">rich-text-parent</text>
+					<text id='rich-text-str' class="rich-text-label">{{ data.richTextStr }}</text>
 				</view>
 			</view>
 			<view class="uni-title">
-				<text class="uni-subtitle-text">selectable</text>
+				<text class="uni-subtitle-text">user-select</text>
 			</view>
 			<view class="text-box2">
-				<rich-text style="height: 80px;" :selectable="true" :nodes="data.text"></rich-text>
+				<rich-text id="user-select-rich-text" class="rich-text-content" style="height: 80px;" :user-select="data.userSelect" :nodes="data.text"></rich-text>
 			</view>
+			<!-- #ifdef APP || WEB -->
+			<view class="p-10-0 mb-15">
+				<enum-data-checkbox :items="selectionStyleItems" :model-value="data.selectionStyleIndex" :show-toast="false"
+					title="::selection 选区样式（长按选中文字查看）" @change="onSelectionStyleChange"></enum-data-checkbox>
+				<rich-text id="selection-style-rich-text" mode="web" :user-select="true" :nodes="selectionText"
+					:class="data.selectionStyleIndex == 1 ? 'rich-text-selection-static' : (data.selectionStyleIndex == 2 ? 'rich-text-selection-variable' : '')"></rich-text>
+			</view>
+			<view class="uni-title p-10-0 color-text-333 bg-fff mb-15">
+				<text>selection 颜色属性</text>
+				<rich-text mode="native" id="selection-color-rich-text" :nodes="data.text" :selectable="true"
+					selection-handle-color="#ff5434" selection-background-color="#ffb080"></rich-text>
+			</view>
+			<!-- #endif -->
 		</view>
-  <!-- #ifdef APP && !VUE3-VAPOR -->
-  </scroll-view>
-  <!-- #endif -->
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
+	import { ItemType } from '@/components/enum-data-checkbox/enum-data-checkbox-types'
+	const selectionStyleItems: ItemType[] = [
+		{ value: 0, text: '系统默认' },
+		{ value: 1, text: '红字黄底' },
+		{ value: 2, text: 'CSS 变量：白字蓝底' }
+	]
+	const selectionText = '<p>长按选中这段文字，查看选区颜色。<strong>加粗文字</strong>和普通文字均可选择。</p>'
+
 	type DataType = {
 		text : string;
 		richTextHeight : number;
@@ -65,6 +82,16 @@
 		colorIndex : number;
 		lineHeightIndex : number;
 		fontFamilyIndex : number;
+		userSelect : boolean;
+		selectionStyleIndex : number;
+		selectionStyleRectX : number;
+		selectionStyleRectY : number;
+		selectionStyleRectWidth : number;
+		selectionStyleRectHeight : number;
+		userSelectRectX : number;
+		userSelectRectY : number;
+		userSelectRectWidth : number;
+		userSelectRectHeight : number;
 	}
 	// 定义各属性的可选值
 	const fontSizeList : string[] = ["默认", "12px", "16px", "20px", "24px", "32px"]
@@ -73,7 +100,7 @@
 	const fontFamilyList : string[] = ["默认", "serif", "sans-serif", "monospace", "cursive"]
 
 	// 使用reactive避免ref数据在自动化测试中无法访问
-	const data = reactive({
+	const data = reactive<DataType>({
 		text: "<span>hello uni-app x!</span><br/><span>uni-app x，终极跨平台方案</span>",
 		richTextHeight: 0,
 		richTextElement: null,
@@ -86,8 +113,26 @@
 		fontSizeIndex: 0,
 		colorIndex: 0,
 		lineHeightIndex: 0,
-		fontFamilyIndex: 0
-	} as DataType)
+		fontFamilyIndex: 0,
+		userSelect: true,
+		selectionStyleIndex: 0,
+		selectionStyleRectX: 0,
+		selectionStyleRectY: 0,
+		selectionStyleRectWidth: 0,
+		selectionStyleRectHeight: 0,
+		userSelectRectX: 0,
+		userSelectRectY: 0,
+		userSelectRectWidth: 0,
+		userSelectRectHeight: 0
+	})
+
+  const onUserSelectChange = (checked: boolean) => {
+    data.userSelect = checked
+  }
+
+	function onSelectionStyleChange(value: number) {
+		data.selectionStyleIndex = value
+	}
 
 	const updateRichTextHeight = () => {
 		if (data.richTextElement != null) {
@@ -188,6 +233,50 @@
 		uni.closeDialogPage();
 	}
 
+	function queryUserSelectRect() {
+		const el = uni.getElementById('user-select-rich-text')
+		const rect = el?.getBoundingClientRect()
+		if (rect != null) {
+			const windowInfo = uni.getWindowInfo()
+			const offsetY = windowInfo.safeAreaInsets.top + 44
+			data.userSelectRectX = rect.left
+			data.userSelectRectY = rect.top + offsetY
+			data.userSelectRectWidth = rect.width
+			data.userSelectRectHeight = rect.height
+		}
+	}
+
+	function querySelectionStyleRect() {
+		const el = uni.getElementById('selection-style-rich-text')
+		const rect = el?.getBoundingClientRect()
+		if (rect != null) {
+			const windowInfo = uni.getWindowInfo()
+			const offsetY = windowInfo.safeAreaInsets.top + 44
+			data.selectionStyleRectX = rect.left
+			data.selectionStyleRectY = rect.top + offsetY
+			data.selectionStyleRectWidth = rect.width
+			data.selectionStyleRectHeight = rect.height
+		}
+	}
+
+	// #ifdef WEB
+	function selectRichTextForTest(select = true) {
+		const selection = window.getSelection()
+		if (selection == null) return ''
+
+		selection.removeAllRanges()
+		if (!select) return ''
+
+		const richText = document.getElementById('selection-style-rich-text')
+		if (richText == null) return ''
+		richText.scrollIntoView({ block: 'center' })
+		const range = document.createRange()
+		range.selectNodeContents(richText)
+		selection.addRange(range)
+		return selection.toString()
+	}
+	// #endif
+
 	defineExpose({
 		data,
 		changeText,
@@ -195,20 +284,64 @@
 		changeColor,
 		changeLineHeight,
 		changeFontFamily,
+		onSelectionStyleChange,
 		getBoundingClientRectForTest,
 		testOpenDialogPage,
-		testCloseDialogPage
+		testCloseDialogPage,
+		queryUserSelectRect,
+		querySelectionStyleRect,
+		// #ifdef WEB
+		selectRichTextForTest,
+		// #endif
 	})
 </script>
 
 <style>
+	.p-10-0 {
+		padding: 10px 0;
+	}
+
+	.mb-15 {
+		margin-bottom: 15px;
+	}
+
+	.color-text-333 {
+		color: var(--text-color, #333333);
+	}
+
+	.bg-fff {
+		background-color: #ffffff;
+	}
+
+
+	/* #ifdef APP || WEB */
+	.rich-text-selection-static::selection {
+		color: #ff0000;
+		background-color: #ffff00;
+	}
+
+	.rich-text-selection-variable {
+		--rich-text-selection-color: #ffffff;
+		--rich-text-selection-background: rgba(0, 122, 255, 0.65);
+	}
+
+	.rich-text-selection-variable::selection {
+		color: var(--rich-text-selection-color);
+		background-color: var(--rich-text-selection-background);
+	}
+	/* #endif */
+
 	.text-box {
 		padding: 20px 0;
-		background-color: white;
+		background-color: #ffffff;
 	}
 
 	.text-box2 {
 		top: 20px;
-		background-color: white;
+		background-color: #ffffff;
+	}
+
+	.rich-text-label {
+		color: #333333;
 	}
 </style>

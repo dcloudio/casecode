@@ -1,5 +1,4 @@
 <template>
-  <view style="flex: 1;">
     <list-view style="flex: 1;" @scrolltolower="loadmore" :refresher-enabled="true" @refresherrefresh="refresh">
       <list-item v-for="(item, index) in items" :key="item.id" style="padding: 10px; border-bottom: 1px solid #eee;">
         <view>
@@ -18,10 +17,9 @@
         </view>
       </list-item>
     </list-view>
-  </view>
 </template>
 
-<script setup>
+<script setup lang="ts">
   type Item = {
     id : number,
     name : string,
@@ -73,7 +71,3 @@
     loadData(false)
   })
 </script>
-
-<style>
-
-</style>

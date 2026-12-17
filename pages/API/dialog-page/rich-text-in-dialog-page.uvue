@@ -4,11 +4,15 @@
   </view>
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
   const nodes = '<span>hello uni-app x!</span><br/><span>uni-app x，终极跨平台方案</span>';
 </script>
 
 <style>
+  page {
+    background-color: transparent;
+  }
+
   .dialog-container {
     width: 100%;
     height: 100%;

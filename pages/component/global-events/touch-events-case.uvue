@@ -8,8 +8,8 @@
 			</swiper-item>
 		</swiper>
     <view class="content">
-      <boolean-data :defaultValue="false" title="stopPropagation" @change="changeStopPropagation"></boolean-data>
-      <boolean-data :defaultValue="false" title="preventDefault" @change="changePreventDefault"></boolean-data>
+      <boolean-data :value="false" title="stopPropagation" @change="changeStopPropagation"></boolean-data>
+      <boolean-data :value="false" title="preventDefault" @change="changePreventDefault"></boolean-data>
       <text style="padding: 10px;">{{ touchResult }}</text>
       <view class="uni-padding-wrap uni-common-mt" style="bottom: 20px;">
         <navigator url="/pages/component/global-events/touch-events-preventDefault" hover-class="none">
@@ -22,7 +22,7 @@
 	</view>
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
 
 
 type DataType = {

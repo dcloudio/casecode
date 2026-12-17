@@ -1,14 +1,12 @@
 <template>
-	<view>
-		<view style="padding: 8px;">
+		<view style="padding: 8px;" >
 			<view class="position-error" id="fullscreen" @click="requestfullscreen">
 				<text style="color: white;">测试position：fixed在安卓上的bug</text>
 			</view>
 		</view>
-	</view>
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
 
 const fullscreenElement = ref(null as UniElement | null)
 const isFullscreen = ref(false)

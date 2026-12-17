@@ -1,16 +1,29 @@
 <template>
-  <!-- #ifdef APP && !VUE3-VAPOR -->
-  <scroll-view style="flex: 1">
-  <!-- #endif -->
-    <view style="flex-grow: 1;">
+    <view class="css-page" style="flex-grow: 1;">
       <view>
-        <text>min-height: 150px</text>
+        <text class="theme-label">min-height: 150px</text>
         <view class="common" style="min-height: 150px;">
-          <text>height: 50px</text>
+          <text class="cyan-label">height: 50px</text>
         </view>
-        <text>拍平</text>
+        <text class="theme-label">拍平</text>
         <view class="common" style="min-height: 150px;" flatten>
-          <text>height: 50px</text>
+          <text class="cyan-label">height: 50px</text>
+        </view>
+      </view>
+
+      <view class="uni-common-mt">
+        <text class="theme-label">min-height: 50%（父容器 height: 200px）</text>
+        <text class="theme-label">普通，预期 height: 100px</text>
+        <view class="percentage-box">
+          <view class="common" style="height: 50px; min-height: 50%; flex-shrink: 0;">
+            <text class="cyan-label">height: 50px</text>
+          </view>
+        </view>
+        <text class="theme-label">拍平，预期 height: 100px</text>
+        <view class="percentage-box">
+          <view class="common" style="height: 50px; min-height: 50%; flex-shrink: 0;" flatten>
+            <text class="cyan-label">height: 50px</text>
+          </view>
         </view>
       </view>
 
@@ -39,7 +52,7 @@
           <text class="uni-info">获取值: {{data.minHeightActual}}</text>
           <view class="test-box">
             <view ref="viewRef" class="common-dynamic test-view" :style="{ minHeight: data.minHeight }">
-              <text>view</text>
+              <text class="cyan-label">view</text>
             </view>
           </view>
         </view>
@@ -73,7 +86,7 @@
           <view class="test-box">
             <view ref="viewRefFlat" class="common-dynamic test-view-flatten" :style="{ minHeight: data.minHeight }"
               flatten>
-              <text>view</text>
+              <text class="cyan-label">view</text>
             </view>
           </view>
         </view>
@@ -101,14 +114,15 @@
 
       <view class="uni-common-mt uni-common-mb">
         <text class="uni-tips">第一个枚举值，'' (空字符串) - 空值情况</text>
-        <enum-data :items="minHeightEnum" title="min-height 枚举值" @change="radioChangeMinHeight"
-          :compact="true"></enum-data>
+        <enum-data-checkbox :items="minHeightEnum" title="min-height 枚举值" @change="radioChangeMinHeight"
+          :compact="true"></enum-data-checkbox>
         <input-data :defaultValue="data.minHeight" title="min-height 自定义值" type="text"
           @confirm="inputChangeMinHeight"></input-data>
       </view>
 
+      <!-- #ifndef MP-ALIPAY -->
       <view class="uni-common-mb">
-        <text>native-view组件: min-height: 100px 和 min-height: 150px</text>
+        <text class="theme-label">native-view组件: min-height: 100px 和 min-height: 150px</text>
         <view class="demo-box-native">
           <view class="container-native">
             <native-view style="min-height: 100px; width:100px; height: 50px;"></native-view>
@@ -118,14 +132,12 @@
           </view>
         </view>
       </view>
+      <!-- #endif -->
     </view>
-  <!-- #ifdef APP && !VUE3-VAPOR -->
-  </scroll-view>
-  <!-- #endif -->
 </template>
 
-<script setup lang="uts">
-  import { ItemType } from '@/components/enum-data/enum-data-types'
+<script setup lang="ts">
+  import { ItemType } from '@/components/enum-data-checkbox/enum-data-checkbox-types'
 
   const minHeightEnum : ItemType[] = [
     { value: 0, name: '' },
@@ -134,6 +146,9 @@
     { value: 3, name: '50px' },
     { value: 4, name: '150px' },
     { value: 5, name: '80rpx' },
+    { value: 6, name: '0%' },
+    { value: 7, name: '50%' },
+    { value: 8, name: '100%' },
   ]
 
   const data = reactive({
@@ -198,12 +213,28 @@
 </script>
 
 <style>
+  .theme-label {
+    color: var(--text-color, #333333);
+  }
+
+  .cyan-label,
+  .scroll-view-label {
+    color: #1a1a1a;
+  }
+
   .common {
     width: 200px;
     height: 50px;
     background-color: cyan;
     justify-content: center;
     align-items: center;
+  }
+
+  .percentage-box {
+    width: 200px;
+    height: 200px;
+    flex-direction: row;
+    background-color: gray;
   }
 
   .common-dynamic {

@@ -1,5 +1,4 @@
 <template>
-	<view>
 		<page-head :title="title"></page-head>
 		<view class="uni-padding-wrap uni-common-mt">
 			<view class="uni-title">扫码结果：</view>
@@ -10,9 +9,8 @@
 				<button type="primary" @click="scan">扫一扫</button>
 			</view>
 		</view>
-	</view>
 </template>
-<script setup lang="uts">
+<script setup lang="ts">
 	const title = ref('scanCode')
 	const result = ref('')
 	const scan = () => {

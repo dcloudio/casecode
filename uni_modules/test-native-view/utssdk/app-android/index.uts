@@ -21,6 +21,7 @@ export class TestNativeView {
 
   destroy() {
     this.view = null
+    UTSAndroid.destroyInstance(this)
   }
 
   /**

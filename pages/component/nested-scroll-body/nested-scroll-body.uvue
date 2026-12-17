@@ -36,7 +36,7 @@
   </scroll-view>
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
   import refreshBox from '../../template/pull-refresh-custom-indicator/refresh-box/refresh-box.uvue';
 
   type DataType = {
@@ -125,7 +125,7 @@
     margin-left: 6px;
     margin-right: 6px;
     margin-top: 6px;
-    background-color: #fff;
+    background-color: var(--list-background-color, #fff);
     border-radius: 4px;
   }
 
@@ -134,7 +134,7 @@
     height: 60px;
     line-height: 60px;
     text-align: center;
-    color: #555;
+    color: var(--text-color, #555555);
   }
 
   .scroll-header-tiem {

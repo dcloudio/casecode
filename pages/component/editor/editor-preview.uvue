@@ -14,7 +14,7 @@
   <!-- #endif -->
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
 const DEFAULT_PREVIEW_HTML = '<p style="color:#94a3b8;">暂无内容</p>'
 const previewHtml = ref(DEFAULT_PREVIEW_HTML)
 
@@ -22,9 +22,9 @@ let previewStorageKey = 'editor-preview-html'
 const appPreviewLoaded = ref(false)
 let previewWebviewElement: UniWebViewElement | null = null
 
-const BLOCKQUOTE_STYLE = 'margin:12px 0;padding:12px 16px;border-left:4px solid #cbd5e1;background:#ffffff;color:#475569;'
+const BLOCKQUOTE_STYLE = 'margin:12px 0;padding:12px 16px;border-left:4px solid var(--editor-preview-quote-border,#cbd5e1);background:var(--editor-preview-quote-background,#ffffff);color:var(--editor-preview-quote-color,#475569);'
 const PRE_STYLE = 'margin:12px 0;padding:12px;border-radius:10px;background:#0f172a;color:#e2e8f0;overflow:auto;white-space:pre-wrap;word-break:break-word;font-family:Menlo,Monaco,Consolas,monospace;'
-const INLINE_CODE_STYLE = 'padding:2px 6px;border-radius:6px;background:#e2e8f0;color:#0f172a;font-family:Menlo,Monaco,Consolas,monospace;'
+const INLINE_CODE_STYLE = 'padding:2px 6px;border-radius:6px;background:var(--editor-preview-code-background,#e2e8f0);color:var(--editor-preview-code-color,#0f172a);font-family:Menlo,Monaco,Consolas,monospace;'
 
 function appendTagStyle(html: string, tagName: string, style: string) : string {
   const tagWithStylePattern = new RegExp(`<${tagName}([^>]*)style="([^"]*)"([^>]*)>`, 'gi')
@@ -62,7 +62,7 @@ function normalizePreviewHtml(html: string) : string {
 }
 
 function buildPreviewDocument(html: string) : string {
-  return `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"><style>html,body{margin:0;padding:0;background:#f8fafc;color:#1f2937;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;}body{padding:20px 16px 28px;line-height:1.7;word-break:break-word;}img,video{max-width:100%;height:auto;}pre,.ql-code-block,.code-block{${PRE_STYLE}}blockquote,.ql-blockquote{${BLOCKQUOTE_STYLE}}code{${INLINE_CODE_STYLE}}table{width:100%;border-collapse:collapse;}td,th{border:1px solid #dbe3eb;padding:8px;}a{color:#2563eb;text-decoration:none;}</style></head><body>${html}</body></html>`
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"><style>:root{--editor-preview-background:#f8fafc;--editor-preview-color:#1f2937;--editor-preview-border:#dbe3eb;--editor-preview-link:#2563eb;--editor-preview-quote-border:#cbd5e1;--editor-preview-quote-background:#ffffff;--editor-preview-quote-color:#475569;--editor-preview-code-background:#e2e8f0;--editor-preview-code-color:#0f172a;}html,body{margin:0;padding:0;background:var(--editor-preview-background);color:var(--editor-preview-color);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;}body{padding:20px 16px 28px;line-height:1.7;word-break:break-word;}img,video{max-width:100%;height:auto;}pre,.ql-code-block,.code-block{${PRE_STYLE}}blockquote,.ql-blockquote{${BLOCKQUOTE_STYLE}}code{${INLINE_CODE_STYLE}}table{width:100%;border-collapse:collapse;}td,th{border:1px solid var(--editor-preview-border);padding:8px;}a{color:var(--editor-preview-link);text-decoration:none;}@media (prefers-color-scheme:dark){:root{--editor-preview-background:#1a1a1a;--editor-preview-color:#f5f5f5;--editor-preview-border:#4a4a4a;--editor-preview-link:#7db0ff;--editor-preview-quote-border:#64748b;--editor-preview-quote-background:#2d2d2d;--editor-preview-quote-color:#d8dee9;--editor-preview-code-background:#3b3b3b;--editor-preview-code-color:#f5f5f5;}}</style></head><body>${html}</body></html>`
 }
 
 function readPreviewHtml(storageKey: string) : string {
@@ -111,10 +111,6 @@ onUnload(() => {
 </script>
 
 <style>
-.preview-page {
-  background-color: #f8fafc;
-}
-
 .preview-page-app {
   height: 100%;
   display: flex;
@@ -161,5 +157,27 @@ onUnload(() => {
 
 .preview-rich-text {
   width: 100%;
+}
+
+@media (prefers-color-scheme: dark) {
+  .preview-page {
+    --editor-preview-quote-border: #64748b;
+    --editor-preview-quote-background: #2d2d2d;
+    --editor-preview-quote-color: #d8dee9;
+    --editor-preview-code-background: #3b3b3b;
+    --editor-preview-code-color: #f5f5f5;
+  }
+
+  .preview-loading-mask {
+    background-color: #1a1a1a;
+  }
+
+  .preview-loading-text {
+    color: #a0a0a0;
+  }
+
+  .preview-rich-text {
+    color: #f5f5f5;
+  }
 }
 </style>

@@ -9,8 +9,7 @@
         <checkbox v-if="isMultiSelectMode" style="margin-left: 10px;" :checked="selectedIds.includes(item.id)"
           @click="toggleSelect(item.id)" />
         <view class="item-content"
-          :style="{ height: item.height + 'px', transform: 'translateX(' + itemMetas[index].translateX + 'px)', transition: itemMetas[index].contentTransition }"
-          @transitionend="() => onDeleteItemTransitionEnd(index)">
+          :style="{ height: item.height + 'px', transform: 'translateX(' + itemMetas[index].translateX + 'px)', transition: itemMetas[index].contentTransition }">
           <text class="item-text">试试左滑和长按 {{ item.id + 1 }}</text>
           <text class="item-info">高度: {{ item.height }}px</text>
           <view class="item-sub-items">
@@ -42,7 +41,7 @@
   </view>
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
   /**
    * @description: 支持“左滑删除”与“多选批量删除”的列表。侧滑和删除都支持动画
    * @logic: 用不等高、背景色不同的列表项，可以看到侧滑菜单和删除动画覆盖在不同列表项上的效果。长按进入多选模式，支持全选和批量删除。
@@ -148,9 +147,11 @@
   let deleteAnimationIndexToDelete = -1
   const DELETE_ANIMATION_DURATION = 280
   const DELETE_ANIMATION_TRANSITION = 'transform ' + DELETE_ANIMATION_DURATION + 'ms ease-out'
+  let deleteAnimationInitialScrollTop = 0
 
   // 滚动状态
   let isScrolling = false
+  let isDeleteScrolling = false
   let scrollEndTimer : number | null = null
   const SCROLL_END_DELAY = 150 // 滚动结束判定延迟(ms)
 
@@ -204,6 +205,37 @@
     }
   }
 
+  // 删除动画完成处理
+  const finishDeleteAnimation = () => {
+    const indexToDelete = deleteAnimationIndexToDelete
+    // 重置动画状态
+    deletingIndex = -1
+    deletedItemHeight = 0
+    isDeleting = false
+    menuTransition.value = 'none'
+    deleteAnimationIndexToDelete = -1
+    deleteAnimationInitialScrollTop = 0
+    currentListItemElement = null
+
+    items.value.splice(indexToDelete, 1)
+    itemMetas.value.splice(indexToDelete, 1)
+    resetAllItemMetas()
+
+    // #ifdef VUE3-VAPOR && APP-ANDROID
+    // hack写法，临时方案避免闪烁
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        const listItemElements = listRef.value!.querySelectorAll('.item-wrapper')
+        for (let i = 0; i < listItemElements.length; i++) {
+          const element = listItemElements[i]
+          element.style.setProperty('transition', 'none')
+          element.style.setProperty('transform', `translateY(0px)`)
+        }
+      })
+    })
+    // #endif
+  }
+
   const applyDeleteAnimationMetas = () => {
     if (deletingIndex == -1) return
     const start = Math.max(0, visibleStartIndex - VISIBLE_RANGE_BUFFER)
@@ -211,42 +243,45 @@
     for (let i = start; i <= end; i++) {
       const meta = itemMetas.value[i]
       if (i > deletingIndex) {
-        // #ifndef APP-ANDROID && VUE3-VAPOR
-        meta.wrapperTransition = DELETE_ANIMATION_TRANSITION
-        meta.translateY = -deleteAnimationTargetBelow
-        // #endif
         meta.zIndex = 1
-      } else if (i < deletingIndex) {
-        // #ifndef APP-ANDROID && VUE3-VAPOR
-        meta.wrapperTransition = DELETE_ANIMATION_TRANSITION
-        meta.translateY = deleteAnimationTargetAbove
+        // #ifndef VUE3-VAPOR && APP-ANDROID
+        if (deleteAnimationTargetAbove == 0) {
+          meta.wrapperTransition = DELETE_ANIMATION_TRANSITION
+          meta.translateY = -deleteAnimationTargetBelow
+        } else {
+          meta.wrapperTransition = 'none'
+          // 设置一个极小值，以便后续reset能正常触发
+          meta.translateY = -0.01
+        }
         // #endif
-        meta.zIndex = 1
       } else {
-        meta.contentTransition = DELETE_ANIMATION_TRANSITION
-        meta.translateX = deleteAnimationTargetHorizontal
         meta.zIndex = 0
       }
     }
-    // #ifdef APP-ANDROID && VUE3-VAPOR
-    const sortedListItems = Array.from(listRef.value!.querySelectorAll('.item-wrapper'))
-    sortedListItems.sort((a, b) => {
-      return a.getBoundingClientRect().top - b.getBoundingClientRect().top
-    })
-    const currentListItemRenderIndex = sortedListItems.findIndex(el => el === currentListItemElement)
-    if (currentListItemRenderIndex === -1) {
-      return
-    }
-    for (let i = 0; i < sortedListItems.length; i++) {
-      if (i > currentListItemRenderIndex) {
-        sortedListItems[i].style.setProperty('transition', DELETE_ANIMATION_TRANSITION)
-        sortedListItems[i].style.setProperty('transform', `translateY(${-deleteAnimationTargetBelow}px)`)
-      } else if (i < currentListItemRenderIndex) {
-        sortedListItems[i].style.setProperty('transition', DELETE_ANIMATION_TRANSITION)
-        sortedListItems[i].style.setProperty('transform', `translateY(${deleteAnimationTargetAbove}px)`)
+    if (deleteAnimationTargetAbove > 0) {
+      isDeleteScrolling = true;
+      listRef.value!.scrollTop = deleteAnimationInitialScrollTop - deleteAnimationTargetAbove
+    } else {
+      // #ifdef VUE3-VAPOR && APP-ANDROID
+      const sortedListItems = Array.from(listRef.value!.querySelectorAll('.item-wrapper'))
+      sortedListItems.sort((a, b) => {
+        return a.getBoundingClientRect().top - b.getBoundingClientRect().top
+      })
+      const currentListItemRenderIndex = sortedListItems.findIndex(el => el === currentListItemElement)
+      if (currentListItemRenderIndex === -1) {
+        return
       }
+      for (let i = 0; i < sortedListItems.length; i++) {
+        if (i > currentListItemRenderIndex) {
+          sortedListItems[i].style.setProperty('transition', DELETE_ANIMATION_TRANSITION)
+          sortedListItems[i].style.setProperty('transform', `translateY(${-deleteAnimationTargetBelow}px)`)
+        }
+      }
+      // #endif
+      setTimeout(() => {
+        finishDeleteAnimation()
+      }, DELETE_ANIMATION_DURATION + 50)
     }
-    // #endif
   }
 
   let containerTop = 0
@@ -472,6 +507,17 @@
     swipeStarted = false
   }
 
+  function realScrollEnd() {
+    // 标记滚动结束
+    isScrolling = false
+    if (isDeleteScrolling) {
+      isDeleteScrolling = false
+      setTimeout(() => {
+        finishDeleteAnimation()
+      }, 0)
+    }
+  }
+
   // 列表滚动事件
   const onListScroll = (e : UniScrollEvent) => {
     // 标记正在滚动
@@ -484,13 +530,34 @@
 
     // 设置滚动结束检测定时器（作为备用方案）
     scrollEndTimer = setTimeout(() => {
-      isScrolling = false
       scrollEndTimer = null
+      realScrollEnd()
     }, SCROLL_END_DELAY) as number
 
     // 滚动时关闭菜单
     if (menuVisible.value) {
       closeMenu()
+    }
+    if (isDeleteScrolling) {
+      const scrollTop = e.detail.scrollTop
+      const delta = deleteAnimationInitialScrollTop - scrollTop
+      const sortedListItems = Array.from(listRef.value!.querySelectorAll('.item-wrapper'))
+      // #ifdef VUE3-VAPOR
+      sortedListItems.sort((a, b) => {
+        return a.getBoundingClientRect().top - b.getBoundingClientRect().top
+      })
+      // #endif
+      const currentListItemRenderIndex = sortedListItems.findIndex(el => el === currentListItemElement)
+      if (currentListItemRenderIndex == -1) {
+        return
+      }
+      for (let i = 0; i < sortedListItems.length; i++) {
+        if (i > currentListItemRenderIndex) {
+          sortedListItems[i].style.setProperty('transition', 'none')
+          const translateY = delta / deleteAnimationTargetAbove * deletedItemHeight
+          sortedListItems[i].style.setProperty('transform', `translateY(${-translateY}px)`)
+        }
+      }
     }
   }
 
@@ -501,46 +568,7 @@
       clearTimeout(scrollEndTimer!)
       scrollEndTimer = null
     }
-    // 标记滚动结束
-    isScrolling = false
-  }
-
-  // 删除动画完成处理
-  const finishDeleteAnimation = () => {
-    const indexToDelete = deleteAnimationIndexToDelete
-    // 重置动画状态
-    deletingIndex = -1
-    deletedItemHeight = 0
-    isDeleting = false
-    menuTransition.value = 'none'
-    deleteAnimationIndexToDelete = -1
-    const tempCurrentListItemElement = currentListItemElement
-    currentListItemElement = null
-
-    items.value.splice(indexToDelete, 1)
-    itemMetas.value.splice(indexToDelete, 1)
-    resetAllItemMetas()
-    // #ifdef APP-ANDROID && VUE3-VAPOR
-    const sortedListItems = Array.from(listRef.value!.querySelectorAll('.item-wrapper'))
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        for (let i = 0; i < sortedListItems.length; i++) {
-          const element = sortedListItems[i]
-          if (tempCurrentListItemElement === element) {
-            continue
-          }
-          element.style.setProperty('transition', 'none')
-          element.style.setProperty('transform', `translateY(0px)`)
-        }
-      })
-    })
-    // #endif
-  }
-
-  const onDeleteItemTransitionEnd = (index : number) => {
-    if (!isDeleting) return
-    if (index != deleteAnimationIndexToDelete) return
-    finishDeleteAnimation()
+    realScrollEnd()
   }
 
   // 删除按钮点击
@@ -562,6 +590,7 @@
     const scrollTop = listElement.scrollTop
     const scrollOffsetBottom = Math.max(0, listElement.scrollHeight - scrollTop - listRect.height)
     const scrollOffsetTop = scrollTop
+    deleteAnimationInitialScrollTop = scrollTop
     if (scrollOffsetBottom < deletedItemHeight) {
       deleteAnimationTargetBelow = scrollOffsetBottom
       deleteAnimationTargetAbove = Math.min(scrollOffsetTop, deletedItemHeight - scrollOffsetBottom)
@@ -622,7 +651,6 @@
 <style>
   .container {
     flex: 1;
-    background-color: #f5f5f5;
   }
 
   .list {
