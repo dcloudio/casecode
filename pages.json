@@ -690,7 +690,8 @@
 			"path": "pages/component/nested-scroll-body/nested-scroll-body",
 			"group": "0,1,11,1",
 			"style": {
-				"navigationBarTitleText": "nested-scroll-body"
+				"navigationBarTitleText": "nested-scroll-body",
+				"disableScroll": true
 			}
 		},
 		// #endif
