@@ -565,6 +565,10 @@ function refreshScrollTarget() {
 	const targetId = highlightedIndex.value >= 0 ? getOptionId(highlightedIndex.value) : ''
 	scrollIntoViewId.value = ''
 	if (targetId == '') {
+		// #ifdef APP-ANDROID
+		// 筛选后没有高亮项时，清除原生列表保留的滚动偏移。
+		if (filterEnabled.value) popupRef.value?.scrollTo(0, 0)
+		// #endif
 		return
 	}
 	nextTick(() => {
@@ -614,10 +618,18 @@ function applyPopupRect(rect : DOMRect) {
 	webAnchorTop.value = rectTop
 	// #endif
 	const expectedHeight = getComboboxPopupHeight(visibleOptions.value.length, borderHeight)
-	const placement = getComboboxPopupPlacement(rectTop, rectBottom, windowHeight, expectedHeight)
+	let viewportTop = 0
+	// #ifdef APP-ANDROID
+	// 键盘上推窗口时，输入框和 fixed 浮层仍共用上推前的坐标系。
+	// 按输入框底部超出可视区的距离平移视口，避免再次扣除上推量。
+	if (inputMode.value && keyboardHeight.value > 0) {
+		viewportTop = Math.max(0, rectBottom - windowHeight)
+	}
+	// #endif
+	const placement = getComboboxPopupPlacement(rectTop - viewportTop, rectBottom - viewportTop, windowHeight, expectedHeight)
 
 	popupLeft.value = rectLeft
-	popupTop.value = placement.top
+	popupTop.value = placement.top + viewportTop
 	popupWidth.value = rectWidth
 	popupHeight.value = placement.height
 }
@@ -826,6 +838,7 @@ let appPageRoot : UniElement | null = null
 
 let appAnchorRect : DOMRect | null = null
 let appOpeningClickTime = -1
+let appOpeningClickTimer = 0
 let appScrollCheckRequest = -1
 let appScrollCheckAgain = false
 
@@ -926,7 +939,7 @@ function onAppPageInteraction(event : UniEvent) {
 	}
 	// 保留非触摸点击的支持，并忽略触发本次展开的点击。
 	const click = event as UniPointerEvent
-	if (click.timeStamp != appOpeningClickTime) {
+	if (appOpeningClickTimer == 0 && click.timeStamp != appOpeningClickTime) {
 		closeOnAppOutsidePress(event, click.clientX, click.clientY)
 	}
 }
@@ -955,6 +968,10 @@ function startPageInteractionListeners(page : UniPage) {
 			const callback = parent.addEventListener('scroll', onAppAncestorScroll)
 			appScrollListeners.push({ element: parent, callback })
 			root = parent
+			// #ifdef APP-ANDROID
+			// 软键盘收起后，页面触摸事件可能不再冒泡到 BODY。
+			if (root.nodeName == 'PAGE') break
+			// #endif
 			parent = parent.parentElement
 		}
 		appPageRoot = root
@@ -977,6 +994,10 @@ function stopPageInteractionListeners() {
 	}
 	// #endif
 	// #ifdef APP
+	if (appOpeningClickTimer != 0) {
+		clearTimeout(appOpeningClickTimer)
+		appOpeningClickTimer = 0
+	}
 	appScrollCheckRequest = -1
 	appScrollCheckAgain = false
 	// #endif
@@ -990,8 +1011,14 @@ function openOptionsWithMode(filter : boolean) {
 	const page = instance.proxy!.$page
 	popupPage = page
 	activatePopup(page, popup)
-	// 从 focus 开始跟踪，覆盖先发生自动上推、后收到键盘通知的情况。
 	// #ifdef APP
+	// 外部按钮通过 ref 展开时拿不到触发事件，等本次 click 冒泡结束后再处理页面点击。
+	if (!opened.value && appOpeningClickTimer == 0) {
+		appOpeningClickTimer = setTimeout(() => {
+			appOpeningClickTimer = 0
+		}, 0)
+	}
+	// 从 focus 开始跟踪，覆盖先发生自动上推、后收到键盘通知的情况。
 	if (!opened.value && inputMode.value) {
 		startKeyboardPositionTracking()
 	}
@@ -1416,18 +1443,17 @@ watch(() => popupRef.value, () => { if (opened.value) updatePosition() }, { flus
 .uni-combobox-pop__content {
 	width: 100%;
 	box-sizing: border-box;
-	padding: 4px;
+	padding: 4px 0;
 }
 
 .uni-combobox-pop__item {
 	display: flex;
 	width: 100%;
 	height: 32px;
-	padding: 0px 8px;
+	padding: 0 12px;
 	flex-direction: row;
 	align-items: center;
 	box-sizing: border-box;
-	border-radius: 4px;
 }
 
 .uni-combobox-pop__item-text {
@@ -1470,7 +1496,7 @@ watch(() => popupRef.value, () => { if (opened.value) updatePosition() }, { flus
 	width: 100%;
 	box-sizing: border-box;
 	min-height: 32px;
-	padding: 6px 8px;
+	padding: 6px 12px;
 	line-height: 20px;
 	font-size: 14px;
 	color: var(--uni-secondary-text, rgba(60, 60, 67, 0.8));
