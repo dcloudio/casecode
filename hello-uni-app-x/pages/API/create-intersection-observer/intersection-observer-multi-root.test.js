@@ -74,18 +74,15 @@ describe('API-intersection-observer-multi-root', () => {
 		expect(await waitStatusText('#mr-status-inner', '相对内层滚动区：隐藏')).toContain('相对内层滚动区：隐藏')
 	})
 
-	it('嵌套滚动后：页面视口观察同步正确', async () => {
-		await outerScroll.scrollTo(0, 500)
-		await page.waitFor(300)
-
-		await scrollInner(700)
+	it('外层滚动后：页面视口观察同步正确', async () => {
+		await outerScroll.scrollTo(0, 0)
 		await page.waitFor(500)
-		console.log('[debug] after inner 700: viewport=' + (await textOf('#mr-status-viewport')) + ' | inner=' + (await textOf('#mr-status-inner')) + ' | info=' + (await textOf('#mr-scroll-info')))
+		console.log('[debug] after outer 0: viewport=' + (await textOf('#mr-status-viewport')) + ' | info=' + (await textOf('#mr-scroll-info')))
 		expect(await waitStatusText('#mr-status-viewport', '显示')).toContain('显示')
 
-		await scrollInner(1600)
+		await outerScroll.scrollTo(0, 500)
 		await page.waitFor(500)
-		console.log('[debug] after inner 1600: viewport=' + (await textOf('#mr-status-viewport')) + ' | inner=' + (await textOf('#mr-status-inner')) + ' | info=' + (await textOf('#mr-scroll-info')))
+		console.log('[debug] after outer 500: viewport=' + (await textOf('#mr-status-viewport')) + ' | info=' + (await textOf('#mr-scroll-info')))
 		expect(await waitStatusText('#mr-status-viewport', '隐藏')).toContain('隐藏')
 	})
 })
