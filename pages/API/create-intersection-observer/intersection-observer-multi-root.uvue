@@ -12,7 +12,7 @@
 			:show-scrollbar="true" @scroll="onOuterScroll">
 			<nested-scroll-header>
 				<view class="header-box">
-					<view class="layer-tag"><text>外层内容（header，随外层滚动）</text></view>
+					<view id="mr-top-target" class="layer-tag"><text>外层内容（header，随外层滚动）</text></view>
 					<text class="hint">滑动时外层先滚，随后内层滚；头部与内层元素分别被观察，滚出可视区时应为隐藏。</text>
 					<view id="mr-target-h" class="target-h"><text>头部被观察元素</text></view>
 				</view>
@@ -106,12 +106,13 @@
 
 		// 相对页面视口观察被观察元素（对照）
 		viewportObserver = uni.createIntersectionObserver(componentInstance!, { thresholds: [0] } as CreateIntersectionObserverOptions)
-		viewportObserver!.relativeToViewport().observe('#mr-target', (result : ObserveResult) => {
+		// 内层 list-view 滚动不会触发相对页面视口的更新，且元素滚出后会被回收，因此页面视口对照观察头部顶部元素
+		viewportObserver!.relativeToViewport().observe('#mr-top-target', (result : ObserveResult) => {
 			viewportDebug.count++
 			viewportDebug.ratio = result.intersectionRatio
 			viewportDebug.top = Math.round(result.boundingClientRect.top)
 			visibleViewport.value = result.intersectionRatio > 0
-			console.log('[多根-页面视口] ratio=' + result.intersectionRatio + ' top=' + Math.round(result.boundingClientRect.top) + ' innerTop=' + innerTop.value)
+			console.log('[多根-页面视口] ratio=' + result.intersectionRatio + ' top=' + Math.round(result.boundingClientRect.top) + ' outerTop=' + outerTop.value)
 		})
 
 		// 相对外层滚动区观察 nested-scroll-header 中的元素
