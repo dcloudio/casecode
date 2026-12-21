@@ -1133,7 +1133,7 @@
 					}
 				},
 				// #endif
-				// #ifdef APP-ANDROID || APP-IOS
+				// #ifdef APP-ANDROID || APP-IOS || APP-HARMONY-JSVM
 				{
 					"path": "install-wgt/install-wgt",
 					"group": "1,1,5",
