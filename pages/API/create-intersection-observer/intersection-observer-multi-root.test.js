@@ -46,7 +46,9 @@ describe('API-intersection-observer-multi-root', () => {
 			}
 			await page.waitFor(100)
 		}
-		return await textOf(selector)
+		const finalText = await textOf(selector)
+		console.log('[debug] waitStatusText timeout, selector=' + selector + ' expected=' + expected + ' actual=' + finalText)
+		return finalText
 	}
 
 	it('初始状态：头部元素显示', async () => {
@@ -68,7 +70,7 @@ describe('API-intersection-observer-multi-root', () => {
 		await scrollInner(700)
 		expect(await waitStatusText('#mr-status-inner', '相对内层滚动区：显示')).toContain('相对内层滚动区：显示')
 
-		await scrollInner(1600)
+		await scrollInner(1000)
 		expect(await waitStatusText('#mr-status-inner', '相对内层滚动区：隐藏')).toContain('相对内层滚动区：隐藏')
 	})
 
@@ -77,9 +79,13 @@ describe('API-intersection-observer-multi-root', () => {
 		await page.waitFor(300)
 
 		await scrollInner(700)
+		await page.waitFor(500)
+		console.log('[debug] after inner 700: viewport=' + (await textOf('#mr-status-viewport')) + ' | inner=' + (await textOf('#mr-status-inner')) + ' | info=' + (await textOf('#mr-scroll-info')))
 		expect(await waitStatusText('#mr-status-viewport', '显示')).toContain('显示')
 
 		await scrollInner(1600)
+		await page.waitFor(500)
+		console.log('[debug] after inner 1600: viewport=' + (await textOf('#mr-status-viewport')) + ' | inner=' + (await textOf('#mr-status-inner')) + ' | info=' + (await textOf('#mr-scroll-info')))
 		expect(await waitStatusText('#mr-status-viewport', '隐藏')).toContain('隐藏')
 	})
 })
