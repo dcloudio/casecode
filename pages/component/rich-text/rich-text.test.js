@@ -7,7 +7,7 @@ const isAndroid = platformInfo.startsWith('android')
 const isAppWebView = process.env.UNI_AUTOMATOR_APP_WEBVIEW == 'true'
 
 const PAGE_PATH = '/pages/component/rich-text/rich-text'
-const DEFAULT_RICH_TEXT_STYLE = 'border: 1px; border-style: solid; border-color: red; font-size: 16px; color: var(--text-color, #333333); line-height: 1.5; font-family: -apple-system, HelveticaNeue;'
+const DEFAULT_RICH_TEXT_STYLE = 'font-size: 16px; line-height: 1.5; font-family: -apple-system, HelveticaNeue;'
 
 describe('rich-text-test', () => {
   if (isMP) {
@@ -83,7 +83,7 @@ describe('rich-text-test', () => {
   async function resetRichTextStyle() {
     await setPageData({
       currentFontSize: '16px',
-      currentColor: 'var(--text-color, #333333)',
+      currentColor: '默认',
       currentLineHeight: '1.5',
       currentFontFamily: '-apple-system, HelveticaNeue',
       fontSizeIndex: 0,
@@ -127,6 +127,14 @@ describe('rich-text-test', () => {
       }
     })
   }
+
+  it('test dialogPage', async () => {
+    await page.callMethod('testOpenDialogPage');
+    await page.waitFor(1000);
+    const image = await program.screenshot(deviceShotOptions);
+    expect(image).toSaveImageSnapshot();
+    await page.callMethod('testCloseDialogPage');
+  })
 
   itIf(!isAppWebView)('rich-text ::selection 样式切换和恢复默认', async () => {
     const cases = [
@@ -295,13 +303,5 @@ describe('rich-text-test', () => {
     expect(image).toSaveImageSnapshot()
     // 重置为默认
     await resetRichTextStyle()
-  })
-
-  it('test dialogPage', async () => {
-    await page.callMethod('testOpenDialogPage');
-    await page.waitFor(1000);
-    const image = await program.screenshot(deviceShotOptions);
-    expect(image).toSaveImageSnapshot();
-    await page.callMethod('testCloseDialogPage');
   })
 })
