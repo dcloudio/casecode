@@ -80,7 +80,10 @@ describe('showActionSheet', () => {
         } else if (platformInfo.startsWith('android 12')) {
           topSafeArea = 24
           windowInfo.safeArea.bottom = 716
-        } else if (platformInfo.startsWith('android 13') || platformInfo.startsWith('android 14') || platformInfo.startsWith('android 15')) {
+        } else if (platformInfo.startsWith('android 13')) {
+          topSafeArea = 50
+          windowInfo.safeArea.bottom = 824
+        } else if (platformInfo.startsWith('android 14') || platformInfo.startsWith('android 15')) {
           topSafeArea = 49
           windowInfo.safeArea.bottom = 891
         }
