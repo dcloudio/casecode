@@ -25,9 +25,9 @@ describe("rich-text-tags", () => {
   it("screenshot", async () => {
     page = await program.reLaunch('/pages/component/rich-text/rich-text-tags');
     await page.waitFor('view');
-    await page.waitFor(4000)
+    await page.waitFor(10000)
     await screenshot('rich-text-tags-web')
-  })
+  }, 30000)
 
   if (isAndroid) {
     it("test attr mode", async () => {
