@@ -4165,7 +4165,6 @@
 				// #ifdef WEB
 				,{
 					"path": "page-body-scope/page-body-scope",
-					"group": "2,25",
 					"style": {
 						"navigationBarTitleText": "page-body-scope | 页面 body scopeId"
 					}
