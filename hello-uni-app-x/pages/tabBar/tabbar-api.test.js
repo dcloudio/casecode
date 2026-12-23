@@ -74,7 +74,7 @@ describe('tab bar api screenshot', () => {
       }
     }
     if (isAppWebView) {
-      // 与 action-sheet.test.js 使用相同的 app-webview 设备安全区修正。
+      // 保留 app-webview 各设备的顶部裁切兼容。
       let topSafeArea = windowInfo.safeAreaInsets.top
       if (isIos) {
         topSafeArea = 59
@@ -83,27 +83,18 @@ describe('tab bar api screenshot', () => {
         }
       } else if (isAndroid) {
         topSafeArea = 24
-        windowInfo.safeArea.bottom = 867
         if (platformInfo.startsWith('android 5')) {
           topSafeArea = 25
-        }
-        if (platformInfo.startsWith('android 6')) {
-          windowInfo.safeArea.bottom = 592
-        }
-        if (platformInfo.startsWith('android 8')) {
-          windowInfo.safeArea.bottom = 534
         } else if (platformInfo.startsWith('android 11')) {
           topSafeArea = 52
-        } else if (platformInfo.startsWith('android 12')) {
-          topSafeArea = 24
-          windowInfo.safeArea.bottom = 716
         } else if (platformInfo.startsWith('android 13')) {
           topSafeArea = 50
-          windowInfo.safeArea.bottom = 824
         } else if (platformInfo.startsWith('android 14') || platformInfo.startsWith('android 15')) {
           topSafeArea = 49
-          windowInfo.safeArea.bottom = 891
         }
+        // 与 Android App 一样截到屏幕底部，避免安全区裁切截掉 WebView 的 TabBar。
+        screenShotOptions.area.y = topSafeArea + 44
+        return
       } else if (isHarmony) {
         topSafeArea = 39
         if (platformInfo.includes('nova_12')) {
