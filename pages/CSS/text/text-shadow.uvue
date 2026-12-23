@@ -29,8 +29,10 @@
         <!-- 普通版本 -->
         <view class="uni-common-mt">
           <text class="uni-title-text">text-shadow</text>
-          <text class="uni-info">设置值: {{data.textShadow}}</text>
-          <text class="uni-info info-wrap">获取值: {{data.textShadowActual}}</text>
+          <text class="uni-info">设置值:</text>
+          <text class="uni-info">{{data.textShadow}}</text>
+          <text class="uni-info">获取值:</text>
+          <text class="uni-info info-wrap">{{data.textShadowActual}}</text>
           <view class="test-box">
             <text ref="textRef" class="text test-text" :style="{ textShadow: data.textShadow }">当前 text-shadow: {{data.textShadow}}</text>
           </view>
@@ -39,8 +41,10 @@
         <!-- 拍平版本 -->
         <view class="uni-common-mt">
           <text class="uni-title-text">拍平</text>
-          <text class="uni-info">设置值: {{data.textShadow}}</text>
-          <text class="uni-info info-wrap">获取值: {{data.textShadowActualFlat}}</text>
+          <text class="uni-info">设置值:</text>
+          <text class="uni-info">{{data.textShadow}}</text>
+          <text class="uni-info">获取值:</text>
+          <text class="uni-info info-wrap">{{data.textShadowActualFlat}}</text>
           <view class="test-box">
             <text ref="textRefFlat" class="text test-text-flatten" :style="{ textShadow: data.textShadow }" flatten>当前 text-shadow: {{data.textShadow}}</text>
           </view>
@@ -72,7 +76,7 @@
   ]
 
   const data = reactive({
-    textShadow: '1px 1px 2px pink',
+    textShadow: '1px 1px 2px rgb(255, 192, 203)',
     textShadowActual: '',
     textShadowActualFlat: ''
   })

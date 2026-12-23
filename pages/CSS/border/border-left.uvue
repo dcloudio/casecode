@@ -117,7 +117,7 @@
   ]
 
   const data = reactive({
-    borderLeft: '5px solid pink',
+    borderLeft: '5px solid rgb(255, 192, 203)',
     borderLeftActual: '',
     borderLeftActualText: '',
     borderLeftActualImage: '',

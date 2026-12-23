@@ -72,7 +72,7 @@
   ]
 
   const data = reactive({
-    color: 'cyan',
+    color: 'rgb(0, 255, 255)',
     colorActual: '',
     colorActualFlat: ''
   })

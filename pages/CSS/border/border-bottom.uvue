@@ -117,7 +117,7 @@
   ]
 
   const data = reactive({
-    borderBottom: '6rpx dashed #0000ff80',
+    borderBottom: '6px dashed rgba(0, 0, 255, 0.5)',
     borderBottomActual: '',
     borderBottomActualText: '',
     borderBottomActualImage: '',

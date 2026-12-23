@@ -204,7 +204,7 @@
 
       <view class="test-item">
         <text class="uni-subtitle-text">text 组件</text>
-        <text class="uni-info">设置值 sdf: {{data.transitionValue}}</text>
+        <text class="uni-info">设置值: {{data.transitionValue}}</text>
         <text class="uni-info">获取值: {{data.transitionActualText}}</text>
         <view class="test-box">
           <text ref="textRefTransition" class="common-text" :style="{ transition: data.transitionValue }" @click="triggerTransitionText">点击text</text>
