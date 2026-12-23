@@ -102,9 +102,7 @@
   }
 
   const gotoStickyHeader = (id : string) => {
-    // #ifdef APP || WEB
     pageData.scrollIntoView = id
-    // #endif
   }
 
   const onScroll = () => {

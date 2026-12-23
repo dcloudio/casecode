@@ -7,6 +7,7 @@ const isHarmony = platformInfo.startsWith('harmony')
 const isApp = isAndroid || isIos || isHarmony
 const isWeb = platformInfo.startsWith('web')
 const isMP = platformInfo.startsWith('mp')
+const isMpAlipay = platformInfo === 'mp-alipay'
 const isAppWebView = process.env.UNI_AUTOMATOR_APP_WEBVIEW == 'true'
 const isVapor = process.env.UNI_APP_X_DOM2 === 'true'
 // 【勿动】此项目，某些设备，在自动化测试系统中，不需要运行pages.test.js。其值由自动化测试系统动态控制。
@@ -461,6 +462,7 @@ function getWaitForTagName(pagePath) {
   }
   if (
     pagePath === '/pages/component/global-events/transition-events' ||
+    (isMpAlipay && pagePath === '/pages/API/navigator/new-page/onLoad') ||
     pagePath === '/pages/API/env/env'
   ) {
     return 'text'
@@ -516,8 +518,9 @@ pageBatches.forEach((batch, batchIndex) => {
       console.log(`Finished batch ${batchIndex + 1}`);
     });
 
-    test.each(batch)("%s", async () => {
-      const currentPagePath = batch[localPageIndex];
+    test.each(batch)("%s", async (pagePath) => {
+      // 支付宝超时后上一页的异步操作可能继续执行，直接使用当前用例的路径。
+      const currentPagePath = isMpAlipay ? pagePath : batch[localPageIndex];
       page = await program.reLaunch(currentPagePath);
       await page.waitFor(getWaitForTagName(currentPagePath));
       await page.waitFor(500)
