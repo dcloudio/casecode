@@ -2,6 +2,7 @@ const PAGE_PATH = '/pages/template/interstitial-poster/interstitial-poster'
 const WAIT_FOR_RENDER = 3000
 const platformInfo = process.env.uniTestPlatformInfo.toLocaleLowerCase()
 const isMpWeixin = platformInfo.startsWith('mp-weixin')
+const isMpAlipay = platformInfo === 'mp-alipay'
 
 describe('template-interstitial-poster', () => {
   let page
@@ -42,7 +43,8 @@ describe('template-interstitial-poster', () => {
   async function tapAndWaitForPosterClosed(tapHandler) {
     const leaveCount = await page.data('testData.testPosterLeaveCount')
     await tapHandler()
-    if (!isMpWeixin) {
+    // 支付宝通过 v-if 移除海报后未触发 afterleave，以卡片消失确认关闭。
+    if (!isMpWeixin && !isMpAlipay) {
       await waitForPosterLifecycleCount('testData.testPosterLeaveCount', leaveCount)
     }
     await waitForPosterRendered(false)

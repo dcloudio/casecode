@@ -2,6 +2,7 @@ const PAGE_PATH = '/pages/template/list-view-special-tests/multi-list-view'
 
 const platformInfo = process.env.uniTestPlatformInfo.toLocaleLowerCase()
 const isWeb = platformInfo.startsWith('web')
+const isMpAlipay = platformInfo === 'mp-alipay'
 
 describe('multi-list-view', () => {
   let page
@@ -72,7 +73,9 @@ describe('multi-list-view', () => {
         await page.waitFor(300)
 
         const column = await page.$(`#column-list-${columnId}`)
-        const actualScrollTop = Number(await column.attribute('scrollTop'))
+        const actualScrollTop = isMpAlipay
+          ? await column.property('scrollTop')
+          : Number(await column.attribute('scrollTop'))
         expect(actualScrollTop).toBeGreaterThanOrEqual(scrollTop - 50)
       }
     })

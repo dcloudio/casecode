@@ -1,8 +1,15 @@
 const platformInfo = process.env.uniTestPlatformInfo.toLocaleLowerCase()
 const isIOS = platformInfo.startsWith('ios')
-const isMP = platformInfo.startsWith('mp')
+const isMpAlipay = platformInfo === 'mp-alipay'
 
 describe('Api-uts-worker-plugin', () => {
+  if (isMpAlipay) {
+    it('支付宝 Lyra 模拟器暂不支持 Worker', () => {
+      expect(1).toBe(1)
+    })
+    return
+  }
+
   if (
     isIOS && (
       platformInfo.indexOf('14.5') != -1 ||

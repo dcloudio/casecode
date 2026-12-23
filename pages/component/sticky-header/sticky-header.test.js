@@ -8,7 +8,7 @@ describe('component-native-sticky-header', () => {
 
   beforeAll(async () => {
     page = await program.reLaunch('/pages/component/sticky-header/sticky-header')
-    await page.waitFor('sticky-header')
+    await page.waitFor(isMP ? 'view' : 'sticky-header')
     await page.waitFor(isWeb ? 5000 : 2000); // 等待页面加载完成
   })
 
