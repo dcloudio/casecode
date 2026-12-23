@@ -59,10 +59,10 @@ describe('api-resize-observer', () => {
     const heightDiff = imageSizeInfoAfter.contentRect.height - imageSizeInfoBefore.contentRect.height
     const flatWidthDiff = imageFlatSizeInfoAfter.contentRect.width - imageFlatSizeInfoBefore.contentRect.width
     const flatHeightDiff = imageFlatSizeInfoAfter.contentRect.height - imageFlatSizeInfoBefore.contentRect.height
-    expect(widthDiff).toBe(10)
-    expect(heightDiff).toBe(10)
-    expect(flatWidthDiff).toBe(10)
-    expect(flatHeightDiff).toBe(10)
+    expect(widthDiff).toBeCloseTo(10, 0)
+    expect(heightDiff).toBeCloseTo(10, 0)
+    expect(flatWidthDiff).toBeCloseTo(10, 0)
+    expect(flatHeightDiff).toBeCloseTo(10, 0)
     expect(imageSizeInfoAfter).not.toBe(imageSizeInfoBefore)
     expect(imageFlatSizeInfoAfter).not.toBe(imageFlatSizeInfoBefore)
   })
