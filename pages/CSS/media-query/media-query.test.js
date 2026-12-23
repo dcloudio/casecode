@@ -1,4 +1,4 @@
-const { canAssertMedia, expectMediaMatches, hasMediaComponent, saveMediaScreenshots, saveMediaGroupScreenshots } = require('./test-utils.js')
+const { canAssertMedia, expectMediaMatches, hasMediaComponent, saveMediaGroupScreenshots } = require('./test-utils.js')
 
 jest.setTimeout(60000)
 
@@ -43,19 +43,20 @@ describe('css-media-query', () => {
 
   it('仅组件包含媒体查询：校验首次显示、移除与重新添加，并保存截图', async () => {
     const page = await program.reLaunch('/pages/CSS/media-query/component-only')
-    await page.waitFor('button')
-    const checkComponent = async () => {
-      if (!canAssertMedia) return
-      const { width } = await readViewport(page)
-      await expectMediaMatches(page, { 'component-width': width >= 600 }, 'media-query-component')
+    await page.waitFor('#group-result')
+    const captureState = async (state) => {
+      const visible = state !== 'removed'
+      await page.waitFor(async () => (await hasMediaComponent(page)) === visible, 5000)
+      if (visible && canAssertMedia) {
+        const { width } = await readViewport(page)
+        await expectMediaMatches(page, { 'component-width': width >= 600 }, 'media-query-component')
+      }
+      await saveMediaGroupScreenshots(page, 'component-only-' + state, ['result'])
     }
-    await checkComponent()
-    await saveMediaScreenshots(page, 'component-only-initial')
+    await captureState('initial')
     await page.callMethod('setComponentVisible', false)
-    if (canAssertMedia) await page.waitFor(async () => !await hasMediaComponent(page), 5000)
-    await saveMediaScreenshots(page, 'component-only-removed')
+    await captureState('removed')
     await page.callMethod('setComponentVisible', true)
-    await checkComponent()
-    await saveMediaScreenshots(page, 'component-only-remounted')
+    await captureState('remounted')
   })
 })

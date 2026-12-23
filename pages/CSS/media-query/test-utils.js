@@ -38,23 +38,17 @@ async function expectMediaMatches(page, expected, componentId) {
 }
 
 async function hasMediaComponent(page) {
-  return await page.$(isMpWeixin ? '#media-query-component' : '#component-width') !== null
+  return await page.$(platformInfo.startsWith('mp-') ? '#media-query-component' : '#component-width') !== null
 }
 
-async function getMediaScreenshotOptions(scrollView, viewport) {
-  if (!isApp) return { fullPage: true }
-
-  // WebView 导航栏由页面绘制，原生页面的滚动区域位于系统安全区和导航栏下方。
-  const { safeArea, safeAreaInsets } = await program.callUniMethod('getWindowInfo')
-  const top = isAppWebView ? (await scrollView.offset()).top : safeAreaInsets.top + 44
+async function getMediaScreenshotArea(scrollView, viewport) {
+  // WebView 取页面内的实际位置。原生导航栏可能与状态栏共用区域，此时额外高度为 0。
+  const { safeArea, safeAreaInsets, navigationBarHeight } = await program.callUniMethod('getWindowInfo')
+  const top = isAppWebView ? (await scrollView.offset()).top : safeAreaInsets.top + (navigationBarHeight ?? 44)
   return {
-    deviceShot: true,
-    area: {
-      x: safeArea.left,
-      y: top,
-      width: viewport.width,
-      height: Math.min(viewport.height, safeArea.bottom - top)
-    }
+    x: safeArea.left,
+    y: top,
+    height: Math.min(viewport.height, safeArea.bottom - top)
   }
 }
 
@@ -71,12 +65,11 @@ async function saveMediaScreenshots(page, name, componentId) {
   expect(Number.isFinite(size.height) && size.height > 0).toBe(true)
   const step = Math.max(1, Math.floor(viewport.height * 0.8))
   const maxScroll = Math.max(0, size.height - viewport.height)
-  const screenshotOptions = await getMediaScreenshotOptions(scrollView, viewport)
   let index = 0
   for (let top = 0; ; top = Math.min(top + step, maxScroll)) {
     await page.callMethod('setScrollTop', top)
     await page.waitFor(300)
-    const image = await program.screenshot(screenshotOptions)
+    const image = await program.screenshot({ fullPage: true })
     const id = `${name}-${++index}`
     expect(image).toSaveImageSnapshot({ customSnapshotIdentifier: () => id })
     if (top === maxScroll) break
@@ -90,7 +83,7 @@ async function saveMediaGroupScreenshots(page, prefix, groups, componentId) {
   await page.waitFor(600)
   const scrollView = await page.$('scroll-view')
   const viewport = await scrollView.size()
-  const { area } = await getMediaScreenshotOptions(scrollView, viewport)
+  const area = await getMediaScreenshotArea(scrollView, viewport)
   const origin = await scrollView.offset()
   const content = await page.$('.content')
   const maxScroll = Math.max(0, (await content.size()).height - viewport.height)
@@ -129,5 +122,5 @@ async function saveMediaGroupScreenshots(page, prefix, groups, componentId) {
 }
 
 module.exports = {
-  canAssertMedia, readMediaState, expectMediaMatches, hasMediaComponent, saveMediaScreenshots, saveMediaGroupScreenshots
+  canAssertMedia, readMediaState, expectMediaMatches, hasMediaComponent, saveMediaGroupScreenshots
 }
