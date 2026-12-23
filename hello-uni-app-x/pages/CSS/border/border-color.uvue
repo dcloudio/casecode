@@ -182,7 +182,7 @@
   ]
 
   const data = reactive({
-    borderColor: 'blue',
+    borderColor: 'rgb(0, 0, 255)',
     borderColorActual: '',
     borderColorActualText: '',
     borderColorActualImage: '',

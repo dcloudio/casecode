@@ -242,7 +242,7 @@
   import { ItemType } from '@/components/enum-data-checkbox/enum-data-checkbox-types'
   // 使用reactive避免ref数据在自动化测试中无法访问
   const data = reactive({
-    backgroundColor: 'cyan',
+    backgroundColor: 'rgb(0, 255, 255)',
     backgroundColorActual: '',
     backgroundColorActualText: '',
     backgroundColorActualImage: '',
