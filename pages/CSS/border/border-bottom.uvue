@@ -35,8 +35,10 @@
       <view class="test-container">
         <view class="test-item">
           <text class="uni-subtitle-text">view 组件</text>
-          <text class="uni-info">设置值: {{data.borderBottom}}</text>
-          <text class="uni-info">获取值: {{data.borderBottomActual}}</text>
+          <text class="uni-info">设置值:</text>
+          <text class="uni-info">{{data.borderBottom}}</text>
+          <text class="uni-info">获取值:</text>
+          <text class="uni-info">{{data.borderBottomActual}}</text>
           <view class="test-box">
             <view ref="viewRef" class="common-dynamic test-view" :style="{ borderBottom: data.borderBottom }">
               <text>view</text>
@@ -46,8 +48,10 @@
 
         <view class="test-item">
           <text class="uni-subtitle-text">text 组件</text>
-          <text class="uni-info">设置值: {{data.borderBottom}}</text>
-          <text class="uni-info">获取值: {{data.borderBottomActualText}}</text>
+          <text class="uni-info">设置值:</text>
+          <text class="uni-info">{{data.borderBottom}}</text>
+          <text class="uni-info">获取值:</text>
+          <text class="uni-info">{{data.borderBottomActualText}}</text>
           <view class="test-box">
             <text ref="textRef" class="common-dynamic test-text" :style="{ borderBottom: data.borderBottom }">text</text>
           </view>
@@ -55,8 +59,10 @@
 
         <view class="test-item">
           <text class="uni-subtitle-text">image 组件</text>
-          <text class="uni-info">设置值: {{data.borderBottom}}</text>
-          <text class="uni-info">获取值: {{data.borderBottomActualImage}}</text>
+          <text class="uni-info">设置值:</text>
+          <text class="uni-info">{{data.borderBottom}}</text>
+          <text class="uni-info">获取值:</text>
+          <text class="uni-info">{{data.borderBottomActualImage}}</text>
           <view class="test-box">
             <image ref="imageRef" class="common-image test-image" :style="{ borderBottom: data.borderBottom }" src="/static/test-image/logo.png"></image>
           </view>
@@ -67,8 +73,10 @@
       <view class="test-container">
         <view class="test-item">
           <text class="uni-subtitle-text">view 组件拍平</text>
-          <text class="uni-info">设置值: {{data.borderBottom}}</text>
-          <text class="uni-info">获取值: {{data.borderBottomActualFlat}}</text>
+          <text class="uni-info">设置值:</text>
+          <text class="uni-info">{{data.borderBottom}}</text>
+          <text class="uni-info">获取值:</text>
+          <text class="uni-info">{{data.borderBottomActualFlat}}</text>
           <view class="test-box">
             <view ref="viewRefFlat" class="common-dynamic test-view-flatten" :style="{ borderBottom: data.borderBottom }" flatten>
               <text>view</text>
@@ -78,8 +86,10 @@
 
         <view class="test-item">
           <text class="uni-subtitle-text">text 组件拍平</text>
-          <text class="uni-info">设置值: {{data.borderBottom}}</text>
-          <text class="uni-info">获取值: {{data.borderBottomActualTextFlat}}</text>
+          <text class="uni-info">设置值:</text>
+          <text class="uni-info">{{data.borderBottom}}</text>
+          <text class="uni-info">获取值:</text>
+          <text class="uni-info">{{data.borderBottomActualTextFlat}}</text>
           <view class="test-box">
             <text ref="textRefFlat" class="common-dynamic test-text-flatten" :style="{ borderBottom: data.borderBottom }" flatten>text</text>
           </view>
@@ -87,8 +97,10 @@
 
         <view class="test-item">
           <text class="uni-subtitle-text">image 组件拍平</text>
-          <text class="uni-info">设置值: {{data.borderBottom}}</text>
-          <text class="uni-info">获取值: {{data.borderBottomActualImageFlat}}</text>
+          <text class="uni-info">设置值:</text>
+          <text class="uni-info">{{data.borderBottom}}</text>
+          <text class="uni-info">获取值:</text>
+          <text class="uni-info">{{data.borderBottomActualImageFlat}}</text>
           <view class="test-box">
             <image ref="imageRefFlat" class="common-image test-image-flatten" :style="{ borderBottom: data.borderBottom }" flatten src="/static/test-image/logo.png"></image>
           </view>

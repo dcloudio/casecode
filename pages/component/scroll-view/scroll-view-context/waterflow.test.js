@@ -60,8 +60,7 @@ describe(`ScrollViewContext/waterflow`, () => {
   async function captureContainer(id) {
     const element = await page.$(`#${id}`)
     const offset = await element.offset()
-    // Android Vapor 返回可视区坐标，不能重复扣除页面滚动量。
-    if (!isAndroid) offset.top -= await page.scrollTop()
+    offset.top -= await page.scrollTop()
     const size = await element.size()
     const window = await program.callUniMethod('getWindowInfo')
     const { PNG } = require('pngjs')
