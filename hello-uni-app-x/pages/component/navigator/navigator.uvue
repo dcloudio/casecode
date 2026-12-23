@@ -26,6 +26,17 @@
       <text>两端对齐样式测试</text>
       <view style="width: 20px;height: 20px; background-color: aqua;"></view>
     </navigator>
+    <view class="uni-common-mb hover-parent" hover-class="navigator-parent-hover">
+      <text>长按下方区域：150ms 后出现点击态，松开保留 800ms</text>
+      <navigator id="navigate-hover" class="uni-container hover-example" url="navigate?title=hover"
+        hover-class="navigator-pressed" :hover-start-time="150" :hover-stay-time="800"
+        <!-- #ifndef MP-ALIPAY -->
+        :hover-stop-propagation="true"
+        <!-- #endif -->
+      >
+        <text>自定义点击态（App、Web、微信阻止父级点击态）</text>
+      </navigator>
+    </view>
 
     <!-- #ifdef !MP -->
     <navigator id="navigate-animation" class="uni-common-mb" url="navigate?title=animation" open-type="navigate" animation-type="slide-in-right" :animation-duration="600">
@@ -38,17 +49,6 @@
       <button type="default">跳转动画：zoom-fade-out</button>
     </navigator>
     <!-- #endif -->
-    <view class="uni-common-mb hover-parent" hover-class="navigator-parent-hover">
-      <text>长按下方区域：150ms 后出现点击态，松开保留 800ms</text>
-      <navigator id="navigate-hover" class="uni-container hover-example" url="navigate?title=hover"
-        hover-class="navigator-pressed" :hover-start-time="150" :hover-stay-time="800"
-        <!-- #ifndef MP-ALIPAY -->
-        :hover-stop-propagation="true"
-        <!-- #endif -->
-      >
-        <text>自定义点击态（App、Web、微信阻止父级点击态）</text>
-      </navigator>
-    </view>
 
     <!-- #ifdef MP-WEIXIN -->
     <navigator id="navigate-self" class="uni-common-mb" target="self" url="navigate?title=target-self">

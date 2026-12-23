@@ -48,13 +48,11 @@
         </navigator>
         <!-- #endif -->
 
-        <!-- #ifdef VUE3-VAPOR && !MP-ALIPAY -->
         <navigator url="/pages/component/image/image-mode-svg">
           <button class="uni-btn">图片缩放模式清晰度测试(SVG)</button>
         </navigator>
         <!-- #ifdef APP-ANDROID -->
         <button class="uni-btn" @tap="imageFadeShow">fade-show 属性示例</button>
-        <!-- #endif -->
         <!-- #endif -->
       </view>
     </scroll-view>

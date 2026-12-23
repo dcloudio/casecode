@@ -5,6 +5,7 @@
     <view class="grid grid-top">
       <view id="scale-to-fill-cell" class="grid-cell" :class="{ 'active-cell': isActive('scale-to-fill-image') }">
         <text class="case-title">scaleToFill</text>
+        <!-- SVG 设置 preserveAspectRatio="none"，确保 Web 端按 scaleToFill 非等比填充。 -->
         <image id="scale-to-fill-image" class="test-image small-image origin-top-left"
           :class="{ 'scaled-image': isActive('scale-to-fill-image') }"
           src="/static/test-image/logo-small.svg" mode="scaleToFill" @click="setActive('scale-to-fill-image')" />
