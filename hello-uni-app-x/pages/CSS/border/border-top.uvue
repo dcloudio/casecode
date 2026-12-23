@@ -35,8 +35,10 @@
       <view class="test-container">
         <view class="test-item">
           <text class="uni-subtitle-text">view 组件</text>
-          <text class="uni-info">设置值: {{data.borderTop}}</text>
-          <text class="uni-info">获取值: {{data.borderTopActual}}</text>
+          <text class="uni-info">设置值:</text>
+          <text class="uni-info">{{data.borderTop}}</text>
+          <text class="uni-info">获取值:</text>
+          <text class="uni-info">{{data.borderTopActual}}</text>
           <view class="test-box">
             <view ref="viewRef" class="common-dynamic test-view" :style="{ borderTop: data.borderTop }">
               <text>view</text>
@@ -46,8 +48,10 @@
 
         <view class="test-item">
           <text class="uni-subtitle-text">text 组件</text>
-          <text class="uni-info">设置值: {{data.borderTop}}</text>
-          <text class="uni-info">获取值: {{data.borderTopActualText}}</text>
+          <text class="uni-info">设置值:</text>
+          <text class="uni-info">{{data.borderTop}}</text>
+          <text class="uni-info">获取值:</text>
+          <text class="uni-info">{{data.borderTopActualText}}</text>
           <view class="test-box">
             <text ref="textRef" class="common-dynamic test-text" :style="{ borderTop: data.borderTop }">text</text>
           </view>
@@ -55,8 +59,10 @@
 
         <view class="test-item">
           <text class="uni-subtitle-text">image 组件</text>
-          <text class="uni-info">设置值: {{data.borderTop}}</text>
-          <text class="uni-info">获取值: {{data.borderTopActualImage}}</text>
+          <text class="uni-info">设置值:</text>
+          <text class="uni-info">{{data.borderTop}}</text>
+          <text class="uni-info">获取值:</text>
+          <text class="uni-info">{{data.borderTopActualImage}}</text>
           <view class="test-box">
             <image ref="imageRef" class="common-image test-image" :style="{ borderTop: data.borderTop }" src="/static/test-image/logo.png"></image>
           </view>
@@ -67,8 +73,10 @@
       <view class="test-container">
         <view class="test-item">
           <text class="uni-subtitle-text">view 组件拍平</text>
-          <text class="uni-info">设置值: {{data.borderTop}}</text>
-          <text class="uni-info">获取值: {{data.borderTopActualFlat}}</text>
+          <text class="uni-info">设置值:</text>
+          <text class="uni-info">{{data.borderTop}}</text>
+          <text class="uni-info">获取值:</text>
+          <text class="uni-info">{{data.borderTopActualFlat}}</text>
           <view class="test-box">
             <view ref="viewRefFlat" class="common-dynamic test-view-flatten" :style="{ borderTop: data.borderTop }" flatten>
               <text>view</text>
@@ -78,8 +86,10 @@
 
         <view class="test-item">
           <text class="uni-subtitle-text">text 组件拍平</text>
-          <text class="uni-info">设置值: {{data.borderTop}}</text>
-          <text class="uni-info">获取值: {{data.borderTopActualTextFlat}}</text>
+          <text class="uni-info">设置值:</text>
+          <text class="uni-info">{{data.borderTop}}</text>
+          <text class="uni-info">获取值:</text>
+          <text class="uni-info">{{data.borderTopActualTextFlat}}</text>
           <view class="test-box">
             <text ref="textRefFlat" class="common-dynamic test-text-flatten" :style="{ borderTop: data.borderTop }" flatten>text</text>
           </view>
@@ -87,8 +97,10 @@
 
         <view class="test-item">
           <text class="uni-subtitle-text">image 组件拍平</text>
-          <text class="uni-info">设置值: {{data.borderTop}}</text>
-          <text class="uni-info">获取值: {{data.borderTopActualImageFlat}}</text>
+          <text class="uni-info">设置值:</text>
+          <text class="uni-info">{{data.borderTop}}</text>
+          <text class="uni-info">获取值:</text>
+          <text class="uni-info">{{data.borderTopActualImageFlat}}</text>
           <view class="test-box">
             <image ref="imageRefFlat" class="common-image test-image-flatten" :style="{ borderTop: data.borderTop }" flatten src="/static/test-image/logo.png"></image>
           </view>

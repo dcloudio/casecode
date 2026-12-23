@@ -1,5 +1,4 @@
 const platformInfo = process.env.uniTestPlatformInfo.toLocaleLowerCase()
-const isAndroid = platformInfo.startsWith('android')
 const isIos = platformInfo.startsWith('ios')
 const isMP = platformInfo.startsWith('mp')
 const isAppWebView = process.env.UNI_AUTOMATOR_APP_WEBVIEW == 'true'
@@ -62,8 +61,7 @@ describe(`ScrollViewContext/scroll-view`, () => {
   async function captureContainer(id) {
     const element = await page.$(`#${id}`)
     const offset = await element.offset()
-    // Android Vapor 返回可视区坐标，不能重复扣除页面滚动量。
-    if (!isAndroid) offset.top -= await page.scrollTop()
+    offset.top -= await page.scrollTop()
     const size = await element.size()
     const window = await program.callUniMethod('getWindowInfo')
     const { PNG } = require('pngjs')
