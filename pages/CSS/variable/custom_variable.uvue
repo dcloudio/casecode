@@ -238,6 +238,7 @@
     font-style: var(--text-font-style);
     color: var(--text-color);
     background-color: var(--text-background-color);
+    word-break: break-all;
   }
 
   .view_layout_style_container {
