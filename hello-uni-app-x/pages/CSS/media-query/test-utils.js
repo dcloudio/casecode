@@ -59,10 +59,12 @@ async function getMediaScreenshotOptions(scrollView, viewport) {
 }
 
 // scroll-view 内的长内容不能靠 fullPage 完整截取，分段滚动采集，比较由外部系统负责。
-async function saveMediaScreenshots(page, name) {
+async function saveMediaScreenshots(page, name, componentId) {
   await page.waitFor(600)
   const scrollView = await page.$('scroll-view')
-  const content = await page.$('.content')
+  // 微信小程序需要从自定义组件内查询内容节点。
+  const scope = isMpWeixin && componentId ? await page.$('#' + componentId) : page
+  const content = await scope.$('.content')
   const viewport = await scrollView.size()
   const size = await content.size()
   expect(Number.isFinite(viewport.height) && viewport.height > 0).toBe(true)
@@ -81,7 +83,51 @@ async function saveMediaScreenshots(page, name) {
   }
 }
 
+// 以分组为单位截取 App 和 WebView，避免说明文字换行影响后续截图。
+async function saveMediaGroupScreenshots(page, prefix, groups, componentId) {
+  if (!isApp) return saveMediaScreenshots(page, prefix, componentId)
+
+  await page.waitFor(600)
+  const scrollView = await page.$('scroll-view')
+  const viewport = await scrollView.size()
+  const { area } = await getMediaScreenshotOptions(scrollView, viewport)
+  const origin = await scrollView.offset()
+  const content = await page.$('.content')
+  const maxScroll = Math.max(0, (await content.size()).height - viewport.height)
+  expect(area.height).toBeGreaterThan(0)
+
+  for (const name of groups) {
+    const group = await page.$('#group-' + name)
+    expect(group).not.toBeNull()
+    const { width, height } = await group.size()
+    const offset = await group.offset()
+    const start = offset.top - (await content.offset()).top
+    expect(height).toBeGreaterThan(0)
+    // 横屏等可视高度不足的场景，分段截完整个分组。
+    const parts = Math.ceil(height / area.height)
+    for (let i = 0; i < parts; i++) {
+      const from = Math.round(i * height / parts)
+      const to = Math.round((i + 1) * height / parts)
+      // 原生端的 offset 可能不随滚动变化。滚到底部时只扣除实际滚动距离。
+      const target = Math.min(start + from, maxScroll)
+      await page.callMethod('setScrollTop', target)
+      let scrollTop
+      await page.waitFor(async () => {
+        scrollTop = isAppWebView ? origin.top - (await content.offset()).top : await scrollView.property('scrollTop')
+        return Math.abs(scrollTop - target) <= 1
+      }, 5000)
+      const top = Math.max(0, start + from - scrollTop)
+      expect(top + to - from).toBeLessThanOrEqual(area.height + 1)
+      const image = await program.screenshot({
+        deviceShot: true,
+        area: { x: area.x + offset.left - origin.left, y: area.y + top, width, height: to - from }
+      })
+      const id = `${prefix}-${name}` + (parts > 1 ? '-' + (i + 1) : '')
+      expect(image).toSaveImageSnapshot({ customSnapshotIdentifier: () => id })
+    }
+  }
+}
 
 module.exports = {
-  canAssertMedia, readMediaState, expectMediaMatches, hasMediaComponent, saveMediaScreenshots
+  canAssertMedia, readMediaState, expectMediaMatches, hasMediaComponent, saveMediaScreenshots, saveMediaGroupScreenshots
 }

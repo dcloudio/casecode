@@ -79,6 +79,8 @@ describe('web-map', () => {
   });
 
   it('handleTranslateMarker', async () => {
+    await page.callMethod('addMarkers')
+    await page.waitFor(500);
     await page.callMethod('handleTranslateMarker')
     await page.waitFor(3000);
     expect(await program.screenshot()).toSaveImageSnapshot({customSnapshotIdentifier() {

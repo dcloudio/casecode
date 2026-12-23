@@ -1,5 +1,6 @@
-const { canAssertMedia, readMediaState, saveMediaScreenshots } = require('./test-utils.js')
+const { canAssertMedia, readMediaState, saveMediaGroupScreenshots } = require('./test-utils.js')
 const platformInfo = (process.env.uniTestPlatformInfo || '').toLowerCase()
+const componentId = 'pointer-hover-component'
 const conditionIds = [
   'pointer-none', 'pointer-coarse', 'pointer-fine', 'hover-none', 'hover-hover',
   'any-pointer-none', 'any-pointer-coarse', 'any-pointer-fine', 'any-hover-none', 'any-hover-hover',
@@ -21,7 +22,7 @@ describe('css-media-pointer-hover', () => {
     if (canAssertMedia) {
       let state
       await page.waitFor(async () => {
-        state = await readMediaState(page, conditionIds, 'pointer-hover-component')
+        state = await readMediaState(page, conditionIds, componentId)
         return state != null &&
           ['pointer-none', 'pointer-coarse', 'pointer-fine'].filter(id => state[id]).length === 1 &&
           ['hover-none', 'hover-hover'].filter(id => state[id]).length === 1 &&
@@ -36,6 +37,6 @@ describe('css-media-pointer-hover', () => {
       expect(state['not-fine']).toBe(!state['pointer-fine'])
       expect(state['mixed-pointer']).toBe(state['any-pointer-coarse'] && state['any-pointer-fine'])
     }
-    await saveMediaScreenshots(page, 'pointer-hover')
+    await saveMediaGroupScreenshots(page, 'pointer-hover', ['primary', 'any', 'combination'], componentId)
   })
 })
