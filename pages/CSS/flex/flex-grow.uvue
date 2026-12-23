@@ -325,6 +325,8 @@
     height: 100px;
     background-color: gray;
     flex-direction: row;
+    flex-shrink: 1;
+    min-width: 0;
   }
 
   .scroll-view-grow {

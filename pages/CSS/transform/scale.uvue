@@ -496,6 +496,8 @@
 		width: 180px;
 		height: 180px;
 		margin: 10px;
+		flex-shrink: 1;
+		min-width: 0;
 		border:#ddd solid 1px;
 		overflow: visible;
 	}
