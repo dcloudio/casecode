@@ -167,7 +167,6 @@ function _change(event : any) {
   background-color: var(--list-background-color, #ffffff);
   border-radius: 5px;
   overflow: hidden;
-  padding: 0 8px;
 }
 
 .uni-data-checkbox_label-text-right {
