@@ -8,9 +8,10 @@ const isX = process.env.UNI_PROJECT_TYPE === '2.0'
 const isDom2 = process.env.UNI_APP_X_DOM2 === 'true'
 const isAndroid = platformInfo.startsWith('android')
 const isIOS = platformInfo.startsWith('ios')
+const isVapor = process.env.UNI_APP_X_DOM2 === "true"
 
 beforeAll(async () => {
-  if(isWeb) {
+  if(isWeb && !isVapor) {
     const homePage = await program.reLaunch('/pages/index/index')
     await homePage.waitFor('view')
     await homePage.waitFor(10000)
