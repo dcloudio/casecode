@@ -1,6 +1,25 @@
 <template>
     <page-head :title="title"></page-head>
     <view class="text-page uni-padding-wrap uni-common-mt">
+      <!-- #ifdef APP-IOS && VUE3-VAPOR -->
+      <view v-if="showCenterTest">
+        <text class="uni-title-text">图标居中 · 普通 / 拍平（各 49px、normal）</text>
+        <view id="text-center-icons" class="center-test-row">
+          <text class="center-test-icon">{{ circle }}</text>
+          <text class="center-test-icon" style="line-height: normal">{{ circle }}</text>
+          <text class="center-test-icon" flatten>{{ circle }}</text>
+          <text class="center-test-icon" style="line-height: normal" flatten>{{ circle }}</text>
+          <view class="center-test-guide"></view>
+        </view>
+        <text class="uni-title-text">首行对齐 · 单字 / 双字 / 换行 / 拍平</text>
+        <view id="text-center-words" class="center-test-row">
+          <text class="center-test-word">字</text>
+          <text class="center-test-word">字字</text>
+          <text class="center-test-word" style="white-space: pre">{{ '字\n字' }}</text>
+          <text class="center-test-word" flatten>字字</text>
+        </view>
+      </view>
+      <!-- #endif -->
       <!-- 单行文本测试 -->
       <text class="uni-title-text">单行文本</text>
       <view class="text-box">
@@ -78,6 +97,25 @@
   import Child from './child.uvue'
   const title = ref('text')
 
+  // #ifdef APP-IOS && VUE3-VAPOR
+  // 仅自动化用例加载字体和插入对照组，不改变默认页面截图。
+  const showCenterTest = ref(false)
+  const circle = '\ue65b'
+  onLoad((options: OnLoadOptions) => {
+    if (options['testTextCenter'] != '1') return
+    uni.loadFontFace({
+      family: 'TextCenterIcons',
+      source: "url('/uni_modules/uni-icons-x/static/uniicons.ttf')",
+      success() {
+        showCenterTest.value = true
+      },
+      fail(error) {
+        console.error('加载居中测试字体失败', error.errMsg)
+      }
+    })
+  })
+  // #endif
+
   // 单行文本
   const singleLineText = ref('单行文本：16px字体、500粗细、斜体、下划线、1px字间距、1.8行高、文本阴影、居中对齐、不换行溢出省略、带边框圆角、内外边距、背景色')
 
@@ -141,6 +179,43 @@
 </script>
 
 <style>
+  /* #ifdef APP-IOS && VUE3-VAPOR */
+  .center-test-row {
+    flex-direction: row;
+    align-items: flex-start;
+    width: 256px;
+    background-color: #ffffff;
+  }
+
+  .center-test-icon {
+    width: 64px;
+    height: 49px;
+    font-family: TextCenterIcons;
+    font-size: 49px;
+    line-height: 49px;
+    text-align: center;
+    color: #000000;
+  }
+
+  .center-test-guide {
+    position: absolute;
+    top: 24.25px;
+    left: 0;
+    width: 100%;
+    height: 0.5px;
+    background-color: #ff0000;
+  }
+
+  .center-test-word {
+    width: 64px;
+    font-family: PingFangSC-Regular;
+    font-size: 15px;
+    line-height: 21px;
+    text-align: center;
+    color: #000000;
+  }
+  /* #endif */
+
   .view-row {
     flex-direction: row;
     background-color: var(--list-background-color, #ffffff);
