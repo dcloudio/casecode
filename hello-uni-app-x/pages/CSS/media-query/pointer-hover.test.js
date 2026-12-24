@@ -1,15 +1,15 @@
-const { canAssertMedia, readMediaState, saveMediaGroupScreenshots } = require('./test-utils.js')
+const { canAssertMedia, readMediaState, waitForMediaGroup, saveMediaGroupScreenshots } = require('./test-utils.js')
 const platformInfo = (process.env.uniTestPlatformInfo || '').toLowerCase()
-const componentId = 'pointer-hover-component'
-const conditionIds = [
+const componentClass = 'pointer-hover-component'
+const conditionClasses = [
 	'pointer-none', 'pointer-coarse', 'pointer-fine', 'hover-none', 'hover-hover',
 	'any-pointer-none', 'any-pointer-coarse', 'any-pointer-fine', 'any-hover-none', 'any-hover-hover',
 	'pointer-boolean', 'hover-boolean', 'any-pointer-boolean', 'any-hover-boolean', 'not-fine', 'mixed-pointer',
 ]
-const groupConditionIds = {
-	primary: conditionIds.slice(0, 5),
-	any: conditionIds.slice(5, 10),
-	combination: conditionIds.slice(10)
+const groupConditionClasses = {
+	primary: conditionClasses.slice(0, 5),
+	any: conditionClasses.slice(5, 10),
+	combination: conditionClasses.slice(10)
 }
 
 jest.setTimeout(120000)
@@ -23,29 +23,31 @@ describe('css-media-pointer-hover', () => {
 	it('按分组验证输入设备条件并保存单组截图', async () => {
 		const groups = ['primary', 'any', 'combination']
 		for (const group of groups) {
+			// 微信小程序更新自定义组件的 group 属性后，组件内部节点查询可能一直使用旧节点。
+			// 每个分组重新进入页面，确保查询和截图都基于当前分组的实际节点。
 			const page = await program.reLaunch('/pages/CSS/media-query/pointer-hover?group=' + group)
-			await page.waitFor('#group-' + group)
+			await waitForMediaGroup(page, group, componentClass)
 			if (canAssertMedia) {
 				let state
 				await page.waitFor(async () => {
-					state = await readMediaState(page, groupConditionIds[group], componentId)
-					const pointerIds = group === 'any'
+					state = await readMediaState(page, groupConditionClasses[group], componentClass)
+					const pointerClasses = group === 'any'
 						? ['any-pointer-none', 'any-pointer-coarse', 'any-pointer-fine']
 						: ['pointer-none', 'pointer-coarse', 'pointer-fine']
-					const hoverIds = group === 'any'
+					const hoverClasses = group === 'any'
 						? ['any-hover-none', 'any-hover-hover']
 						: ['hover-none', 'hover-hover']
 					return state != null && (group === 'combination' ||
-						pointerIds.filter(id => state[id]).length === 1 &&
-						hoverIds.filter(id => state[id]).length === 1)
+						pointerClasses.filter(className => state[className]).length === 1 &&
+						hoverClasses.filter(className => state[className]).length === 1)
 				}, 5000)
 				if (group === 'combination') {
-					for (const id of groupConditionIds.combination) {
-						expect(typeof state[id]).toBe('boolean')
+					for (const className of groupConditionClasses.combination) {
+						expect(typeof state[className]).toBe('boolean')
 					}
 				}
 			}
-			await saveMediaGroupScreenshots(page, 'pointer-hover', [group], componentId)
+			await saveMediaGroupScreenshots(page, 'pointer-hover', [group], componentClass)
 		}
 	})
 })
