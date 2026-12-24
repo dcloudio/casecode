@@ -1,4 +1,5 @@
-const { canAssertMedia, expectMediaMatches, hasMediaComponent, saveMediaGroupScreenshots } = require('./test-utils.js')
+const { canAssertMedia, expectMediaMatches, waitForMediaGroup, hasMediaComponent, saveMediaGroupScreenshots } = require('./test-utils.js')
+const isMpWeixin = (process.env.uniTestPlatformInfo || '').toLowerCase().startsWith('mp-weixin')
 
 jest.setTimeout(120000)
 
@@ -45,17 +46,28 @@ const mediaGroups = [
 	} }
 ]
 
+// 微信小程序当前不支持这些 CSS 媒体查询语法；页面仍保留示例和截图，
+// 仅跳过对应的状态断言，不影响其他媒体查询能力的覆盖。
+const unsupportedMpWeixinConditions = new Set([
+	'range-width', 'range-height', 'range-height-wide',
+	'not-portrait', 'not', 'or', 'nested'
+])
+
 describe('css-media-query', () => {
 	it('按分组验证媒体查询并保存单组截图', async () => {
 		const page = await program.reLaunch('/pages/CSS/media-query/media-query?group=' + mediaGroups[0].name)
 		for (const [index, group] of mediaGroups.entries()) {
 			if (index > 0) await page.callMethod('setMediaGroup', group.name)
-			await page.waitFor('#group-' + group.name)
-			if (canAssertMedia && Object.keys(group.expected).length > 0) {
-				const { width, height } = await readViewport(page)
-				const expected = Object.fromEntries(Object.entries(group.expected)
-					.map(([id, match]) => [id, match(width, height)]))
-				await expectMediaMatches(page, expected)
+			await waitForMediaGroup(page, group.name)
+			if (canAssertMedia) {
+				const expectedEntries = Object.entries(group.expected)
+					.filter(([name]) => !isMpWeixin || !unsupportedMpWeixinConditions.has(name))
+				if (expectedEntries.length > 0) {
+					const { width, height } = await readViewport(page)
+					const expected = Object.fromEntries(expectedEntries
+						.map(([name, match]) => [name, match(width, height)]))
+					await expectMediaMatches(page, expected)
+				}
 			}
 			await saveMediaGroupScreenshots(page, 'media-query', [group.name])
 		}
@@ -63,7 +75,7 @@ describe('css-media-query', () => {
 
 	it('仅组件包含媒体查询：校验首次显示、移除与重新添加，并保存截图', async () => {
 		const page = await program.reLaunch('/pages/CSS/media-query/component-only')
-		await page.waitFor('#group-result')
+		await waitForMediaGroup(page, 'result')
 		const captureState = async (state) => {
 			const visible = state !== 'removed'
 			await page.waitFor(async () => (await hasMediaComponent(page)) === visible, 5000)

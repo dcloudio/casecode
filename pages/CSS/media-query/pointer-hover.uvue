@@ -1,6 +1,6 @@
 <template>
 	<scroll-view class="page" :scroll-top="scrollTop" :show-scrollbar="false">
-		<pointer-hover-component id="pointer-hover-component" :group="activeGroup" />
+		<pointer-hover-component class="pointer-hover-component" :group="activeGroup" />
 	</scroll-view>
 </template>
 
