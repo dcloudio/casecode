@@ -1,12 +1,12 @@
 <template>
 	<view class="content">
-		<view class="summary">
+		<view v-if="!group" class="summary">
 			<text class="summary-title">指针与悬停</text>
 			<text class="description">连接或断开鼠标、触控板，观察条件变化。绿色表示满足，灰色表示不满足。</text>
 			<text class="description">App 有触屏时，接入鼠标仍匹配 pointer: coarse、hover: none；可通过 any-pointer、any-hover 查询鼠标能力。</text>
 			<text class="description">Web 和微信小程序的结果由浏览器或宿主决定，可能与 App 不同。</text>
 		</view>
-		<view id="group-primary" class="group">
+		<view v-if="showGroup('primary')" id="group-primary" class="group">
 			<text class="section-title">主要输入设备</text>
 			<view class="condition">
 				<text class="label">pointer: none · 无指针</text>
@@ -34,7 +34,7 @@
 				<text id="hover-hover-unmatched" class="status unmatched hover-hover-unmatched">条件不满足</text>
 			</view>
 		</view>
-		<view id="group-any" class="group">
+		<view v-if="showGroup('any')" id="group-any" class="group">
 			<text class="section-title">任意输入设备</text>
 			<view class="condition">
 				<text class="label">any-pointer: none · 无指针</text>
@@ -62,7 +62,7 @@
 				<text id="any-hover-hover-unmatched" class="status unmatched any-hover-hover-unmatched">条件不满足</text>
 			</view>
 		</view>
-		<view id="group-combination" class="group">
+		<view v-if="showGroup('combination')" id="group-combination" class="group">
 			<text class="section-title">无值和组合条件</text>
 			<view class="condition">
 				<text class="label">(pointer) · 主设备有指针</text>
@@ -167,3 +167,11 @@
 		.mixed-pointer-unmatched { display: none; }
 	}
 </style>
+
+<script setup lang="ts">
+	const props = defineProps<{ group : string }>()
+
+	function showGroup(name : string) {
+		return !props.group || props.group == name
+	}
+</script>
