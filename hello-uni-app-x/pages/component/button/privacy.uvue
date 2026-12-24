@@ -140,7 +140,8 @@
 	.button {
 		border-radius: 0px;
 		border: 0px none;
-		font-size: 15px;
+		height: 44px;
+		font-size: 16px;
 		color: var(--privacy-button-text-color, lightgrey);
 		text-align: center;
 	}
