@@ -76,6 +76,21 @@ async function saveMediaScreenshots(page, name, componentId) {
   }
 }
 
+async function captureMediaGroup(page, area, scrolled) {
+  const capture = () => program.screenshot({ deviceShot: true, area })
+  if (!scrolled || !isAppWebView) return capture()
+
+  // WebView 的布局坐标可能先于设备画面更新，滚动后等连续两帧一致再保存。
+  let image
+  await page.waitFor(async () => {
+    await page.waitFor(150)
+    const previous = image
+    image = await capture()
+    return image === previous
+  }, 5000)
+  return image
+}
+
 // 以分组为单位截取 App 和 WebView，避免说明文字换行影响后续截图。
 async function saveMediaGroupScreenshots(page, prefix, groups, componentId) {
   if (!isApp) return saveMediaScreenshots(page, prefix, componentId)
@@ -89,6 +104,11 @@ async function saveMediaGroupScreenshots(page, prefix, groups, componentId) {
   const maxScroll = Math.max(0, (await content.size()).height - viewport.height)
   expect(area.height).toBeGreaterThan(0)
 
+  // 原生端的 offset 可能不随滚动变化，直接读取滚动容器的位置。
+  const readScrollTop = async () => isAppWebView
+    ? origin.top - (await content.offset()).top
+    : scrollView.property('scrollTop')
+  let scrollTop = await readScrollTop()
   for (const name of groups) {
     const group = await page.$('#group-' + name)
     expect(group).not.toBeNull()
@@ -101,20 +121,21 @@ async function saveMediaGroupScreenshots(page, prefix, groups, componentId) {
     for (let i = 0; i < parts; i++) {
       const from = Math.round(i * height / parts)
       const to = Math.round((i + 1) * height / parts)
-      // 原生端的 offset 可能不随滚动变化。滚到底部时只扣除实际滚动距离。
-      const target = Math.min(start + from, maxScroll)
-      await page.callMethod('setScrollTop', target)
-      let scrollTop
-      await page.waitFor(async () => {
-        scrollTop = isAppWebView ? origin.top - (await content.offset()).top : await scrollView.property('scrollTop')
-        return Math.abs(scrollTop - target) <= 1
-      }, 5000)
+      // 分组已完整可见时沿用当前视口，避免每次截图都滚动。
+      const needsScroll = start + from < scrollTop - 1 || start + to > scrollTop + area.height
+      if (needsScroll) {
+        const target = Math.min(start + from, maxScroll)
+        await page.callMethod('setScrollTop', target)
+        await page.waitFor(async () => {
+          scrollTop = await readScrollTop()
+          return Math.abs(scrollTop - target) <= 1
+        }, 5000)
+      }
       const top = Math.max(0, start + from - scrollTop)
       expect(top + to - from).toBeLessThanOrEqual(area.height + 1)
-      const image = await program.screenshot({
-        deviceShot: true,
-        area: { x: area.x + offset.left - origin.left, y: area.y + top, width, height: to - from }
-      })
+      const image = await captureMediaGroup(page, {
+        x: area.x + offset.left - origin.left, y: area.y + top, width, height: to - from
+      }, needsScroll)
       const id = `${prefix}-${name}` + (parts > 1 ? '-' + (i + 1) : '')
       expect(image).toSaveImageSnapshot({ customSnapshotIdentifier: () => id })
     }
