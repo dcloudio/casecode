@@ -7,7 +7,7 @@
 				<text class="description">App 按页面内容区域计算，Web 按浏览器布局视口计算，小程序按宿主提供的显示区域计算。</text>
 			</view>
 
-			<view id="group-orientation" class="group">
+			<view v-if="showGroup('orientation')" id="group-orientation" class="group">
 				<text class="section-title">视口方向</text>
 				<view class="condition">
 					<text class="label">纵向 · 高 ≥ 宽</text>
@@ -36,7 +36,7 @@
 				</view>
 			</view>
 
-			<view id="group-aspect-ratio" class="group">
+			<view v-if="showGroup('aspect-ratio')" id="group-aspect-ratio" class="group">
 				<text class="section-title">视口宽高比</text>
 				<view class="condition">
 					<text class="label">宽高比 = 1/1</text>
@@ -65,7 +65,7 @@
 				</view>
 			</view>
 
-			<view id="group-layout" class="group">
+			<view v-if="showGroup('layout')" id="group-layout" class="group">
 				<text class="section-title">宽屏布局 · 宽 ≥ 600px 时并排</text>
 				<view class="columns">
 					<view class="card"><text class="card-title">区域 A</text></view>
@@ -73,7 +73,7 @@
 				</view>
 			</view>
 
-			<view id="group-width" class="group">
+			<view v-if="showGroup('width')" id="group-width" class="group">
 				<text class="section-title">宽度条件</text>
 				<view class="condition">
 					<text class="label">宽度 ≥ 600px</text>
@@ -92,7 +92,7 @@
 				</view>
 			</view>
 
-			<view id="group-height" class="group">
+			<view v-if="showGroup('height')" id="group-height" class="group">
 				<text class="section-title">高度条件</text>
 				<view class="condition">
 					<text class="label">高度 ≥ 500px</text>
@@ -109,9 +109,14 @@
 					<text id="range-height-wide" class="status matched range-height-wide">条件满足</text>
 					<text id="range-height-wide-unmatched" class="status unmatched range-height-wide-unmatched">条件不满足</text>
 				</view>
+				<view v-if="activeGroup" class="condition">
+					<text class="label">500px ≤ 高度 ≤ 800px</text>
+					<text id="range-height" class="status matched range-height">条件满足</text>
+					<text id="range-height-unmatched" class="status unmatched range-height-unmatched">条件不满足</text>
+				</view>
 			</view>
 
-			<view id="group-combination" class="group">
+			<view v-if="showGroup('combination')" id="group-combination" class="group">
 				<text class="section-title">组合条件 · 单位 px</text>
 				<view class="condition">
 					<text class="label">宽和高均大于 0</text>
@@ -141,7 +146,7 @@
 			</view>
 
 			<!-- 同一设备的页面内容高度和浏览器视口高度可能跨过 800px，单独验证此边界。 -->
-			<view class="group">
+			<view v-if="!activeGroup" class="group">
 				<text class="section-title">视口高度边界</text>
 				<view class="condition">
 					<text class="label">500px ≤ 高度 ≤ 800px</text>
@@ -158,6 +163,19 @@
 
 	const viewportWidth = ref(0)
 	const viewportHeight = ref(0)
+	const activeGroup = ref('')
+
+	onLoad((options : OnLoadOptions) => {
+		activeGroup.value = options.group ?? ''
+	})
+
+	function showGroup(name : string) {
+		return !activeGroup.value || activeGroup.value == name
+	}
+
+	function setMediaGroup(name : string) {
+		activeGroup.value = name
+	}
 
 	function updateViewport() {
 		const viewport = getMediaViewport()
@@ -175,7 +193,7 @@
 		scrollTop.value = value
 	}
 
-	defineExpose({ setScrollTop, getMediaViewport })
+	defineExpose({ setScrollTop, setMediaGroup, getMediaViewport })
 </script>
 
 <style>

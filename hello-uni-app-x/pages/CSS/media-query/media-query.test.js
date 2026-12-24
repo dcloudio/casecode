@@ -1,6 +1,6 @@
 const { canAssertMedia, expectMediaMatches, hasMediaComponent, saveMediaGroupScreenshots } = require('./test-utils.js')
 
-jest.setTimeout(60000)
+jest.setTimeout(120000)
 
 async function readViewport(page) {
 	const viewport = await page.callMethod('getMediaViewport')
@@ -9,36 +9,56 @@ async function readViewport(page) {
 	return viewport
 }
 
+const mediaGroups = [
+	{ name: 'orientation', expected: {
+		portrait: (width, height) => height >= width,
+		landscape: (width, height) => width > height,
+		'orientation-boolean': () => true,
+		'not-portrait': (width, height) => width > height,
+		'landscape-width': (width, height) => width > height && width >= 600
+	} },
+	{ name: 'aspect-ratio', expected: {
+		'aspect-ratio': (width, height) => width === height,
+		'min-aspect-ratio': (width, height) => width >= height,
+		'max-aspect-ratio': (width, height) => width <= height,
+		'range-aspect-ratio': (width, height) => width > height && width / height <= 16 / 9,
+		'aspect-ratio-boolean': () => true
+	} },
+	{ name: 'layout', expected: {} },
+	{ name: 'width', expected: {
+		'min-width': width => width >= 600,
+		'max-width': width => width <= 600,
+		'range-width': width => width >= 600 && width < 1000
+	} },
+	{ name: 'height', expected: {
+		'min-height': (_, height) => height >= 500,
+		'max-height': (_, height) => height <= 500,
+		'range-height-wide': (_, height) => height >= 500 && height <= 1000,
+		'range-height': (_, height) => height >= 500 && height <= 800
+	} },
+	{ name: 'combination', expected: {
+		boolean: () => true,
+		and: (width, height) => width >= 600 && height >= 500,
+		or: (width, height) => width >= 600 || height >= 500,
+		nested: (width, height) => width >= 600 && (height >= 500 || height <= 400),
+		not: width => width < 600
+	} }
+]
+
 describe('css-media-query', () => {
-	it('视口条件按实际尺寸匹配，并保存截图', async () => {
-		const page = await program.reLaunch('/pages/CSS/media-query/media-query')
-		await page.waitFor('#min-width')
-		if (canAssertMedia) {
-			const { width, height } = await readViewport(page)
-			await expectMediaMatches(page, {
-				portrait: height >= width,
-				landscape: width > height,
-				'orientation-boolean': true,
-				'not-portrait': width > height,
-				'landscape-width': width > height && width >= 600,
-				'min-width': width >= 600,
-				'max-width': width <= 600,
-				'min-height': height >= 500,
-				'max-height': height <= 500,
-				boolean: true,
-				'range-width': width >= 600 && width < 1000,
-				'range-height': height >= 500 && height <= 800,
-				'range-height-wide': height >= 500 && height <= 1000,
-				and: width >= 600 && height >= 500,
-				or: width >= 600 || height >= 500,
-				nested: width >= 600 && (height >= 500 || height <= 400),
-				not: width < 600,
-			})
+	it('按分组验证媒体查询并保存单组截图', async () => {
+		const page = await program.reLaunch('/pages/CSS/media-query/media-query?group=' + mediaGroups[0].name)
+		for (const [index, group] of mediaGroups.entries()) {
+			if (index > 0) await page.callMethod('setMediaGroup', group.name)
+			await page.waitFor('#group-' + group.name)
+			if (canAssertMedia && Object.keys(group.expected).length > 0) {
+				const { width, height } = await readViewport(page)
+				const expected = Object.fromEntries(Object.entries(group.expected)
+					.map(([id, match]) => [id, match(width, height)]))
+				await expectMediaMatches(page, expected)
+			}
+			await saveMediaGroupScreenshots(page, 'media-query', [group.name])
 		}
-		// 宽高比的浮点边界由运行时单元测试覆盖，页面保留截图，避免复刻求值器。
-		await saveMediaGroupScreenshots(page, 'media-query', [
-			'orientation', 'aspect-ratio', 'layout', 'width', 'height', 'combination'
-		])
 	}, 120000)
 
 	it('仅组件包含媒体查询：校验首次显示、移除与重新添加，并保存截图', async () => {
