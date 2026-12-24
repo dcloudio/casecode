@@ -703,7 +703,7 @@ initValue()
 	}
 
 	.uni-numbox__input.uni-numbox__input--disabled {
-	    color: var(--uni-disabled-text, rgba(255, 255, 255, 0.4));
+			color: var(--uni-disabled-text, rgba(255, 255, 255, 0.4));
 	}
 
 	.uni-numbox__btn:not(.uni-numbox__btn--disabled):focus-visible {
