@@ -3129,7 +3129,6 @@
 					"style": {
 						"navigationBarTitleText": "窗口自适应导航栏",
 						"navigationStyle": "custom",
-						"navigationBarTextStyle": "@customNavigationBarTextStyle",
 						"pageOrientation": "auto",
 						"iosVerticalBarBehavior": "automatic",
 						"disableScroll": true
@@ -3140,7 +3139,6 @@
 					"style": {
 						"navigationBarTitleText": "二级自适应导航栏",
 						"navigationStyle": "custom",
-						"navigationBarTextStyle": "@customNavigationBarTextStyle",
 						"pageOrientation": "auto",
 						"iosVerticalBarBehavior": "automatic",
 						"disableScroll": true
@@ -3150,8 +3148,7 @@
 					"path": "nav-bar/nav-bar",
 					"style": {
 						"navigationBarTitleText": "uni-nav-bar",
-						"navigationStyle": "custom",
-						"navigationBarTextStyle": "@customNavigationBarTextStyle"
+						"navigationStyle": "custom"
 					}
 				},
 				{
@@ -3169,7 +3166,6 @@
 					"style": {
 						"navigationBarTitleText": "TabBar 窗口自适应",
 						"navigationStyle": "custom",
-						"navigationBarTextStyle": "@customNavigationBarTextStyle",
 						"pageOrientation": "auto",
 						"iosVerticalBarBehavior": "automatic",
 						"disableScroll": true
