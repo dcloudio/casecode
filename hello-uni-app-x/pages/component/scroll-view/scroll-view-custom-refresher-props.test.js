@@ -90,7 +90,9 @@ describe('scroll-view-custom-refresher-props-test', () => {
 		const windowInfo = await program.callUniMethod('getWindowInfo')
 
 		// DOMRect 相对页面，swipe 使用屏幕坐标。此页没有底部 TabBar。
-		const pageTop = isIos ? windowInfo.screenHeight - windowInfo.windowHeight : windowInfo.safeAreaInsets.top + 44
+		const pageTop = isIos
+			? windowInfo.screenHeight - windowInfo.windowHeight
+			: windowInfo.safeAreaInsets.top + (windowInfo.navigationBarHeight ?? 44)
 		const startX = Math.round(rect.left + rect.width / 2)
 		// iOS 回弹会缩短实际下拉距离，从控件顶部内侧第一个整数点起拖，终点保持在屏幕内。
 		const startY = isIos ? Math.floor(pageTop + rect.top) + 1 : Math.round(pageTop + rect.top + 10)
@@ -121,6 +123,9 @@ describe('scroll-view-custom-refresher-props-test', () => {
 				topSafeArea = 59
 				if (platformInfo.includes('26')) {
 					topSafeArea = 62
+				} else if (platformInfo.includes('27.2')) {
+					// iphone duo
+					topSafeArea = 82
 				}
 			} else if (isAndroid) {
 				topSafeArea = 24
@@ -150,7 +155,7 @@ describe('scroll-view-custom-refresher-props-test', () => {
 				}
 			}
 		}
-		const top = topSafeArea + 44
+		const top = topSafeArea + (windowInfo.navigationBarHeight ?? 44)
 		const bottom = Math.min(top + windowInfo.windowHeight, windowInfo.safeArea.bottom)
 		const left = windowInfo.safeArea.left
 		const right = windowInfo.safeArea.right

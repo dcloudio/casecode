@@ -30,7 +30,7 @@
 		<!-- 弹层挂到页面根节点，避免祖先 overflow/transform/层叠上下文裁剪或破坏 fixed 与锚定定位 -->
 		<teleport v-if="isOpened" to="page">
 		<!-- 遮罩，宽屏下无过渡动画 -->
-		<view v-if="isOpened" class="cp-mask" style="position: fixed; z-index: 199;" :class="[props.maskClass, active ? 'cp-mask-active' : '']"
+		<view v-if="isOpened" class="cp-mask" style="position: fixed; z-index: 199;" :class="[props.maskClass, active ? 'cp-mask-active' : '', anchoredMode ? 'cp-mask-transparent' : '']"
 			@click="close" />
 
 		<!-- 弹层 -->
@@ -41,7 +41,7 @@
 			tabindex="-1"
 			<!-- #endif -->
 		>
-			<view class="cp-header" ref="headerRef" @touchstart="onHeaderTouchStart" @touchmove="onHeaderTouchMove"
+			<view v-if="hasHeader()" class="cp-header" ref="headerRef" @touchstart="onHeaderTouchStart" @touchmove="onHeaderTouchMove"
 				@touchend="onTouchEnd" @touchcancel="onTouchEnd">
 				<view class="cp-close" style="position: absolute; left: 0; top: 0; bottom: 0; z-index: 2;" :class="[props.cancelClass, props.confirm ? 'cp-close-cancel' : '']" @click="close"
 					<!-- #ifdef WEB -->
@@ -1157,6 +1157,10 @@ const hasRangeSlots = computed<boolean>(() : boolean => {
 	return hasStartSlot.value || hasEndSlot.value
 })
 
+const hasTitleSlot = computed<boolean>(() : boolean => {
+	return slots['title'] != null
+})
+
 // 日历是否需要三段式单元格布局（日期附加文字或范围首尾标签），与日历视图内部的判断保持一致
 const hasCellLayout = computed<boolean>(() : boolean => {
 	if (props.dayExtras.length > 0) {
@@ -1516,9 +1520,9 @@ let widePopupWidth = 0
 // 宽屏弹层高度由内容决定（贴合内容），此值仅作为最大高度约束
 let widePopupMaxHeight = 0
 let widePopupReady = false
-// 锚点定位时弹层是否展示在触发区上方，是否可直接使用 anchor(left)
+// 锚点定位时弹层是否展示在触发区上方，是否可直接使用 anchor(right)
 let widePopupAbove = false
-let wideUseAnchorLeft = true
+let wideUseAnchorRight = true
 // 触发区顶部边缘（px），用于向上展示时按底边锚定弹层
 let wideTriggerTop = 0
 // 锚定定位请求序号，用于丢弃过期的异步测量结果
@@ -1546,7 +1550,7 @@ function computeCompactMode() : number {
 
 function isMouseCalendar() : boolean {
 	// #ifdef WEB
-	return window.matchMedia('(hover: hover) and (pointer: fine)').matches
+	return uni.getWindowInfo().windowWidth > 700 && window.matchMedia('(hover: hover) and (pointer: fine)').matches
 	// #endif
 	// #ifndef WEB
 	return false
@@ -1568,10 +1572,17 @@ function fallbackContentHeight() : number {
 	return month * (props.range && !isWideLayout.value ? 2 : 1) + (props.range && !isWideLayout.value ? 16 : 0) + 16
 }
 
+function hasHeader() : boolean {
+	return !anchoredMode.value || props.confirm || hasTitleSlot.value
+}
+
+function fallbackChromeHeight() : number {
+	return (hasHeader() ? 44 : 0) + (props.confirm ? 44 : 0) + 2
+}
+
 function getPopupTargetHeight() : number {
-	const header = !anchoredMode.value || props.confirm || props.title.length > 0 || slots['title'] != null ? 44 : 0
 	return (measuredContentHeight > 0 ? measuredContentHeight : fallbackContentHeight()) +
-		(measuredContentHeight > 0 ? measuredChromeHeight : header + (props.confirm ? 44 : 0) + 2)
+		(measuredContentHeight > 0 ? measuredChromeHeight : fallbackChromeHeight())
 }
 
 function queueContentMeasurement() {
@@ -1709,7 +1720,7 @@ function buildMeasuredPopupStyle() : string {
 
 function buildPopupStyle() {
 	if (anchoredMode.value && widePopupReady) {
-		const chrome = measuredContentHeight > 0 ? measuredChromeHeight : (props.confirm ? 90 : (props.title.length > 0 || slots['title'] != null ? 46 : 2))
+		const chrome = measuredContentHeight > 0 ? measuredChromeHeight : fallbackChromeHeight()
 		scrollStyle.value = 'height: ' + Math.max(0, Math.min(measuredContentHeight > 0 ? measuredContentHeight : fallbackContentHeight(), widePopupMaxHeight - chrome)).toFixed(2) + 'px; flex: none;'
 	} else scrollStyle.value = ''
 	let style = ''
@@ -1717,7 +1728,9 @@ function buildPopupStyle() {
 		// #ifdef WEB
 		if (webUseAnchorPositioning) {
 			// 优先使用 CSS 锚点定位：滚动位移由浏览器原生处理，无需 JS 逐帧更新
-			const left = wideUseAnchorLeft ? 'anchor(left)' : widePopupLeft.toFixed(2) + 'px'
+			const horizontal = wideUseAnchorRight
+				? 'right: anchor(right); left: auto;'
+				: 'left: ' + widePopupLeft.toFixed(2) + 'px; right: auto;'
 			let vertical = ''
 			if (widePopupAbove) {
 				// 弹层实际高度由内容决定，向上展示时用 bottom 锚定触发区顶部，避免按预估高度预留导致偏上
@@ -1725,8 +1738,8 @@ function buildPopupStyle() {
 			} else {
 				vertical = 'top: calc(anchor(bottom) + ' + WIDE_POPUP_GAP + 'px); bottom: auto;'
 			}
-			style += 'position: fixed; position-anchor: ' + webAnchorName + '; left: ' + left + '; ' +
-				vertical + ' right: auto; width: ' + widePopupWidth.toFixed(2) + 'px; max-height: ' +
+			style += 'position: fixed; position-anchor: ' + webAnchorName + '; ' + horizontal + ' ' +
+				vertical + ' width: ' + widePopupWidth.toFixed(2) + 'px; max-height: ' +
 				widePopupMaxHeight.toFixed(2) + 'px; height: auto; transform: translateY(0);'
 		} else {
 			style += buildMeasuredPopupStyle()
@@ -1738,7 +1751,12 @@ function buildPopupStyle() {
 		style += 'z-index: 200;'
 	} else {
 		// 底部弹层由内容撑开，最大高度由 .cp-popup 的 max-height 限制。
-		style = 'position: fixed; left: 0; right: 0; top: auto; bottom: 0; z-index: 200; border-width: 0;'
+		let sheetHeight = ''
+		// #ifdef APP-ANDROID
+		// Android 范围模式包含两个日历，先预留较高空间，避免测量完成后反复调整弹层高度。
+		if (props.range) sheetHeight = 'height: 85%;'
+		// #endif
+		style = 'position: fixed; left: 0; right: 0; top: auto; bottom: 0; ' + sheetHeight + 'z-index: 200; border-width: 0;'
 	}
 	if (curOffset > 0) {
 		style += 'transform: translateY(' + curOffset.toFixed(2) + 'px);'
@@ -1763,24 +1781,26 @@ function applyWidePopupRect(rect : DOMRect | null) {
 	let top = gap
 	let maxHeight = winHeight - gap * 2
 	widePopupAbove = false
-	wideUseAnchorLeft = true
+	wideUseAnchorRight = true
 	wideTriggerTop = 0
 	if (rect != null) {
 		const rectTop = rect.top != null ? rect.top : 0
 		const rectLeft = rect.left != null ? rect.left : 0
+		const rectWidth = rect.width != null ? rect.width : 0
 		const rectHeight = rect.height != null ? rect.height : 0
+		const rectRight = rectLeft + rectWidth
 		const rectBottom = rect.bottom != null ? rect.bottom : rectTop + rectHeight
 		wideTriggerTop = rectTop
-		left = rectLeft
 		const maxLeft = winWidth - width - gap
+		left = rectRight - width
 		if (left > maxLeft) {
 			left = maxLeft
 		}
 		if (left < gap) {
 			left = gap
 		}
-		// 触发区未被视口边缘裁切时可直接使用 anchor(left)，否则回退到 clamp 后的数值
-		wideUseAnchorLeft = rectLeft >= gap && rectLeft <= maxLeft
+		// 触发区右边缘在视口内可直接使用 anchor(right)，否则回退到 clamp 后的数值
+		wideUseAnchorRight = rectRight <= winWidth - gap && rectRight - width >= gap
 		const belowTop = rectBottom + WIDE_POPUP_GAP
 		const belowSpace = winHeight - belowTop - gap
 		const aboveSpace = rectTop - WIDE_POPUP_GAP - gap
@@ -2542,11 +2562,12 @@ watch(() => [contentRef.value, headerRef.value, footerRef.value], () => {
 	}
 
 	.cp-popup {
+		color: var(--uni-text, #000000);
 		position: fixed;
 		left: 0;
 		right: 0;
 		bottom: 0;
-		max-height: 95%;
+		max-height: 85%;
 		box-sizing: border-box;
 		padding-bottom: env(safe-area-inset-bottom);
 		background-color: var(--uni-sheet-bg, #ffffff);
@@ -2643,7 +2664,7 @@ watch(() => [contentRef.value, headerRef.value, footerRef.value], () => {
 
 	.cp-confirm-text {
 		font-size: 14px;
-		color: var(--uni-primary-color);
+		color: var(--uni-primary-color, #007aff);
 	}
 
 	.cp-title-wrap {
@@ -2857,7 +2878,10 @@ watch(() => [contentRef.value, headerRef.value, footerRef.value], () => {
 		.cp-preview-text { color: var(--uni-text, #d1d1d1); }
 		.cp-confirm-text { color: var(--uni-primary-color, #409cff); }
 		.cp-mask { background-color: var(--uni-sheet-overlay, rgba(0, 0, 0, 0.55)); }
-		.cp-popup { background-color: var(--uni-sheet-bg, #2c2c2c); }
+		.cp-popup {
+			color: var(--uni-text, #d1d1d1);
+			background-color: var(--uni-sheet-bg, #2c2c2c);
+		}
 		.cp-header { border-bottom-color: var(--uni-separator, #38383b); }
 		.cp-footer { border-top-color: var(--uni-separator, #38383b); }
 		/* #ifdef WEB */
@@ -2867,5 +2891,9 @@ watch(() => [contentRef.value, headerRef.value, footerRef.value], () => {
 			box-shadow: 0 4px 12px var(--uni-popover-shadow, rgba(0, 0, 0, 0.28));
 		}
 		/* #endif */
+	}
+
+	.cp-mask-transparent {
+		background-color: transparent;
 	}
 </style>

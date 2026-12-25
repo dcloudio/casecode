@@ -451,7 +451,6 @@ if (isWeb) {
 }
 
 let page;
-let windowInfo
 
 function getWaitForTagName(pagePath) {
 	if (pagePath === '/pages/component/list-view/list-view-multiplex-input') {
@@ -511,7 +510,6 @@ pageBatches.forEach((batch, batchIndex) => {
 
 		beforeAll(async () => {
 			console.log(`Starting batch ${batchIndex + 1} with ${batch.length} pages`);
-			windowInfo = await program.callUniMethod('getWindowInfo');
 		});
 
 		afterAll(async () => {
@@ -532,7 +530,12 @@ pageBatches.forEach((batch, batchIndex) => {
 				fullPage
 			}
 			if (!fullPage && !isAppWebView) {
-				screenshotParams.offsetY = isApp ? `${windowInfo.safeAreaInsets.top + 44}` : '0'
+				if (isApp) {
+					const { safeAreaInsets, navigationBarHeight } = await program.callUniMethod('getWindowInfo');
+					screenshotParams.offsetY = String(safeAreaInsets.top + (navigationBarHeight ?? 44))
+				} else {
+					screenshotParams.offsetY = '0'
+				}
 			}
 
 			const image = await program.screenshot(screenshotParams);

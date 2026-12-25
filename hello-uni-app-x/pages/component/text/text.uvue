@@ -1,95 +1,95 @@
 <template>
 		<page-head :title="title"></page-head>
-    <view class="text-page uni-padding-wrap uni-common-mt">
+		<view class="text-page uni-padding-wrap uni-common-mt">
 			<!-- #ifdef APP-IOS && VUE3-VAPOR -->
-      <view v-if="showCenterTest">
+			<view v-if="showCenterTest">
 				<text class="uni-title-text">图标居中 · 普通 / 拍平（各 49px、normal）</text>
-        <view id="text-center-icons" class="center-test-row">
+				<view id="text-center-icons" class="center-test-row">
 					<text class="center-test-icon">{{ circle }}</text>
-          <text class="center-test-icon" style="line-height: normal">{{ circle }}</text>
-          <text class="center-test-icon" flatten>{{ circle }}</text>
-          <text class="center-test-icon" style="line-height: normal" flatten>{{ circle }}</text>
-          <view class="center-test-guide"></view>
+					<text class="center-test-icon" style="line-height: normal">{{ circle }}</text>
+					<text class="center-test-icon" flatten>{{ circle }}</text>
+					<text class="center-test-icon" style="line-height: normal" flatten>{{ circle }}</text>
+					<view class="center-test-guide"></view>
 				</view>
-        <text class="uni-title-text">首行对齐 · 单字 / 双字 / 换行 / 拍平</text>
-        <view id="text-center-words" class="center-test-row">
+				<text class="uni-title-text">首行对齐 · 单字 / 双字 / 换行 / 拍平</text>
+				<view id="text-center-words" class="center-test-row">
 					<text class="center-test-word">字</text>
-          <text class="center-test-word">字字</text>
-          <text class="center-test-word" style="white-space: pre">{{ '字\n字' }}</text>
-          <text class="center-test-word" flatten>字字</text>
+					<text class="center-test-word">字字</text>
+					<text class="center-test-word" style="white-space: pre">{{ '字\n字' }}</text>
+					<text class="center-test-word" flatten>字字</text>
 				</view>
 			</view>
-      <!-- #endif -->
-      <!-- 单行文本测试 -->
-      <text class="uni-title-text">单行文本</text>
-      <view class="text-box">
+			<!-- #endif -->
+			<!-- 单行文本测试 -->
+			<text class="uni-title-text">单行文本</text>
+			<view class="text-box">
 				<text class="styled-text single-line">{{ singleLineText }}</text>
 			</view>
-      <text class="uni-subtitle-text">单行文本 - 拍平</text>
-      <view class="text-box" flatten>
+			<text class="uni-subtitle-text">单行文本 - 拍平</text>
+			<view class="text-box" flatten>
 				<text class="styled-text single-line" flatten>{{ singleLineText }}</text>
 			</view>
 
-      <!-- 多行文本测试 -->
-      <text class="uni-title-text">多行文本</text>
-      <view class="text-box">
+			<!-- 多行文本测试 -->
+			<text class="uni-title-text">多行文本</text>
+			<view class="text-box">
 				<text class="styled-text">{{ multiLineText }}</text>
 			</view>
-      <text class="uni-subtitle-text">多行文本 - 拍平</text>
-      <view class="text-box" flatten>
+			<text class="uni-subtitle-text">多行文本 - 拍平</text>
+			<view class="text-box" flatten>
 				<text class="styled-text" flatten>{{ multiLineText }}</text>
 			</view>
 
-      <text class="uni-title-text">嵌套的text样式合集</text>
-      <view class="text-box" flatten>
+			<text class="uni-title-text">嵌套的text样式合集</text>
+			<view class="text-box" flatten>
 				<text class="styled-text" flatten>
 					<text class="inner-text">text嵌套text的内容：</text>
-          <text class="inner-text">{{multiLineText}}</text>
+					<text class="inner-text">{{multiLineText}}</text>
 				</text>
 			</view>
 
-      <!-- 自定义组件拍平 -->
-      <text class="uni-title-text">自定义组件：右边拍平</text>
-      <view class="view-row">
+			<!-- 自定义组件拍平 -->
+			<text class="uni-title-text">自定义组件：右边拍平</text>
+			<view class="view-row">
 				<child></child>
-        <child flatten></child>
+				<child flatten></child>
 			</view>
 
-      <!-- 动态文本测试 -->
-      <text class="uni-title-text">动态文本</text>
-      <view class="dynamic-text-box">
+			<!-- 动态文本测试 -->
+			<text class="uni-title-text">动态文本</text>
+			<view class="dynamic-text-box">
 				<text class="text">{{ text }}</text>
 			</view>
-      <text class="uni-subtitle-text">动态文本 - 拍平</text>
-      <view class="dynamic-text-box" flatten>
+			<text class="uni-subtitle-text">动态文本 - 拍平</text>
+			<view class="dynamic-text-box" flatten>
 				<text class="text" flatten>{{ text }}</text>
 			</view>
-      <view class="uni-btn-v">
+			<view class="uni-btn-v">
 				<button class="uni-btn" type="primary" :disabled="!canAdd" @click="add">
           add line
         </button>
-        <button class="uni-btn" type="warn" :disabled="!canRemove" @click="remove">
+				<button class="uni-btn" type="warn" :disabled="!canRemove" @click="remove">
           remove line
         </button>
-        <button class="uni-btn" type="primary" @click="textProps">
+				<button class="uni-btn" type="primary" @click="textProps">
           更多属性示例
         </button>
-        <!-- #ifdef WEB || VUE3-VAPOR -->
-        <button class="uni-btn" type="primary" @click="textWriter">
+				<!-- #ifdef WEB || VUE3-VAPOR -->
+				<button class="uni-btn" type="primary" @click="textWriter">
           打字机效果示例
         </button>
-        <!-- #endif -->
-        <!-- #ifdef APP-ANDROID && !VUE3-VAPOR -->
-        <button class="uni-btn" type="primary" @click="textLayout">
+				<!-- #endif -->
+				<!-- #ifdef APP-ANDROID && !VUE3-VAPOR -->
+				<button class="uni-btn" type="primary" @click="textLayout">
           文本测量
         </button>
-        <!-- #endif -->
+				<!-- #endif -->
 			</view>
-      <!-- #ifdef VUE3-VAPOR && APP -->
-      <navigator url="/pages/template/4050/4050">
+			<!-- #ifdef VUE3-VAPOR && APP -->
+			<navigator url="/pages/template/4050/4050">
 				<button class="uni-btn uni-common-mb">组件性能测试</button>
 			</navigator>
-      <!-- #endif -->
+			<!-- #endif -->
 		</view>
 </template>
 

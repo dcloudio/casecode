@@ -1,13 +1,12 @@
 <template>
-	<view style="flex-direction: row;" id="rootview">
-		<radio-group @change="switchCacheOrData">
-			<view class="radio-box"><radio value="data" :checked="true" /><text>数据目录</text></view>
-			<view class="radio-box"><radio value="cache"
-			<!-- #ifdef MP -->
-      disabled
-      <!-- #endif -->
-      /><text>缓存目录</text></view>
-		</radio-group>
+	<view style="flex-direction: row;"  id="rootview">
+		<enum-data-checkbox
+			class="flex-1"
+			:items="directoryOptions"
+			mode="list"
+			:show-toast="false"
+			@change="switchCacheOrData"
+		/>
 		<button @click="refreshFile">刷新</button>
 		<!-- #ifdef APP -->
 		<button @click="clearFile">清空缓存</button>
@@ -16,10 +15,10 @@
 	</view>
 	<text>文件总数：{{ count }}；\n文件总大小：{{size}} M</text>
 	<text style="border: 1px solid #ccc;margin: 5px;">根路径：{{rootPath}}</text>
-	<list-view style="flex: 1;">
+	<list-view style="flex: 1;" >
 		<list-item v-for="(item, index) in fileList" :key="index" style="padding: 5px;border-bottom: 1px solid #ccc;" :style="getIndentStyle(item.shotPath)"
 		@click="showDialog(item)">
-			<view style="flex-direction: row;">
+			<view style="flex-direction: row;" >
 				<!-- <text style="font-family: uni-icon;" v-if="!item.isFile">\uE661</text> -->
 				<!-- #ifdef APP -->
 				<!-- TODO: 微信小程序不支持uni内置字体，还得再找一个图标-->
@@ -47,6 +46,15 @@
 </template>
 
 <script setup lang="ts">
+	const directoryOptions = [
+		{ value: 'data', text: '数据目录', checked: true },
+		{ value: 'cache', text: '缓存目录',
+			// #ifdef MP
+			disabled: true,
+			// #endif
+		}
+	]
+
 	type fileListType = {
 		path : string,
 		shotPath : string,
@@ -62,8 +70,8 @@
 	let currentFile = ref({"path":"","shotPath":"","size":0,isFile:false,modifyTime:''} as fileListType)
 	let cacheOrData = ref(uni.env.USER_DATA_PATH)
 
-	const switchCacheOrData = (e : UniRadioGroupChangeEvent) => {
-		cacheOrData.value = (e.detail.value=="cache") ? uni.env.CACHE_PATH : uni.env.USER_DATA_PATH
+	const switchCacheOrData = (value : string) => {
+		cacheOrData.value = (value=="cache") ? uni.env.CACHE_PATH : uni.env.USER_DATA_PATH
 	}
 
 // 遍历文件刷新列表
@@ -172,7 +180,6 @@
 
 	const clearFile = () => {
 		const fileManager = uni.getFileSystemManager()
-		// TODO 3个App平台表现不一致 @颜伊林
 		fileManager.rmdir({
 			"dirPath":uni.env.CACHE_PATH,
 			"recursive":true,
@@ -259,6 +266,10 @@
 </script>
 
 <style>
+.flex-1 {
+	flex: 1;
+}
+
 .radio-box {
 	display: flex;
 	flex-direction: row;
