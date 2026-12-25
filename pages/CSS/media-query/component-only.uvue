@@ -48,6 +48,6 @@
 	.toggle { margin-top: 16px; height: 36px; line-height: 36px; }
 
 	@media (min-width: 600px) {
-		.panel { max-width: none; }
+		.panel { max-width: 100%; }
 	}
 </style>
