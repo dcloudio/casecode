@@ -18,7 +18,7 @@ describe('API-saveImageToPhotosAlbum', () => {
 	}
 
 	// 系统弹窗「允许」按钮坐标（像素=逻辑坐标，与 getWindowInfo 返回值的坐标系一致）
-	const allowSaveButton = isPad ? { x: 455, y: 710 } : { x: 305, y: 555 }
+	const allowSaveButton = isPad ? { x: 825, y: 625 } : { x: 305, y: 555 }
 
 	let page;
 	beforeAll(async () => {
@@ -58,7 +58,7 @@ describe('API-saveImageToPhotosAlbum', () => {
 			deviceShot: true,
 			area: {
 				x: 0,
-				y: windowInfo.safeAreaInsets.top + 44
+				y: windowInfo.safeAreaInsets.top + (windowInfo.navigationBarHeight ?? 44)
 			}
 		});
 		expect(image).toSaveImageSnapshot();

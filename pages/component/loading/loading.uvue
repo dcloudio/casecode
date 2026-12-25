@@ -1,6 +1,6 @@
 <template>
- <page-head title="loading组件"></page-head>
- <view class="section">
+	<page-head title="loading组件"></page-head>
+	<view class="section">
 		<view class="row">
 			<view class="item">
 				<text class="label">默认样式</text>
@@ -58,7 +58,7 @@
 	</view>
 
 	<!-- 一、Class 实现 -->
- <view class="section">
+	<view class="section">
 		<text class="section-title">Class 自定义样式</text>
 		<view class="row">
 			<view class="item">
@@ -95,7 +95,7 @@
 	</view>
 
 	<!-- 二、Style 实现 -->
- <view class="section">
+	<view class="section">
 		<text class="section-title">Style 自定义样式</text>
 		<view class="row">
 			<view class="item">
@@ -250,7 +250,7 @@ page {
 }
 
 .box {
- border-style: none;
+	border-style: none;
 }
 
 /* NOTE mp-weixin 类名需要加上父级以提高优先级，否则 class 样式无法生效 */

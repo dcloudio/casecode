@@ -25,8 +25,8 @@ describe('PickerView.uvue', () => {
 		const screenshotParams = { fullPage }
 		// App 当前屏截图包含顶部安全区和默认导航栏，WebView 已自动裁掉。
 		if (!fullPage && isApp && !isAppWebView) {
-			const { safeAreaInsets } = await program.callUniMethod('getWindowInfo')
-			screenshotParams.offsetY = String(safeAreaInsets.top + 44)
+			const { safeAreaInsets, navigationBarHeight } = await program.callUniMethod('getWindowInfo')
+			screenshotParams.offsetY = String(safeAreaInsets.top + (navigationBarHeight ?? 44))
 		}
 		const image = await program.screenshot(screenshotParams)
 		expect(image).toSaveImageSnapshot({

@@ -21,6 +21,9 @@ describe('scroll-collapse-navbar', () => {
 				topSafeArea = 59
 				if (platformInfo.includes('26')) {
 					topSafeArea = 62
+				} else if (platformInfo.includes('27.2')) {
+					// iphone duo
+					topSafeArea = 82
 				}
 			} else if (isAndroid) {
 				topSafeArea = 24

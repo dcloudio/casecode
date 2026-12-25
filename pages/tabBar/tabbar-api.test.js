@@ -56,21 +56,13 @@ describe('tab bar api screenshot', () => {
 		page = await program.reLaunch(path)
 		await page.waitFor('view')
 		await resetTabBar()
-	}
 
-	async function screenshot() {
-		await page.waitFor(1000)
-		const image = await program.screenshot(screenShotOptions)
-		expect(image).toSaveImageSnapshot()
-	}
-
-	beforeAll(async () => {
 		const windowInfo = await program.callUniMethod('getWindowInfo')
 		screenShotOptions = {
 			deviceShot: true,
 			area: {
 				x: 0,
-				y: windowInfo.safeAreaInsets.top + 44
+				y: windowInfo.safeAreaInsets.top + (windowInfo.navigationBarHeight ?? 44)
 			}
 		}
 		if (isAppWebView) {
@@ -80,6 +72,9 @@ describe('tab bar api screenshot', () => {
 				topSafeArea = 59
 				if (platformInfo.includes('26')) {
 					topSafeArea = 62
+				} else if (platformInfo.includes('27.2')) {
+					// iphone duo
+					topSafeArea = 82
 				}
 			} else if (isAndroid) {
 				topSafeArea = 24
@@ -93,7 +88,7 @@ describe('tab bar api screenshot', () => {
 					topSafeArea = 49
 				}
 				// 与 Android App 一样截到屏幕底部，避免安全区裁切截掉 WebView 的 TabBar。
-				screenShotOptions.area.y = topSafeArea + 44
+				screenShotOptions.area.y = topSafeArea + (windowInfo.navigationBarHeight ?? 44)
 				return
 			} else if (isHarmony) {
 				topSafeArea = 39
@@ -101,7 +96,7 @@ describe('tab bar api screenshot', () => {
 					topSafeArea = 35
 				}
 			}
-			const top = topSafeArea + 44
+			const top = topSafeArea + (windowInfo.navigationBarHeight ?? 44)
 			// 截至安全区底部，保留应用 TabBar，去掉系统导航栏。
 			const bottom = windowInfo.safeArea.bottom
 			const left = windowInfo.safeArea.left
@@ -113,7 +108,13 @@ describe('tab bar api screenshot', () => {
 				height: bottom - top
 			}
 		}
-	})
+	}
+
+	async function screenshot() {
+		await page.waitFor(1000)
+		const image = await program.screenshot(screenShotOptions)
+		expect(image).toSaveImageSnapshot()
+	}
 
 	beforeEach(async () => {
 		await openPage()

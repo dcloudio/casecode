@@ -1,19 +1,19 @@
 <template>
 		<view class="rich-text-page uni-padding-wrap uni-common-mt">
-			<navigator url="/pages/component/rich-text/rich-text-tags" class="uni-btn-v">
-				<button>rich-text渲染单个HTML标签示例</button>
-			</navigator>
-			<navigator url="/pages/component/rich-text/rich-text-complex" class="uni-btn-v">
-				<button>rich-text渲染复杂HTML示例</button>
-			</navigator>
-			<navigator url="/pages/component/rich-text/rich-text-highlight" class="uni-btn-v">
-				<button>rich-text高亮覆盖测试</button>
-			</navigator>
-			<!-- #ifndef MP-ALIPAY -->
-				<navigator url="/pages/template/long-rich-text/long-rich-text" class="uni-btn-v">
-					<button class="uni-btn">组件性能测试</button>
-				</navigator>
-			<!-- #endif -->
+      <navigator url="/pages/component/rich-text/rich-text-tags" class="uni-btn-v">
+        <button>rich-text渲染单个HTML标签示例</button>
+      </navigator>
+      <navigator url="/pages/component/rich-text/rich-text-complex" class="uni-btn-v">
+        <button>rich-text渲染复杂HTML示例</button>
+      </navigator>
+      <navigator url="/pages/component/rich-text/rich-text-highlight" class="uni-btn-v">
+        <button>rich-text高亮覆盖测试</button>
+      </navigator>
+      <!-- #ifndef MP-ALIPAY -->
+        <navigator url="/pages/template/long-rich-text/long-rich-text" class="uni-btn-v">
+          <button class="uni-btn">组件性能测试</button>
+        </navigator>
+      <!-- #endif -->
 			<view class="uni-title">
 				<button type="default" @click="changeText">修改文本内容</button>
 			</view>
@@ -49,8 +49,8 @@
 			<!-- #ifdef APP || WEB -->
 			<enum-data-checkbox :items="selectionStyleItems" :model-value="data.selectionStyleIndex" :show-toast="false"
 				title="::selection 选区样式（长按选中文字查看）" @change="onSelectionStyleChange"></enum-data-checkbox>
-			<enum-data-checkbox :items="modeItems" :model-value="data.modeIndex" :show-toast="false"
-					title="切换下面rich-text mode" @change="onModeChange"></enum-data-checkbox>
+      <enum-data-checkbox :items="modeItems" :model-value="data.modeIndex" :show-toast="false"
+        	title="切换下面rich-text mode" @change="onModeChange"></enum-data-checkbox>
 			<view class="text-box">
 				<view class="rich-text-preview">
 					<rich-text id="selection-style-rich-text" :key="selectionMode" :mode="selectionMode" :user-select="true" :nodes="selectionText"
@@ -72,10 +72,10 @@
 		{ value: 1, text: '红字黄底绿手柄' },
 		{ value: 2, text: 'CSS 变量：白字蓝底绿手柄' }
 	]
-	const modeItems: ItemType[] = [
-		{value: 0, text: 'web'},
-		{value: 1, text: 'native'}
-	]
+  const modeItems: ItemType[] = [
+    {value: 0, text: 'web'},
+    {value: 1, text: 'native'}
+  ]
 	const selectionText = '<p>长按选中这段文字，查看选区颜色。<strong>加粗文字</strong>和普通文字均可选择。操作手柄颜色设置caret-color仅native mode支持, web mode下iOS端设置::selection不生效</p>'
 
 	type DataType = {
@@ -102,7 +102,7 @@
 		userSelectRectY : number;
 		userSelectRectWidth : number;
 		userSelectRectHeight : number;
-		modeIndex: number;
+    modeIndex: number;
 	}
 	// 定义各属性的可选值
 	const fontSizeList : string[] = ["默认", "12px", "16px", "20px", "24px", "32px"]
@@ -135,23 +135,23 @@
 		userSelectRectY: 0,
 		userSelectRectWidth: 0,
 		userSelectRectHeight: 0,
-		modeIndex:0
+    modeIndex:0
 	})
 
 	// native 模式由组件跟随主题更新默认文字颜色，显式设置 color 会覆盖这一行为。
 	const selectionMode = computed(() : string => data.modeIndex == 1 ? 'native' : 'web')
 
-	const onUserSelectChange = (checked: boolean) => {
-		data.userSelect = checked
-	}
+  const onUserSelectChange = (checked: boolean) => {
+    data.userSelect = checked
+  }
 
 	function onSelectionStyleChange(value: number) {
 		data.selectionStyleIndex = value
 	}
 
-	function onModeChange(value: number) {
-		data.modeIndex = value
-	}
+  function onModeChange(value: number) {
+  	data.modeIndex = value
+  }
 
 	const updateRichTextHeight = () => {
 		if (data.richTextElement != null) {
@@ -177,13 +177,13 @@
 		} else {
 			data.text = "<span>hello uni-app x!</span><br/><span>uni-app x，终极跨平台方案</span>"
 		}
-		nextTick(() => {
-			setTimeout(() => {
-				console.log("修改文本内容: ", data.text)
+    nextTick(() => {
+      setTimeout(() => {
+      	console.log("修改文本内容: ", data.text)
 
-				updateRichTextHeight()
-			}, 1000)
-		})
+      	updateRichTextHeight()
+      }, 1000)
+    })
 	}
 
 	// 更新组合样式
@@ -339,19 +339,19 @@
 	.rich-text-selection-static::selection {
 		color: #ff0000;
 		background-color: #ffff00;
-		caret-color: #00FF00;
+    caret-color: #00FF00;
 	}
 
 	.rich-text-selection-variable {
 		--rich-text-selection-color: #ffffff;
 		--rich-text-selection-background: rgba(0, 122, 255, 0.65);
-		--rich-text-selection-caret: #00FF00;
+    --rich-text-selection-caret: #00FF00;
 	}
 
 	.rich-text-selection-variable::selection {
 		color: var(--rich-text-selection-color);
 		background-color: var(--rich-text-selection-background);
-		caret-color: var(--rich-text-selection-caret);
+    caret-color: var(--rich-text-selection-caret);
 	}
 
 	/* #endif */
