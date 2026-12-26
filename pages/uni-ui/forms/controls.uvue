@@ -23,7 +23,9 @@
 			</uni-forms-item>
 
 			<uni-forms-item name="agree" label="原生 switch" required>
-				<switch :checked="formData.agree" @change="onAgreeChange" />
+				<view class="uni-row">
+					<switch :checked="formData.agree" @change="onAgreeChange" />
+				</view>
 			</uni-forms-item>
 
 			<uni-forms-item name="nativeCity" label="原生 picker" required>
@@ -198,17 +200,17 @@ function resetForm() {
 	margin-bottom: 8px;
 	margin-right: 10px;
 	color: #ffffff;
-	background-color: var(--uni-primary-color, #007aff);
+	background-color: var(--uni-primary-color);
 }
 
 .secondary-button {
-	color: var(--uni-text, #000000);
-	background-color: var(--uni-button-fill, #f8f8f8);
+	color: var(--uni-text);
+	background-color: var(--uni-button-fill);
 }
 
 .status-log {
-	color: var(--uni-primary-color, #007aff);
-	background-color: var(--uni-secondary-bg, #f2f2f7);
+	color: var(--uni-primary-color);
+	background-color: var(--uni-secondary-bg);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -225,12 +227,5 @@ function resetForm() {
 		background-color: var(--uni-field-fill, #232323);
 		border-color: var(--uni-border, #383838);
 	}
-
-	.action-button { background-color: var(--uni-primary-color, #409cff); }
-	.action-button.secondary-button { color: var(--uni-text, #d1d1d1); }
-	.action-button.secondary-button { background-color: var(--uni-button-fill, #343434); }
-	.status-log { color: var(--uni-primary-color, #409cff); }
-	.status-log { background-color: var(--uni-secondary-bg, #222222); }
 }
-
 </style>

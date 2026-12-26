@@ -1,3 +1,4 @@
+const waitForRoute = require('../../waitForRoute')
 const platformInfo = process.env.uniTestPlatformInfo.toLocaleLowerCase()
 const isWeb = platformInfo.startsWith('web')
 const isWeixin = platformInfo.startsWith('mp-weixin')
@@ -20,7 +21,7 @@ describe('navigator', () => {
 		await page.waitFor(500)
 
 		const btnNavigate = await page.$('#navigate')
-		await btnNavigate.tap()
+		await waitForRoute(page, PAGE_PATH_NAVIGATE, () => btnNavigate.tap())
 		await page.waitFor(500)
 
 		const currentPage = await program.currentPage()
@@ -32,7 +33,7 @@ describe('navigator', () => {
 		await page.waitFor(1000)
 
 		const btnRedirect = await page.$('#redirect')
-		await btnRedirect.tap()
+		await waitForRoute(page, PAGE_PATH_REDIRECT, () => btnRedirect.tap())
 		await page.waitFor(500)
 
 		const currentPage = await program.currentPage()
@@ -46,7 +47,7 @@ describe('navigator 新增跳转示例', () => {
 	async function tapAndWaitForRoute(page, selector, route) {
 		await page.waitFor(selector)
 		const navigator = await page.$(selector)
-		await navigator.tap()
+		await waitForRoute(page, route, () => navigator.tap())
 		await page.waitFor(async () => (await program.currentPage()).path === route.substring(1))
 		expect((await program.currentPage()).path).toBe(route.substring(1))
 	}
