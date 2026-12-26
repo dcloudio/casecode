@@ -60,7 +60,9 @@
 			</uni-forms-item>
 
 			<uni-forms-item name="termsAccepted" label="布尔同意项" required>
-				<switch :checked="formData.termsAccepted" @change="onTermsChange" />
+				<view class="uni-row">
+					<switch :checked="formData.termsAccepted" @change="onTermsChange" />
+				</view>
 			</uni-forms-item>
 
 			<uni-forms-item name="contact.value" label="联系信息" required>
@@ -367,8 +369,8 @@ defineExpose({ validateForm, validateAsyncForm, runSafeParse })
 	font-family: monospace;
 	font-size: 12px;
 	line-height: 18px;
-	color: var(--uni-primary-color, #007aff);
-	background-color: var(--uni-secondary-bg, #f2f2f7);
+	color: var(--uni-primary-color);
+	background-color: var(--uni-secondary-bg);
 	border-radius: 4px;
 }
 
@@ -414,7 +416,7 @@ defineExpose({ validateForm, validateAsyncForm, runSafeParse })
 	box-sizing: border-box;
 	margin: 0 8px 8px 0;
 	border-radius: 14px;
-	background-color: var(--uni-button-fill, #f8f8f8);
+	background-color: var(--uni-button-fill);
 }
 
 .choice-active {
@@ -429,7 +431,7 @@ defineExpose({ validateForm, validateAsyncForm, runSafeParse })
 
 .choice-text {
 	font-size: 13px;
-	color: var(--uni-text, #000000);
+	color: var(--uni-text);
 }
 
 .button-grid {
@@ -445,12 +447,12 @@ defineExpose({ validateForm, validateAsyncForm, runSafeParse })
 	width: 49%;
 	margin: 0 0 8px;
 	color: #ffffff;
-	background-color: var(--uni-primary-color, #007aff);
+	background-color: var(--uni-primary-color);
 }
 
 .secondary-button {
-	color: var(--uni-text, #000000);
-	background-color: var(--uni-button-fill, #f8f8f8);
+	color: var(--uni-text);
+	background-color: var(--uni-button-fill);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -465,12 +467,5 @@ defineExpose({ validateForm, validateAsyncForm, runSafeParse })
 	.choice-active {
 		border-color: var(--uni-primary-color, #409cff);
 	}
-
-	.code-text { color: var(--uni-primary-color, #409cff); }
-	.code-text { background-color: var(--uni-secondary-bg, #222222); }
-	.choice-item, .action-button.secondary-button { background-color: var(--uni-button-fill, #343434); }
-	.choice-text, .action-button.secondary-button { color: var(--uni-text, #d1d1d1); }
-	.action-button { background-color: var(--uni-primary-color, #409cff); }
 }
-
 </style>
