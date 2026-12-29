@@ -3873,8 +3873,17 @@
 					"style": {
 						"navigationBarTitleText": "word-break"
 					}
-				},
-				{
+				}
+				// #ifdef APP || WEB
+				,{
+					"path": "text/caret-color",
+					"group": "2,16,19",
+					"style": {
+						"navigationBarTitleText": "caret-color"
+					}
+				}
+				// #endif
+				,{
 					"path": "text/align-content",
 					"group": "2,8,6",
 					"style": {
@@ -5513,6 +5522,10 @@
 						{
 							"id": "css.properties.text.word-break",
 							"name": "word-break"
+						},
+						{
+							"id": "css.properties.text.caret-color",
+							"name": "caret-color"
 						}
 					]
 				},
