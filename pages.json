@@ -2975,6 +2975,15 @@
 						"navigationBarTitleText": "4050 no flatten"
 					}
 				},
+				// #ifdef APP-ANDROID && VUE3-VAPOR
+				{
+					"path": "animation-perf/animation-perf",
+					"style": {
+						"navigationBarTitleText": "动画性能测试",
+						"disableScroll": true
+					}
+				},
+				// #endif
 				{
 					"path": "2000-image/2000-image",
 					"style": {
